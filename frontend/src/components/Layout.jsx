@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Outlet, NavLink } from "react-router-dom";
-import { LayoutDashboard, Calendar, BarChart3, Settings, Search as SearchIcon, MessageSquare, Menu, X, ClipboardList, TrendingUp } from "lucide-react";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { LayoutDashboard, Calendar, BarChart3, Settings, Search as SearchIcon, MessageSquare, Menu, X, ClipboardList, TrendingUp, LogOut, User } from "lucide-react";
 import ChatBot from "./ChatBot";
 import NotificationCenter from "./NotificationCenter";
+import { useAuth } from "../context/AuthContext";
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
