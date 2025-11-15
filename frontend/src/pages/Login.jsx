@@ -31,7 +31,9 @@ const Login = () => {
         // Configurar header de autorización para futuras peticiones
         axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
         
-        onLogin(user);
+        // Actualizar contexto de autenticación
+        login(user);
+        
         navigate("/dashboard");
       }
     } catch (err) {
