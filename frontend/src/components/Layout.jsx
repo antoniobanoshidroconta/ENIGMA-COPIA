@@ -13,6 +13,7 @@ const Layout = () => {
     { path: "/planner", icon: Calendar, label: "Planner" },
     { path: "/orders", icon: ClipboardList, label: "Pedidos" },
     { path: "/analysis", icon: BarChart3, label: "Analysis" },
+    { path: "/analytics", icon: TrendingUp, label: "Analytics+" },
     { path: "/admin", icon: Settings, label: "Admin" },
     { path: "/search", icon: SearchIcon, label: "Search" },
   ];
