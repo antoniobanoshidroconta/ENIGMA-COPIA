@@ -38,7 +38,7 @@ function AppRoutes() {
       <Route 
         path="/login" 
         element={
-          isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login onLogin={() => {}} />
+          isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />
         } 
       />
       <Route
