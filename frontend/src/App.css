@@ -127,3 +127,65 @@ h1, h2, h3, h4, h5, h6 {
 .fade-in {
   animation: fadeIn 0.5s ease-out;
 }
+
+/* Optimización para formato web */
+@media (min-width: 1024px) {
+  body {
+    font-size: 16px;
+  }
+  
+  h1 {
+    font-size: 2.5rem;
+  }
+  
+  h2 {
+    font-size: 2rem;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+  }
+  
+  .glass-effect {
+    padding: 1.5rem;
+  }
+  
+  /* Contenedor principal con ancho máximo para pantallas grandes */
+  .container-web {
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  body {
+    font-size: 17px;
+  }
+  
+  .glass-effect {
+    padding: 2rem;
+  }
+}
+
+/* Asegurar que el contenido sea legible en pantallas muy anchas */
+@media (min-width: 1920px) {
+  .container-web {
+    max-width: 2400px;
+  }
+}
+
+/* Evitar que el texto sea demasiado pequeño en dispositivos móviles */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+  
+  h1 {
+    font-size: 1.75rem;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+  }
+}
