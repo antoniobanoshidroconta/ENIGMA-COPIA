@@ -1,6 +1,6 @@
 """Lógica de cálculo de disponibilidad de stock"""
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from datetime import datetime, date, timedelta
 import logging
 
