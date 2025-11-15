@@ -34,6 +34,8 @@ class Comercial(BaseModel):
 
     comercial_id: str = Field(description="ID del comercial")
     comercial_code: str = Field(description="Código del comercial")
+    first_name: str = Field(description="Nombre")
+    last_name: str = Field(description="Apellido")
     full_name: str = Field(description="Nombre completo")
     email: EmailStr
     phone: Optional[str] = None
