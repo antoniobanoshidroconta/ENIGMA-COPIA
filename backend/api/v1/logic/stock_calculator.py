@@ -167,6 +167,3 @@ def calculate_net_availability_and_safety_balance(
         "safety_balance": safety_balance,
         "status": status
     }
-
-
-from typing import Optional
