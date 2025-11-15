@@ -48,6 +48,7 @@ class PediVentaCab(BaseModel):
     status: str = Field(description="PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED")
     total_amount: float = Field(default=0)
     priority: str = Field(default="NORMAL")
+    tipo_pedido: str = Field(default="dia/dia", description="Tipo de pedido: obra o dia/dia")
     notes: Optional[str] = None
 
 
