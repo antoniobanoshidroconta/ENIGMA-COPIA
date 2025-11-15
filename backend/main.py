@@ -19,7 +19,10 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # Importar routers
-from api.v1.endpoints import kpis, production, gantt, analysis, search, chatbot, order_tracking
+from api.v1.endpoints import (
+    kpis, production, gantt, analysis, search, chatbot, 
+    order_tracking, notifications, exports, predictions
+)
 
 # Configurar logging
 logging.basicConfig(
