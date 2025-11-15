@@ -36,13 +36,15 @@ const Layout = () => {
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="h-20 flex items-center justify-between px-6 border-b border-gray-800">
+          <div className="h-24 flex items-center justify-between px-6 border-b border-gray-800">
             {sidebarOpen && (
               <div>
-                <h1 className="text-2xl font-bold" style={{ background: 'linear-gradient(135deg, #003E51, #64A70B)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                  ENIGMA
-                </h1>
-                <p className="text-xs text-gray-400">v4.0 Enterprise</p>
+                <img 
+                  src="/hidroconta_logo.png" 
+                  alt="HIDROCONTA" 
+                  className="h-12 mb-1"
+                />
+                <p className="text-xs text-gray-400">Sistema de Gestión</p>
               </div>
             )}
             <div className="flex items-center gap-2">
