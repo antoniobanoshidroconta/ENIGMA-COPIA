@@ -120,6 +120,9 @@ app.include_router(analysis.router, prefix="/api", tags=["Analysis"])
 app.include_router(search.router, prefix="/api", tags=["Search"])
 app.include_router(chatbot.router, prefix="/api", tags=["Chatbot"])
 app.include_router(order_tracking.router, prefix="/api", tags=["Order Tracking"])
+app.include_router(notifications.router, prefix="/api", tags=["Notifications"])
+app.include_router(exports.router, prefix="/api", tags=["Exports"])
+app.include_router(predictions.router, prefix="/api", tags=["Predictions & Analytics"])
 
 
 @app.on_event("startup")
