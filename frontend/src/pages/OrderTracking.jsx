@@ -127,14 +127,41 @@ const OrderTracking = () => {
           </h1>
           <p className="text-gray-400 mt-1">Cliente: {tracking.customer_name}</p>
         </div>
-        <button
-          onClick={() => navigate("/orders")}
-          className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
-          data-testid="back-to-orders-btn"
-        >
-          ← Volver a Lista
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={generateAISummary}
+            disabled={loadingAI}
+            className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-purple-700 px-4 py-2 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+            data-testid="ai-summary-btn"
+          >
+            {loadingAI ? (
+              <><Loader2 className="animate-spin" size={18} /> Generando...</>
+            ) : (
+              <><Sparkles size={18} /> Resumen IA</>
+            )}
+          </button>
+          <button
+            onClick={() => navigate("/orders")}
+            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+            data-testid="back-to-orders-btn"
+          >
+            ← Volver a Lista
+          </button>
+        </div>
       </div>
+
+      {/* AI Summary */}
+      {aiSummary && (
+        <div className="glass-effect p-6 rounded-2xl border-l-4 border-purple-500" data-testid="ai-summary-panel">
+          <div className="flex items-center gap-3 mb-4">
+            <Sparkles className="text-purple-500" size={24} />
+            <h3 className="text-xl font-semibold">Resumen Inteligente (Gemini 2.0 Flash)</h3>
+          </div>
+          <div className="prose prose-invert max-w-none">
+            <p className="text-gray-300 whitespace-pre-line">{aiSummary}</p>
+          </div>
+        </div>
+      )}
 
       {/* Overview Card */}
       <div className={`glass-effect p-6 rounded-2xl bg-gradient-to-r ${getOverallStatusColor(tracking.overall_status)}`}>
