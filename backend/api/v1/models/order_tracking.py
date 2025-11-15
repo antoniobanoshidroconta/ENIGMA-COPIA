@@ -32,6 +32,11 @@ class OrderLineTracking(BaseModel):
     article_code: str
     description: str
     
+    # Categorías del artículo
+    categoria_a1: Optional[str] = None
+    categoria_a2: Optional[str] = None
+    categoria_a3: Optional[str] = None
+    
     # Cantidades
     quantity_ordered: float
     quantity_produced: float = 0
