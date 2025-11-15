@@ -8,6 +8,7 @@ import Admin from "./pages/Admin";
 import Search from "./pages/Search";
 import OrdersList from "./pages/OrdersList";
 import OrderTracking from "./pages/OrderTracking";
+import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import "@/App.css";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="planner" element={<Planner />} />
           <Route path="analysis" element={<Analysis />} />
+          <Route path="analytics" element={<AdvancedAnalytics />} />
           <Route path="admin" element={<Admin />} />
           <Route path="search" element={<Search />} />
           <Route path="orders" element={<OrdersList />} />
