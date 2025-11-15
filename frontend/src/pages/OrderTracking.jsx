@@ -71,6 +71,30 @@ const OrderTracking = () => {
     });
   };
 
+  const generateAISummary = async () => {
+    setLoadingAI(true);
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/ai/order-summary/${orderId}`);
+      setAiSummary(response.data.data.summary);
+    } catch (error) {
+      console.error("Error generating AI summary:", error);
+      setAiSummary("Error al generar resumen. Por favor intente nuevamente.");
+    } finally {
+      setLoadingAI(false);
+    }
+  };
+
+  const generateLineSummary = async (lineId) => {
+    setLineSummaries(prev => ({ ...prev, [lineId]: "loading" }));
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/ai/line-summary/${orderId}/${lineId}`);
+      setLineSummaries(prev => ({ ...prev, [lineId]: response.data.data.summary }));
+    } catch (error) {
+      console.error("Error generating line summary:", error);
+      setLineSummaries(prev => ({ ...prev, [lineId]: "Error al generar resumen" }));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
