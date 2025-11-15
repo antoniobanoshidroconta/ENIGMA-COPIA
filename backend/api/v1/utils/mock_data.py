@@ -39,15 +39,34 @@ def generate_mock_articles(count: int = 50) -> List[Dict[str, Any]]:
     """Generar artículos mock"""
     families = ["Electrónica", "Mecánica", "Química", "Textil", "Metalúrgia"]
     categories = ["A", "B", "C"]
+    
+    # Categorías jerárquicas A1, A2, A3
+    categorias_a1 = ["Materia Prima", "Producto Semi-elaborado", "Producto Terminado", "Material Auxiliar"]
+    categorias_a2 = ["Suministro Industrial", "Componente Electrónico", "Material Construcción", "Herramienta"]
+    categorias_a3 = ["Alta Rotación", "Media Rotación", "Baja Rotación", "Stock Estratégico"]
+    
     articles = []
 
     for i in range(1, count + 1):
+        cat_a1 = random.choice(categorias_a1)
+        cat_a2 = random.choice(categorias_a2)
+        cat_a3 = random.choice(categorias_a3)
+        
         article = {
             "article_id": f"ART{i:04d}",
             "article_code": f"PRD-{i:04d}",
             "description": f"Producto {i} - {random.choice(families)}",
             "family": random.choice(families),
             "category": random.choice(categories),
+            
+            # Categorías jerárquicas
+            "id_attribute1": f"A1-{categorias_a1.index(cat_a1)+1:02d}",
+            "id_attribute2": f"A2-{categorias_a2.index(cat_a2)+1:02d}",
+            "id_attribute3": f"A3-{categorias_a3.index(cat_a3)+1:02d}",
+            "categoria_a1": cat_a1,
+            "categoria_a2": cat_a2,
+            "categoria_a3": cat_a3,
+            
             "unit_price": round(random.uniform(10, 500), 2),
             "lead_time": random.randint(1, 30),
             "safety_stock": random.randint(10, 100),
