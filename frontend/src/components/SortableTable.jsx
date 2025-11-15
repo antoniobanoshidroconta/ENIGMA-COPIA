@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { ChevronUp, ChevronDown, Search } from "lucide-react";
+import { sanitizeSearchQuery, escapeHtml } from "../utils/security";
 
 const SortableTable = ({ 
   data, 
