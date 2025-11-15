@@ -357,6 +357,32 @@ const OrderTracking = () => {
                         </div>
                       </div>
 
+                      {(line.categoria_a1 || line.categoria_a2 || line.categoria_a3) && (
+                        <div>
+                          <h4 className="font-semibold text-sm text-gray-300 mb-2">Categorías del Artículo</h4>
+                          <div className="space-y-2 text-sm">
+                            {line.categoria_a1 && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Categoría A1:</span>
+                                <span className="font-medium">{line.categoria_a1}</span>
+                              </div>
+                            )}
+                            {line.categoria_a2 && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Categoría A2:</span>
+                                <span className="font-medium">{line.categoria_a2}</span>
+                              </div>
+                            )}
+                            {line.categoria_a3 && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Categoría A3:</span>
+                                <span className="font-medium">{line.categoria_a3}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       <div>
                         <h4 className="font-semibold text-sm text-gray-300 mb-2">Stock y Disponibilidad</h4>
                         <div className="space-y-2 text-sm">
