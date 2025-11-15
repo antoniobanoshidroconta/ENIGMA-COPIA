@@ -6,6 +6,8 @@ import Planner from "./pages/Planner";
 import Analysis from "./pages/Analysis";
 import Admin from "./pages/Admin";
 import Search from "./pages/Search";
+import OrdersList from "./pages/OrdersList";
+import OrderTracking from "./pages/OrderTracking";
 import "@/App.css";
 
 function App() {
@@ -19,6 +21,8 @@ function App() {
           <Route path="analysis" element={<Analysis />} />
           <Route path="admin" element={<Admin />} />
           <Route path="search" element={<Search />} />
+          <Route path="orders" element={<OrdersList />} />
+          <Route path="order-tracking/:orderId" element={<OrderTracking />} />
         </Route>
       </Routes>
     </BrowserRouter>
