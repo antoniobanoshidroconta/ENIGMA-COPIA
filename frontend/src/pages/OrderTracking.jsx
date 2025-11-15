@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { ChevronDown, ChevronUp, Package, Truck, AlertCircle, CheckCircle, Clock, User, Factory, MapPin, Calendar, TrendingUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Package, Truck, AlertCircle, CheckCircle, Clock, User, Factory, MapPin, Calendar, TrendingUp, Sparkles, Loader2 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 
