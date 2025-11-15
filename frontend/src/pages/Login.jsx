@@ -59,11 +59,14 @@ const Login = () => {
         {/* Logo y Branding */}
         <div className="text-center mb-8">
           <img 
-            src="/hidroconta_logo.png" 
-            alt="HIDROCONTA" 
-            className="h-24 mx-auto mb-4"
+            src="/enigma_logo.png" 
+            alt="ENIGMA - A HIDROCONTA INNOVATION" 
+            className="h-auto mx-auto mb-6"
+            style={{ 
+              width: '240px',
+              filter: 'brightness(0) invert(1)'
+            }}
           />
-          <h1 className="text-3xl font-bold text-white mb-2">ENIGMA</h1>
         </div>
 
         {/* Login Form */}
