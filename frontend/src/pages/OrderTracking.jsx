@@ -150,6 +150,32 @@ const OrderTracking = () => {
         </div>
       </div>
 
+      {/* Información Cliente y Comercial */}
+      <div className="glass-effect p-6 rounded-2xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <p className="text-sm text-gray-400 mb-1">Empresa</p>
+            <p className="text-lg font-semibold">{tracking.nombre_empresa || tracking.customer_name}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-400 mb-1">Comercial</p>
+            <p className="text-lg font-semibold">
+              {tracking.comercial_nombre && tracking.comercial_apellido 
+                ? `${tracking.comercial_nombre} ${tracking.comercial_apellido}` 
+                : "No asignado"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-400 mb-1">Tipo de Pedido</p>
+            <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+              tracking.tipo_pedido === "obra" ? "bg-blue-500/20 text-blue-400" : "bg-green-500/20 text-green-400"
+            }`}>
+              {tracking.tipo_pedido === "obra" ? "Obra" : "Día a Día"}
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* AI Summary */}
       {aiSummary && (
         <div className="glass-effect p-6 rounded-2xl border-l-4 border-purple-500" data-testid="ai-summary-panel">
