@@ -1,0 +1,96 @@
+<analysis>
+The trajectory details the iterative development of a full-stack ERP application named ENIGMA v4.0, later rebranded to HIDROCONTA. The initial AI engineer built the application from scratch based on a detailed Spanish problem statement, using a FastAPI backend and a React frontend. The process began with clarifying requirements (React over Streamlit, mock data initially), followed by building the entire backend structure, Pydantic models, and API endpoints. A key debugging step involved correcting the supervisor configuration to run the correct main application file ( instead of ).
+
+Subsequently, the project evolved through multiple user requests. A detailed order tracking feature was added by analyzing a user-provided reference project. The system was then upgraded to an enterprise level with MongoDB persistence, a notification system, and predictive analytics. Further iterations introduced JWT-based user authentication, AI-powered order summaries using Gemini, and a rebranding to HIDROCONTA with a new logo. A known issue exists with the frontend authentication context preventing successful login.
+
+The most recent work involved creating pages for drag-and-drop prioritization (, ). The user then added new requirements mid-task: to include order type, item categories, and customer/commercial data in various views. The AI acknowledged this and was about to modify the data models.
+
+**Language Note:** The user's primary language is Spanish. The next agent MUST continue the conversation exclusively in Spanish (castellano).
+</analysis>
+
+<product_requirements>
+The project is an enterprise-grade production planning and stock management application, HIDROCONTA (originally ENIGMA v4.0). It's a full-stack web application designed to provide comprehensive visibility and control over manufacturing and sales orders.
+
+**Core Functionality Implemented:**
+- **Backend:** FastAPI with a structured API ().
+- **Frontend:** React with component-based pages.
+- **Dashboard:** Displays key performance indicators (KPIs).
+- **Planner:** Features an interactive Gantt chart for production scheduling.
+- **Analysis:** Includes tabs for ABC analysis, dead stock, and supplier scorecards.
+- **Order Tracking:** A detailed view for tracking sales orders, including per-line status, responsible managers, and AI-generated summaries.
+- **Advanced Analytics:** Predictive demand forecasting and stock alerts.
+- **Authentication:** JWT-based user login system.
+
+**Recent & In-Progress Requirements:**
+- **Rebranding:** The application has been rebranded to HIDROCONTA with a specific logo and updated UI text.
+- **Prioritization:** New modules (, ) for drag-and-drop prioritization of materials and production orders.
+- **Data Enrichment:** The system must incorporate new data points:
+    - **Order Type:** obra or dia/dia.
+    - **Item Categories:** Detailed categorization for articles.
+    - **Customer/Commercial Data:** To be displayed in the order tracking view.
+</product_requirements>
+
+<key_technical_concepts>
+- **Backend:** FastAPI, Pydantic, Uvicorn, Supervisor
+- **Frontend:** React, React Router, JavaScript (ES6+), 
+- **Database:** MongoDB for persistence, with mock data for initial development.
+- **Authentication:** JSON Web Tokens (JWT) for securing API endpoints.
+- **API Integration:** Google Gemini for generating AI-powered text summaries.
+- **UI/Visualization:** Plotly for charts, a Gantt chart component, and  (implied for drag-and-drop).
+- **DevOps:** Docker,  for container orchestration.
+</key_technical_concepts>
+
+<code_architecture>
+The application follows a standard monolithic repository structure with separate directories for the backend and frontend.
+
+**Directory Structure:**
+
+
+**Key Files & Changes:**
+-   **/app/backend/main.py**
+    -   **Importance:** The main entry point for the FastAPI application. It initializes the app and includes all API routers from the  directory.
+    -   **Changes:** Continuously updated to include new routers for features like , , , , , and .
+
+-   **/app/backend/server.py**
+    -   **Importance:** Initially the main server file. Now serves as a compatibility layer for the existing supervisor configuration.
+    -   **Changes:** Its content was completely replaced to simply import and run the  object from . This was a critical fix to make the new API structure work without changing the deployment environment's run command.
+
+-   **/app/frontend/src/App.js**
+    -   **Importance:** The root React component that sets up routing for the entire application. It wraps routes with the  and defines public () and private routes.
+    -   **Changes:** Updated multiple times to add new routes for , , , , and . The entire application was wrapped in a  and .
+
+-   **/app/frontend/src/context/AuthContext.jsx**
+    -   **Importance:** Manages global authentication state (user, token) and provides login/logout functions to the rest of the application.
+    -   **Changes:** Created to implement the user authentication feature. **Note:** A bug was observed after implementation, where login did not correctly redirect to the dashboard, suggesting a potential issue within this context or its usage.
+
+-   **/app/frontend/src/pages/OrderTracking.jsx**
+    -   **Importance:** A complex component for displaying detailed information about a single order, including its lines in an accordion view.
+    -   **Changes:** Created to satisfy the order tracking feature request. It was later modified to add a button for generating an AI summary for the entire order. A pending task is to add a similar button for each individual order line.
+
+-   **/app/frontend/src/pages/ProductionScheduler.jsx & /app/frontend/src/pages/MaterialAllocator.jsx**
+    -   **Importance:** New pages intended to house the drag-and-drop prioritization functionality.
+    -   **Changes:** Created as placeholder components in response to the latest feature request. The actual drag-and-drop logic has not been implemented yet.
+</code_architecture>
+
+<pending_tasks>
+-   **Implement Data Model Changes:** Update backend models (Pydantic) and frontend views to include Order Type (obra/dia/dia), Item Categories, and Customer/Commercial Data.
+-   **Fix Authentication Flow:** Debug the  or related components to ensure users are correctly redirected to the dashboard after a successful login.
+-   **Implement Drag-and-Drop:** Build the drag-and-drop functionality in the  and  pages.
+-   **AI Summary Per Line:** Add a button and corresponding logic to  to generate an AI summary for each individual order line.
+-   **Automated Testing:** Run the  to perform a full verification of the system, as requested by the user.
+</pending_tasks>
+
+<current_work>
+Immediately before this summary request, the AI was in the middle of implementing a multi-part user request. The user asked for drag-and-drop prioritization modules, which the AI started by creating two new React pages:  and . After being prompted by the user, the AI confirmed it would continue all communication in Spanish.
+
+As the AI was about to integrate these new pages into the navigation, the user interrupted with a new, urgent set of requirements:
+1.  Add a tipo de pedido (order type), with the options 'obra' or 'dia/dia'.
+2.  Include categorías de artículos (item categories).
+3.  Display datos de cliente y comercial (customer and commercial data) in the order status view.
+
+The AI's last action was to acknowledge these new data modeling requirements and confirm its intention to implement them. It had just finished adding the routes for the new prioritization pages in  and was about to start modifying the backend Pydantic models and database logic to incorporate this new information.
+</current_work>
+
+<optional_next_step>
+Actualizar los modelos de Pydantic y las APIs del backend para incorporar Tipo de pedido, Categorías de artículos y los datos de cliente/comercial, tal como se solicitó.
+</optional_next_step>
