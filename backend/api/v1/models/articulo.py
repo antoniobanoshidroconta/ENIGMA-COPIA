@@ -14,6 +14,15 @@ class Articulo(BaseModel):
     description: str = Field(description="Descripción del artículo")
     family: str = Field(description="Familia del artículo")
     category: str = Field(description="Categoría ABC")
+    
+    # Categorías jerárquicas
+    id_attribute1: Optional[str] = Field(default=None, description="ID de categoría A1")
+    id_attribute2: Optional[str] = Field(default=None, description="ID de categoría A2")
+    id_attribute3: Optional[str] = Field(default=None, description="ID de categoría A3")
+    categoria_a1: Optional[str] = Field(default=None, description="Nombre categoría A1")
+    categoria_a2: Optional[str] = Field(default=None, description="Nombre categoría A2")
+    categoria_a3: Optional[str] = Field(default=None, description="Nombre categoría A3")
+    
     unit_price: float = Field(description="Precio unitario")
     lead_time: int = Field(description="Tiempo de entrega en días")
     safety_stock: float = Field(default=0, description="Stock de seguridad")
