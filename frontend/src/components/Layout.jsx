@@ -10,6 +10,7 @@ const Layout = () => {
   const navItems = [
     { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { path: "/planner", icon: Calendar, label: "Planner" },
+    { path: "/orders", icon: ClipboardList, label: "Pedidos" },
     { path: "/analysis", icon: BarChart3, label: "Analysis" },
     { path: "/admin", icon: Settings, label: "Admin" },
     { path: "/search", icon: SearchIcon, label: "Search" },
