@@ -183,6 +183,12 @@ async def get_order_tracking(order_id: str) -> Dict[str, Any]:
         for line in order_lines:
             status_info = calculate_line_status(line, data["stocks"], data["articles"])
             
+            # Obtener categorías del artículo
+            article = next((a for a in data["articles"] if a["article_id"] == line["article_id"]), None)
+            categoria_a1 = article.get("categoria_a1") if article else None
+            categoria_a2 = article.get("categoria_a2") if article else None
+            categoria_a3 = article.get("categoria_a3") if article else None
+            
             # Config items pendientes
             config_pending = []
             if status_info["status"] == LineStatus.PENDING_CONFIG:
@@ -195,6 +201,9 @@ async def get_order_tracking(order_id: str) -> Dict[str, Any]:
                 "article_id": line["article_id"],
                 "article_code": line["article_code"],
                 "description": line["description"],
+                "categoria_a1": categoria_a1,
+                "categoria_a2": categoria_a2,
+                "categoria_a3": categoria_a3,
                 "quantity_ordered": line["quantity"],
                 "quantity_produced": line["quantity"] if status_info["production_progress"] == 100 else line["quantity"] * status_info["production_progress"] / 100,
                 "quantity_shipped": line.get("shipped_qty", 0),
