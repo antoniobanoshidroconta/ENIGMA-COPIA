@@ -1,6 +1,8 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import Layout from "./components/Layout";
+import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Planner from "./pages/Planner";
 import Analysis from "./pages/Analysis";
@@ -11,22 +13,60 @@ import OrderTracking from "./pages/OrderTracking";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import "@/App.css";
 
+// Componente de ruta protegida
+const ProtectedRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <div className="text-white text-xl animate-pulse">Cargando...</div>
+      </div>
+    );
+  }
+
+  return isAuthenticated ? children : <Navigate to="/login" replace />;
+};
+
+function AppRoutes() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <Routes>
+      <Route 
+        path="/login" 
+        element={
+          isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login onLogin={() => {}} />
+        } 
+      />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <Layout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="planner" element={<Planner />} />
+        <Route path="analysis" element={<Analysis />} />
+        <Route path="analytics" element={<AdvancedAnalytics />} />
+        <Route path="admin" element={<Admin />} />
+        <Route path="search" element={<Search />} />
+        <Route path="orders" element={<OrdersList />} />
+        <Route path="order-tracking/:orderId" element={<OrderTracking />} />
+      </Route>
+    </Routes>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="planner" element={<Planner />} />
-          <Route path="analysis" element={<Analysis />} />
-          <Route path="analytics" element={<AdvancedAnalytics />} />
-          <Route path="admin" element={<Admin />} />
-          <Route path="search" element={<Search />} />
-          <Route path="orders" element={<OrdersList />} />
-          <Route path="order-tracking/:orderId" element={<OrderTracking />} />
-        </Route>
-      </Routes>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
