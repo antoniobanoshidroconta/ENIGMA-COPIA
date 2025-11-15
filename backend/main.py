@@ -1,0 +1,132 @@
+"""ENIGMA v4.0 - Sistema de Planificación y Control de Producción
+
+Punto de entrada principal del backend FastAPI.
+"""
+
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from dotenv import load_dotenv
+from pathlib import Path
+import os
+import logging
+import time
+
+# Cargar variables de entorno
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+# Importar routers
+from api.v1.endpoints import kpis, production, gantt, analysis, search, chatbot
+
+# Configurar logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Crear aplicación FastAPI
+app = FastAPI(
+    title="ENIGMA v4.0",
+    description="Sistema Empresarial de Planificación y Control de Producción",
+    version="4.0.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc"
+)
+
+
+# Middleware de seguridad
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Agregar headers de seguridad a todas las respuestas"""
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
+        return response
+
+
+class LoggingMiddleware(BaseHTTPMiddleware):
+    """Middleware de logging de requests"""
+    async def dispatch(self, request: Request, call_next):
+        start_time = time.time()
+        response = await call_next(request)
+        process_time = time.time() - start_time
+        logger.info(
+            f"{request.method} {request.url.path} - Status: {response.status_code} - Time: {process_time:.3f}s"
+        )
+        return response
+
+
+# Aplicar middlewares
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(LoggingMiddleware)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Manejador global de errores
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Error no controlado: {str(exc)}", exc_info=True)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "success": False,
+            "error": "Error interno del servidor",
+            "detail": str(exc) if os.getenv("DEBUG", "false").lower() == "true" else None
+        }
+    )
+
+
+# Incluir routers con prefijo /api
+@app.get("/api")
+async def root():
+    return {
+        "message": "ENIGMA v4.0 API",
+        "version": "4.0.0",
+        "status": "operational"
+    }
+
+
+@app.get("/api/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "version": "4.0.0"
+    }
+
+
+# Registrar routers
+app.include_router(kpis.router, prefix="/api", tags=["KPIs"])
+app.include_router(production.router, prefix="/api", tags=["Production"])
+app.include_router(gantt.router, prefix="/api", tags=["Gantt"])
+app.include_router(analysis.router, prefix="/api", tags=["Analysis"])
+app.include_router(search.router, prefix="/api", tags=["Search"])
+app.include_router(chatbot.router, prefix="/api", tags=["Chatbot"])
+
+
+@app.on_event("startup")
+async def startup_event():
+    logger.info("=" * 60)
+    logger.info("ENIGMA v4.0 - Sistema de Planificación y Control")
+    logger.info("Backend iniciado correctamente")
+    logger.info(f"Environment: {os.getenv('ENVIRONMENT', 'development')}")
+    logger.info("=" * 60)
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    logger.info("ENIGMA v4.0 - Cerrando aplicación")
