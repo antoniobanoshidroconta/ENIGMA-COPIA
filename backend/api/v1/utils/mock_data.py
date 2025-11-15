@@ -168,11 +168,19 @@ def generate_mock_sales_orders(articles: List[Dict], count: int = 40) -> tuple:
     """Generar pedidos de venta mock"""
     statuses = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"]
     priorities = ["HIGH", "NORMAL", "LOW"]
+    tipos_pedido = ["obra", "dia/dia"]
     customers = [
-        {"id": "CLI001", "name": "Cliente Omega"},
-        {"id": "CLI002", "name": "Cliente Sigma"},
-        {"id": "CLI003", "name": "Cliente Theta"},
-        {"id": "CLI004", "name": "Cliente Kappa"}
+        {"id": "CLI001", "name": "Construcciones Omega S.L."},
+        {"id": "CLI002", "name": "Industrias Sigma S.A."},
+        {"id": "CLI003", "name": "Comercial Theta"},
+        {"id": "CLI004", "name": "Grupo Kappa"}
+    ]
+    
+    comerciales = [
+        {"first_name": "Carlos", "last_name": "García"},
+        {"first_name": "Ana", "last_name": "Martínez"},
+        {"first_name": "Luis", "last_name": "Fernández"},
+        {"first_name": "María", "last_name": "López"}
     ]
 
     headers = []
@@ -181,10 +189,12 @@ def generate_mock_sales_orders(articles: List[Dict], count: int = 40) -> tuple:
 
     for i in range(1, count + 1):
         customer = random.choice(customers)
+        comercial = random.choice(comerciales)
         order_date = date.today() - timedelta(days=random.randint(1, 45))
         delivery_date = order_date + timedelta(days=random.randint(3, 21))
         status = random.choice(statuses)
         priority = random.choice(priorities)
+        tipo_pedido = random.choice(tipos_pedido)
 
         header = {
             "order_id": f"PV{i:05d}",
@@ -194,7 +204,11 @@ def generate_mock_sales_orders(articles: List[Dict], count: int = 40) -> tuple:
             "delivery_date": delivery_date.isoformat(),
             "status": status,
             "priority": priority,
-            "total_amount": 0
+            "tipo_pedido": tipo_pedido,
+            "total_amount": 0,
+            "nombre_empresa": customer["name"],
+            "comercial_nombre": comercial["first_name"],
+            "comercial_apellido": comercial["last_name"]
         }
 
         num_lines = random.randint(1, 5)
