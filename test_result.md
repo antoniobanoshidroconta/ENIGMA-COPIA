@@ -101,3 +101,64 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Sistema de gestión empresarial HIDROCONTA (previamente ENIGMA v4.0) para planificación de producción y gestión de stock.
+  Requerimientos implementados en esta sesión:
+  1. Agregar campo "tipo_pedido" con opciones: "obra" o "dia/dia" en pedidos de venta
+  2. Incluir categorías jerárquicas de artículos (A1, A2, A3) en artículos y mostrarlas en tracking de pedidos
+  3. Mostrar datos de cliente (nombre empresa) y comercial (nombre + apellido) en la vista de tracking de pedidos
+  4. Optimizar el formato para web (no mobile-first)
+  5. Verificar que el sistema de login funciona correctamente
+
+backend:
+  - task: "API order_tracking con nuevos campos"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/api/v1/endpoints/order_tracking.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implementados tipo_pedido, categorías A1/A2/A3, datos cliente/comercial"
+
+frontend:
+  - task: "Login y visualización de nuevos campos"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/OrderTracking.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Verificado con screenshots - login funciona, nuevos campos se muestran correctamente"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Validar endpoints de order_tracking con nuevos campos"
+    - "Verificar datos mock generados correctamente"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Implementación completada:
+      1. ✅ Tipo de pedido (obra/dia/dia)
+      2. ✅ Categorías A1, A2, A3 en artículos
+      3. ✅ Datos cliente y comercial en tracking
+      4. ✅ Login corregido
+      5. ✅ CSS optimizado para web
+      
+      Por favor validar backend API endpoints.
