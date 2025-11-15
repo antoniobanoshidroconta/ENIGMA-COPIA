@@ -58,15 +58,14 @@ const Login = () => {
       <div className="w-full max-w-md">
         {/* Logo y Branding */}
         <div className="text-center mb-8">
-          <img 
-            src="/enigma_logo.png" 
-            alt="ENIGMA - A HIDROCONTA INNOVATION" 
-            className="h-auto mx-auto mb-6"
-            style={{ 
-              width: '240px',
-              filter: 'brightness(0) invert(1)'
-            }}
-          />
+          <div className="mx-auto mb-6" style={{ width: '280px' }}>
+            <h1 className="text-4xl font-bold text-white mb-2 tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.05em' }}>
+              ENIGMA
+            </h1>
+            <p className="text-sm text-gray-400" style={{ letterSpacing: '0.1em' }}>
+              A HIDROCONTA INNOVATION
+            </p>
+          </div>
         </div>
 
         {/* Login Form */}
