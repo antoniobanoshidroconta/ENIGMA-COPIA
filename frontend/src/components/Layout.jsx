@@ -34,16 +34,19 @@ const Layout = () => {
                 <h1 className="text-2xl font-bold" style={{ background: 'linear-gradient(135deg, #003E51, #64A70B)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                   ENIGMA
                 </h1>
-                <p className="text-xs text-gray-400">v4.0</p>
+                <p className="text-xs text-gray-400">v4.0 Enterprise</p>
               </div>
             )}
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-              data-testid="sidebar-toggle-btn"
-            >
-              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            <div className="flex items-center gap-2">
+              <NotificationCenter />
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                data-testid="sidebar-toggle-btn"
+              >
+                {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
           </div>
 
           {/* Navigation */}
