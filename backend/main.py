@@ -21,7 +21,7 @@ load_dotenv(ROOT_DIR / '.env')
 # Importar routers
 from api.v1.endpoints import (
     kpis, production, gantt, analysis, search, chatbot, 
-    order_tracking, notifications, exports, predictions
+    order_tracking, notifications, exports, predictions, auth, ai_summaries
 )
 
 # Configurar logging
