@@ -11,6 +11,8 @@ import Search from "./pages/Search";
 import OrdersList from "./pages/OrdersList";
 import OrderTracking from "./pages/OrderTracking";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
+import MaterialAllocator from "./pages/MaterialAllocator";
+import ProductionScheduler from "./pages/ProductionScheduler";
 import "@/App.css";
 
 // Componente de ruta protegida
