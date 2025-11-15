@@ -41,18 +41,24 @@ const SortableTable = ({
     return sortableData;
   }, [data, sortConfig]);
 
-  // Filter logic
+  // Filter logic con sanitización
   const filteredData = useMemo(() => {
+    // Sanitizar términos de búsqueda
+    const sanitizedSearch = sanitizeSearchQuery(searchTerm);
+    const sanitizedFilters = Object.fromEntries(
+      Object.entries(columnFilters).map(([key, value]) => [key, sanitizeSearchQuery(value)])
+    );
+    
     return sortedData.filter((row) => {
       // Global search
-      const matchesGlobalSearch = searchTerm === "" || 
+      const matchesGlobalSearch = sanitizedSearch === "" || 
         columns.some(col => {
           const value = row[col.key];
-          return value?.toString().toLowerCase().includes(searchTerm.toLowerCase());
+          return value?.toString().toLowerCase().includes(sanitizedSearch.toLowerCase());
         });
 
       // Column-specific filters
-      const matchesColumnFilters = Object.entries(columnFilters).every(([key, filterValue]) => {
+      const matchesColumnFilters = Object.entries(sanitizedFilters).every(([key, filterValue]) => {
         if (!filterValue) return true;
         const cellValue = row[key];
         return cellValue?.toString().toLowerCase().includes(filterValue.toLowerCase());
