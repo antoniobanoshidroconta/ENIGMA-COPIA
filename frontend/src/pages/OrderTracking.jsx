@@ -13,6 +13,9 @@ const OrderTracking = () => {
   const [tracking, setTracking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [expandedLines, setExpandedLines] = useState(new Set([]));
+  const [aiSummary, setAiSummary] = useState(null);
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [lineSummaries, setLineSummaries] = useState({});
 
   useEffect(() => {
     if (orderId) {
