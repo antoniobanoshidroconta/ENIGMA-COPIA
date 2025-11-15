@@ -1,0 +1,265 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { Search, Filter, Eye, AlertCircle, Package, TrendingUp } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
+const OrdersList = () => {
+  const navigate = useNavigate();
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({
+    status: "all",
+    priority: "all",
+    requiresAttention: "all",
+    searchTerm: ""
+  });
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/orders_list`);
+      setOrders(response.data.data.orders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status) => {
+    if (status === "COMPLETED") return "bg-green-500";
+    if (status === "BLOCKED") return "bg-red-500";
+    if (status === "PARTIAL") return "bg-blue-500";
+    return "bg-gray-500";
+  };
+
+  const getPriorityColor = (priority) => {
+    if (priority === "HIGH") return "text-red-400";
+    if (priority === "NORMAL") return "text-blue-400";
+    return "text-green-400";
+  };
+
+  const filteredOrders = orders.filter(order => {
+    if (filters.status !== "all" && order.status !== filters.status) return false;
+    if (filters.priority !== "all" && order.priority !== filters.priority) return false;
+    if (filters.requiresAttention !== "all") {
+      const needsAttention = filters.requiresAttention === "true";
+      if (order.requires_attention !== needsAttention) return false;
+    }
+    if (filters.searchTerm && !order.order_number.toLowerCase().includes(filters.searchTerm.toLowerCase()) &&
+        !order.customer_name.toLowerCase().includes(filters.searchTerm.toLowerCase())) {
+      return false;
+    }
+    return true;
+  });
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-xl text-gray-400 animate-pulse">Cargando pedidos...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 fade-in" data-testid="orders-list-page">
+      {/* Header */}
+      <div>
+        <h1 className="text-4xl font-bold mb-2" data-testid="orders-list-title">Lista de Pedidos</h1>
+        <p className="text-gray-400">Seguimiento detallado de todos los pedidos</p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="glass-effect p-4 rounded-xl">
+          <div className="flex items-center gap-3">
+            <Package className="text-[#64A70B]" size={24} />
+            <div>
+              <p className="text-2xl font-bold">{orders.length}</p>
+              <p className="text-sm text-gray-400">Total Pedidos</p>
+            </div>
+          </div>
+        </div>
+        <div className="glass-effect p-4 rounded-xl">
+          <div className="flex items-center gap-3">
+            <TrendingUp className="text-green-500" size={24} />
+            <div>
+              <p className="text-2xl font-bold">{orders.filter(o => o.status === "COMPLETED").length}</p>
+              <p className="text-sm text-gray-400">Completados</p>
+            </div>
+          </div>
+        </div>
+        <div className="glass-effect p-4 rounded-xl">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="text-red-500" size={24} />
+            <div>
+              <p className="text-2xl font-bold">{orders.filter(o => o.requires_attention).length}</p>
+              <p className="text-sm text-gray-400">Requieren Atención</p>
+            </div>
+          </div>
+        </div>
+        <div className="glass-effect p-4 rounded-xl">
+          <div className="flex items-center gap-3">
+            <Package className="text-blue-500" size={24} />
+            <div>
+              <p className="text-2xl font-bold">{orders.filter(o => o.has_blocks).length}</p>
+              <p className="text-sm text-gray-400">Con Bloqueos</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="glass-effect p-6 rounded-2xl">
+        <div className="flex items-center gap-4 mb-4">
+          <Filter size={20} className="text-gray-400" />
+          <h3 className="text-lg font-semibold">Filtros</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+            <input
+              type="text"
+              placeholder="Buscar pedido o cliente..."
+              value={filters.searchTerm}
+              onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })}
+              className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#64A70B]"
+              data-testid="search-input"
+            />
+          </div>
+          <Select value={filters.status} onValueChange={(value) => setFilters({ ...filters, status: value })}>
+            <SelectTrigger className="bg-gray-800 border-gray-700">
+              <SelectValue placeholder="Estado" />
+            </SelectTrigger>
+            <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectItem value="all">Todos los estados</SelectItem>
+              <SelectItem value="COMPLETED">Completados</SelectItem>
+              <SelectItem value="BLOCKED">Bloqueados</SelectItem>
+              <SelectItem value="PARTIAL">Parciales</SelectItem>
+              <SelectItem value="IN_PROCESS">En Proceso</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={filters.priority} onValueChange={(value) => setFilters({ ...filters, priority: value })}>
+            <SelectTrigger className="bg-gray-800 border-gray-700">
+              <SelectValue placeholder="Prioridad" />
+            </SelectTrigger>
+            <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectItem value="all">Todas</SelectItem>
+              <SelectItem value="HIGH">Alta</SelectItem>
+              <SelectItem value="NORMAL">Normal</SelectItem>
+              <SelectItem value="LOW">Baja</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={filters.requiresAttention} onValueChange={(value) => setFilters({ ...filters, requiresAttention: value })}>
+            <SelectTrigger className="bg-gray-800 border-gray-700">
+              <SelectValue placeholder="Atención" />
+            </SelectTrigger>
+            <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="true">Requieren Atención</SelectItem>
+              <SelectItem value="false">Sin Problemas</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Orders Table */}
+      <div className="glass-effect p-6 rounded-2xl">
+        <h3 className="text-xl font-semibold mb-4">Pedidos ({filteredOrders.length})</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray-700">
+                <th className="text-left py-3 px-4 text-gray-400 font-medium">Pedido</th>
+                <th className="text-left py-3 px-4 text-gray-400 font-medium">Cliente</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Estado</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Prioridad</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Líneas</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Completado</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Entrega</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Alertas</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredOrders.map((order, index) => (
+                <tr
+                  key={order.order_id}
+                  className="border-b border-gray-800 hover:bg-gray-800/50 transition-colors"
+                  data-testid={`order-row-${index}`}
+                >
+                  <td className="py-3 px-4 font-mono font-semibold">{order.order_number}</td>
+                  <td className="py-3 px-4">{order.customer_name}</td>
+                  <td className="py-3 px-4 text-center">
+                    <span className={`${getStatusColor(order.status)} text-white px-3 py-1 rounded-full text-xs font-medium`}>
+                      {order.status_label}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-center">
+                    <span className={`${getPriorityColor(order.priority)} font-semibold`}>
+                      {order.priority}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-center">{order.total_lines}</td>
+                  <td className="py-3 px-4 text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-16 bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-[#003E51] to-[#64A70B] h-2 rounded-full"
+                          style={{ width: `${order.completion_percentage}%` }}
+                        ></div>
+                      </div>
+                      <span className="text-sm">{order.completion_percentage}%</span>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 text-center text-sm">
+                    <div>
+                      <p>{order.delivery_date}</p>
+                      <p className={`text-xs mt-1 ${
+                        order.days_until_delivery < 0 ? "text-red-400" :
+                        order.days_until_delivery < 7 ? "text-yellow-400" :
+                        "text-gray-400"
+                      }`}>
+                        {order.days_until_delivery < 0 ? "Atrasado" : `${order.days_until_delivery} días`}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 text-center">
+                    {order.requires_attention && (
+                      <AlertCircle className="text-red-500 mx-auto" size={20} />
+                    )}
+                  </td>
+                  <td className="py-3 px-4 text-center">
+                    <button
+                      onClick={() => navigate(`/order-tracking/${order.order_id}`)}
+                      className="bg-gradient-to-r from-[#003E51] to-[#64A70B] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 mx-auto"
+                      data-testid={`view-order-${index}`}
+                    >
+                      <Eye size={16} />
+                      Ver Detalle
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {filteredOrders.length === 0 && (
+          <div className="text-center py-12 text-gray-400">
+            No se encontraron pedidos con los filtros aplicados
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default OrdersList;
