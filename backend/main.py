@@ -116,6 +116,7 @@ app.include_router(gantt.router, prefix="/api", tags=["Gantt"])
 app.include_router(analysis.router, prefix="/api", tags=["Analysis"])
 app.include_router(search.router, prefix="/api", tags=["Search"])
 app.include_router(chatbot.router, prefix="/api", tags=["Chatbot"])
+app.include_router(order_tracking.router, prefix="/api", tags=["Order Tracking"])
 
 
 @app.on_event("startup")
