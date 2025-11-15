@@ -84,12 +84,45 @@ const Layout = () => {
           <div className="p-4 border-t border-gray-800">
             <button
               onClick={() => setChatOpen(!chatOpen)}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-[#003E51] to-[#64A70B] rounded-lg hover:opacity-90 transition-opacity"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-[#003E51] to-[#64A70B] rounded-lg hover:opacity-90 transition-opacity mb-3"
               data-testid="chat-toggle-btn"
             >
               <MessageSquare size={20} />
-              {sidebarOpen && <span className="font-medium">ENIGMA Chat</span>}
+              {sidebarOpen && <span className="font-medium">IA Chat</span>}
             </button>
+
+            {/* User Panel */}
+            {user && (
+              <div className="bg-gray-800/50 rounded-lg p-3">
+                {sidebarOpen ? (
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <User size={16} className="text-gray-400" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{user.full_name}</p>
+                        <p className="text-xs text-gray-400">{user.role}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2 bg-red-500/10 text-red-400 rounded hover:bg-red-500/20 transition-colors text-sm"
+                      data-testid="logout-btn"
+                    >
+                      <LogOut size={14} />
+                      Cerrar Sesión
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleLogout}
+                    className="w-full p-2 hover:bg-gray-700 rounded transition-colors"
+                    title="Cerrar Sesión"
+                  >
+                    <LogOut size={18} className="text-red-400" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </aside>
