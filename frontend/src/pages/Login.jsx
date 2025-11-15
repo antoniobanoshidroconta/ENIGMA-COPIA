@@ -59,8 +59,7 @@ const Login = ({ onLogin }) => {
             alt="HIDROCONTA" 
             className="h-24 mx-auto mb-4"
           />
-          <h1 className="text-3xl font-bold text-white mb-2">Sistema de Gestión</h1>
-          <p className="text-gray-400">Planificación y Control de Producción</p>
+          <h1 className="text-3xl font-bold text-white mb-2">ENIGMA</h1>
         </div>
 
         {/* Login Form */}
