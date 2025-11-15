@@ -1,0 +1,98 @@
+import React, { useState } from "react";
+import { Outlet, NavLink } from "react-router-dom";
+import { LayoutDashboard, Calendar, BarChart3, Settings, Search as SearchIcon, MessageSquare, Menu, X } from "lucide-react";
+import ChatBot from "./ChatBot";
+
+const Layout = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  const navItems = [
+    { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { path: "/planner", icon: Calendar, label: "Planner" },
+    { path: "/analysis", icon: BarChart3, label: "Analysis" },
+    { path: "/admin", icon: Settings, label: "Admin" },
+    { path: "/search", icon: SearchIcon, label: "Search" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-950 text-white">
+      {/* Sidebar */}
+      <aside
+        className={`fixed left-0 top-0 h-full bg-gray-900 border-r border-gray-800 z-40 transition-all duration-300 ${
+          sidebarOpen ? "w-64" : "w-20"
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Logo */}
+          <div className="h-20 flex items-center justify-between px-6 border-b border-gray-800">
+            {sidebarOpen && (
+              <div>
+                <h1 className="text-2xl font-bold" style={{ background: 'linear-gradient(135deg, #003E51, #64A70B)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  ENIGMA
+                </h1>
+                <p className="text-xs text-gray-400">v4.0</p>
+              </div>
+            )}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+              data-testid="sidebar-toggle-btn"
+            >
+              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 p-4 space-y-2">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#003E51] to-[#64A70B] text-white"
+                      : "hover:bg-gray-800 text-gray-300"
+                  }`
+                }
+                data-testid={`nav-${item.label.toLowerCase()}`}
+              >
+                <item.icon size={20} />
+                {sidebarOpen && <span className="font-medium">{item.label}</span>}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Chat Button */}
+          <div className="p-4 border-t border-gray-800">
+            <button
+              onClick={() => setChatOpen(!chatOpen)}
+              className="w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-[#003E51] to-[#64A70B] rounded-lg hover:opacity-90 transition-opacity"
+              data-testid="chat-toggle-btn"
+            >
+              <MessageSquare size={20} />
+              {sidebarOpen && <span className="font-medium">ENIGMA Chat</span>}
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div
+        className={`transition-all duration-300 ${
+          sidebarOpen ? "ml-64" : "ml-20"
+        }`}
+      >
+        <main className="min-h-screen p-8">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* ChatBot Modal */}
+      {chatOpen && <ChatBot onClose={() => setChatOpen(false)} />}
+    </div>
+  );
+};
+
+export default Layout;
