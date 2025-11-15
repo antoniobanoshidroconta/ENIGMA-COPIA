@@ -113,6 +113,7 @@ async def health_check():
 
 
 # Registrar routers
+app.include_router(auth.router, prefix="/api", tags=["Authentication"])
 app.include_router(kpis.router, prefix="/api", tags=["KPIs"])
 app.include_router(production.router, prefix="/api", tags=["Production"])
 app.include_router(gantt.router, prefix="/api", tags=["Gantt"])
@@ -123,6 +124,7 @@ app.include_router(order_tracking.router, prefix="/api", tags=["Order Tracking"]
 app.include_router(notifications.router, prefix="/api", tags=["Notifications"])
 app.include_router(exports.router, prefix="/api", tags=["Exports"])
 app.include_router(predictions.router, prefix="/api", tags=["Predictions & Analytics"])
+app.include_router(ai_summaries.router, prefix="/api", tags=["AI Summaries"])
 
 
 @app.on_event("startup")
