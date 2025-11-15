@@ -129,7 +129,15 @@ class OrderTrackingDetail(BaseModel):
     delivery_date: date
     confirmed_delivery_date: Optional[date] = None
     priority: str
+    tipo_pedido: str = Field(default="dia/dia", description="Tipo de pedido: obra o dia/dia")
     total_amount: float
+    
+    # Datos del cliente
+    nombre_empresa: Optional[str] = None
+    
+    # Datos del comercial
+    comercial_nombre: Optional[str] = None
+    comercial_apellido: Optional[str] = None
     
     # Estado general
     overall_status: str
