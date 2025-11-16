@@ -1,250 +1,371 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
-import { GripVertical, Package, TrendingUp, AlertCircle, Save, Layers } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical, Package, AlertTriangle, CheckCircle, Save, RotateCcw, Box } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Componente individual arrastrable
+const SortableMaterialItem = ({ material, index }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: material.article_id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const getPriorityColor = (priority) => {
+    if (priority === 1) return "border-red-500 bg-red-500/10";
+    if (priority <= 3) return "border-orange-500 bg-orange-500/10";
+    if (priority <= 5) return "border-yellow-500 bg-yellow-500/10";
+    return "border-green-500 bg-green-500/10";
+  };
+
+  const getStockStatus = (current, min) => {
+    if (current === 0) return { color: "text-red-400", label: "Sin Stock", icon: AlertTriangle };
+    if (current < min) return { color: "text-orange-400", label: "Bajo Stock", icon: AlertTriangle };
+    return { color: "text-green-400", label: "Stock OK", icon: CheckCircle };
+  };
+
+  const status = getStockStatus(material.current_stock, material.safety_stock);
+  const StatusIcon = status.icon;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`glass-effect p-4 rounded-xl border-2 ${getPriorityColor(
+        index + 1
+      )} hover:shadow-lg transition-all`}
+    >
+      <div className="flex items-center gap-4">
+        {/* Drag Handle */}
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing flex-shrink-0"
+        >
+          <GripVertical
+            className="text-gray-400 hover:text-[#64A70B] transition-colors"
+            size={24}
+          />
+        </div>
+
+        {/* Priority Badge */}
+        <div className="flex-shrink-0">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#003E51] to-[#64A70B] flex items-center justify-center">
+            <span className="text-xl font-bold">{index + 1}</span>
+          </div>
+        </div>
+
+        {/* Material Info */}
+        <div className="flex-1">
+          <div className="flex items-center gap-3 mb-2">
+            <h3 className="text-lg font-semibold">{material.article_code}</h3>
+            <span className={`flex items-center gap-1 text-sm ${status.color}`}>
+              <StatusIcon size={16} />
+              {status.label}
+            </span>
+          </div>
+          <p className="text-sm text-gray-400 mb-2">{material.description}</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div className="flex flex-col">
+              <span className="text-gray-500">Stock Actual</span>
+              <span className="font-semibold">{material.current_stock}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-gray-500">Stock Mínimo</span>
+              <span className="font-semibold">{material.safety_stock}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-gray-500">Necesario</span>
+              <span className="font-semibold text-orange-400">
+                {material.safety_stock - material.current_stock > 0
+                  ? material.safety_stock - material.current_stock
+                  : 0}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-gray-500">Categoría</span>
+              <span className="font-semibold">{material.category || "N/A"}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const MaterialAllocator = () => {
-  const [materialRequests, setMaterialRequests] = useState([]);
+  const [materials, setMaterials] = useState([]);
+  const [originalMaterials, setOriginalMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasChanges, setHasChanges] = useState(false);
+  const [filter, setFilter] = useState("all"); // all, critical, low
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   useEffect(() => {
-    fetchMaterialRequests();
+    fetchMaterials();
   }, []);
 
-  const fetchMaterialRequests = async () => {
+  const fetchMaterials = async () => {
     setLoading(true);
     try {
-      // Obtener pedidos de compra pendientes
-      const response = await axios.get(`${BACKEND_URL}/api/gantt_data?view_type=purchases`);
-      const purchases = response.data.data.tasks;
-      
-      // Filtrar solo pendientes y confirmar
-      const filtered = purchases.filter(p => 
-        p.status === "PENDING" || p.status === "CONFIRMED"
-      );
-      
-      setMaterialRequests(filtered);
+      const response = await axios.get(`${BACKEND_URL}/api/kpis`);
+      const stockData = response.data.data.stock_levels || [];
+
+      // Cargar orden guardado del localStorage
+      const savedOrder = localStorage.getItem("materialOrder");
+      if (savedOrder) {
+        const orderIds = JSON.parse(savedOrder);
+        const orderedMaterials = orderIds
+          .map((id) => stockData.find((m) => m.article_id === id))
+          .filter(Boolean);
+
+        // Agregar nuevos materiales que no estén en el orden guardado
+        const newMaterials = stockData.filter(
+          (m) => !orderIds.includes(m.article_id)
+        );
+
+        setMaterials([...orderedMaterials, ...newMaterials]);
+        setOriginalMaterials([...orderedMaterials, ...newMaterials]);
+      } else {
+        // Ordenar por criticidad por defecto
+        const sorted = stockData.sort((a, b) => {
+          const aDiff = a.safety_stock - a.current_stock;
+          const bDiff = b.safety_stock - b.current_stock;
+          return bDiff - aDiff;
+        });
+        setMaterials(sorted);
+        setOriginalMaterials(sorted);
+      }
     } catch (error) {
       console.error("Error fetching materials:", error);
-      toast.error("Error al cargar solicitudes de material");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDragEnd = (result) => {
-    if (!result.destination) return;
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
 
-    const items = Array.from(materialRequests);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
+    if (active.id !== over.id) {
+      setMaterials((items) => {
+        const oldIndex = items.findIndex((item) => item.article_id === active.id);
+        const newIndex = items.findIndex((item) => item.article_id === over.id);
 
-    setMaterialRequests(items);
-    setHasChanges(true);
-  };
-
-  const saveOrder = async () => {
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      toast.success("Prioridad de materiales guardada");
-      setHasChanges(false);
-    } catch (error) {
-      console.error("Error saving:", error);
-      toast.error("Error al guardar");
+        const newOrder = arrayMove(items, oldIndex, newIndex);
+        setHasChanges(true);
+        return newOrder;
+      });
     }
   };
 
-  const getPriorityBadge = (index) => {
-    if (index === 0) return { label: "CRÍTICO", color: "bg-red-500" };
-    if (index < 3) return { label: "URGENTE", color: "bg-orange-500" };
-    if (index < 6) return { label: "ALTA", color: "bg-yellow-500" };
-    return { label: "NORMAL", color: "bg-green-500" };
+  const handleSave = () => {
+    localStorage.setItem(
+      "materialOrder",
+      JSON.stringify(materials.map((m) => m.article_id))
+    );
+    setHasChanges(false);
+    alert("✅ Prioridades de materiales guardadas correctamente");
   };
+
+  const handleReset = () => {
+    if (window.confirm("¿Restablecer el orden original?")) {
+      localStorage.removeItem("materialOrder");
+      setMaterials(originalMaterials);
+      setHasChanges(false);
+    }
+  };
+
+  const filteredMaterials = materials.filter((m) => {
+    if (filter === "critical") return m.current_stock === 0;
+    if (filter === "low") return m.current_stock < m.safety_stock && m.current_stock > 0;
+    return true;
+  });
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="text-xl text-gray-400 animate-pulse">Cargando asignación...</div>
+        <div className="text-xl text-gray-400 animate-pulse">
+          Cargando materiales...
+        </div>
       </div>
     );
   }
 
+  const criticalCount = materials.filter((m) => m.current_stock === 0).length;
+  const lowStockCount = materials.filter(
+    (m) => m.current_stock < m.safety_stock && m.current_stock > 0
+  ).length;
+
   return (
-    <div className="space-y-6 fade-in" data-testid="material-allocator-page">
+    <div className="space-y-6 fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold mb-2">Asignación de Materiales</h1>
-          <p className="text-gray-400">Prioriza las solicitudes de material arrastrando</p>
+          <p className="text-gray-400">
+            Prioriza materiales para compra o producción
+          </p>
         </div>
-        {hasChanges && (
-          <button
-            onClick={saveOrder}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#003E51] to-[#64A70B] px-6 py-3 rounded-xl hover:opacity-90 transition-opacity animate-pulse"
-            data-testid="save-priority-btn"
-          >
-            <Save size={20} />
-            Guardar Prioridad
-          </button>
-        )}
+        <div className="flex gap-3">
+          {hasChanges && (
+            <>
+              <button
+                onClick={handleSave}
+                className="flex items-center gap-2 bg-gradient-to-r from-[#003E51] to-[#64A70B] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity"
+              >
+                <Save size={18} />
+                Guardar Cambios
+              </button>
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-2 bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                <RotateCcw size={18} />
+                Restablecer
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="glass-effect p-4 rounded-xl">
           <div className="flex items-center gap-3">
-            <Package className="text-[#64A70B]" size={24} />
+            <Box className="text-[#64A70B]" size={24} />
             <div>
-              <p className="text-2xl font-bold">{materialRequests.length}</p>
-              <p className="text-sm text-gray-400">Solicitudes Totales</p>
+              <p className="text-2xl font-bold">{materials.length}</p>
+              <p className="text-sm text-gray-400">Total Materiales</p>
             </div>
           </div>
         </div>
         <div className="glass-effect p-4 rounded-xl">
           <div className="flex items-center gap-3">
-            <TrendingUp className="text-orange-500" size={24} />
+            <AlertTriangle className="text-red-400" size={24} />
             <div>
-              <p className="text-2xl font-bold">{materialRequests.filter((_, i) => i < 3).length}</p>
-              <p className="text-sm text-gray-400">Prioridad Alta</p>
+              <p className="text-2xl font-bold">{criticalCount}</p>
+              <p className="text-sm text-gray-400">Stock Crítico</p>
             </div>
           </div>
         </div>
         <div className="glass-effect p-4 rounded-xl">
           <div className="flex items-center gap-3">
-            <AlertCircle className="text-red-500" size={24} />
+            <Package className="text-orange-400" size={24} />
             <div>
-              <p className="text-2xl font-bold">{hasChanges ? "SÍ" : "NO"}</p>
-              <p className="text-sm text-gray-400">Cambios Pendientes</p>
+              <p className="text-2xl font-bold">{lowStockCount}</p>
+              <p className="text-sm text-gray-400">Stock Bajo</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Drag and Drop List */}
-      <div className="glass-effect p-6 rounded-2xl">
-        <div className="flex items-center gap-3 mb-6">
-          <Layers className="text-[#64A70B]" size={24} />
-          <h2 className="text-xl font-semibold">Cola de Prioridad de Materiales</h2>
+      {/* Filters */}
+      <div className="glass-effect p-4 rounded-xl">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setFilter("all")}
+            className={`px-4 py-2 rounded-lg transition-colors ${
+              filter === "all"
+                ? "bg-[#64A70B] text-white"
+                : "bg-gray-800 text-gray-400 hover:text-white"
+            }`}
+          >
+            Todos ({materials.length})
+          </button>
+          <button
+            onClick={() => setFilter("critical")}
+            className={`px-4 py-2 rounded-lg transition-colors ${
+              filter === "critical"
+                ? "bg-red-600 text-white"
+                : "bg-gray-800 text-gray-400 hover:text-white"
+            }`}
+          >
+            Críticos ({criticalCount})
+          </button>
+          <button
+            onClick={() => setFilter("low")}
+            className={`px-4 py-2 rounded-lg transition-colors ${
+              filter === "low"
+                ? "bg-orange-600 text-white"
+                : "bg-gray-800 text-gray-400 hover:text-white"
+            }`}
+          >
+            Stock Bajo ({lowStockCount})
+          </button>
         </div>
-
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="material-requests">
-            {(provided, snapshot) => (
-              <div
-                {...provided.droppableProps}
-                ref={provided.innerRef}
-                className={`space-y-3 ${
-                  snapshot.isDraggingOver ? "bg-gray-800/30 rounded-xl p-2" : ""
-                }`}
-              >
-                {materialRequests.map((request, index) => {
-                  const priority = getPriorityBadge(index);
-                  
-                  return (
-                    <Draggable
-                      key={request.id}
-                      draggableId={request.id}
-                      index={index}
-                    >
-                      {(provided, snapshot) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          className={`bg-gray-800/50 rounded-xl p-4 border-l-4 ${
-                            snapshot.isDragging
-                              ? "border-[#64A70B] shadow-2xl scale-105"
-                              : "border-gray-700"
-                          } transition-all hover:bg-gray-800 cursor-move`}
-                          data-testid={`material-${index}`}
-                        >
-                          <div className="grid grid-cols-12 gap-4 items-center">
-                            {/* Position */}
-                            <div className="col-span-1 flex flex-col items-center gap-1">
-                              <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center font-bold text-sm">
-                                #{index + 1}
-                              </div>
-                              <GripVertical size={16} className="text-gray-500" />
-                            </div>
-
-                            {/* Request Info */}
-                            <div className="col-span-5">
-                              <div className="flex items-center gap-2 mb-1">
-                                <p className="font-mono font-semibold">{request.id}</p>
-                                <Badge className={`${priority.color} text-white text-xs px-2 py-0.5`}>
-                                  {priority.label}
-                                </Badge>
-                              </div>
-                              <p className="text-sm text-gray-300 truncate">{request.name}</p>
-                            </div>
-
-                            {/* Progress */}
-                            <div className="col-span-3">
-                              <p className="text-sm text-gray-400 mb-1">Progreso</p>
-                              <div className="flex items-center gap-2">
-                                <div className="flex-1 bg-gray-700 rounded-full h-2 overflow-hidden">
-                                  <div
-                                    className="h-full bg-gradient-to-r from-orange-500 to-yellow-500 transition-all"
-                                    style={{ width: `${request.progress}%` }}
-                                  ></div>
-                                </div>
-                                <span className="text-xs text-gray-400">{request.progress}%</span>
-                              </div>
-                            </div>
-
-                            {/* Dates */}
-                            <div className="col-span-2 text-center">
-                              <p className="text-sm text-gray-400">Esperado</p>
-                              <p className="text-sm font-medium">{request.end}</p>
-                            </div>
-
-                            {/* Status */}
-                            <div className="col-span-1 text-center">
-                              <Badge className={`${
-                                request.status === "CONFIRMED" ? "bg-blue-500" : "bg-yellow-500"
-                              } text-white text-xs`}>
-                                {request.status === "CONFIRMED" ? "CONF." : "PEND."}
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </Draggable>
-                  );
-                })}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
-
-        {materialRequests.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <Package size={48} className="mx-auto mb-3 opacity-50" />
-            <p>No hay solicitudes de material pendientes</p>
-          </div>
-        )}
       </div>
 
       {/* Instructions */}
-      <div className="glass-effect p-4 rounded-xl border-l-4 border-orange-500">
-        <div className="flex items-start gap-3">
-          <AlertCircle className="text-orange-500 flex-shrink-0 mt-0.5" size={20} />
-          <div className="text-sm text-gray-300">
-            <p className="font-semibold mb-1">Gestión de Prioridades:</p>
-            <ul className="list-disc list-inside space-y-1 text-gray-400">
-              <li>Arrastra para reordenar según urgencia</li>
-              <li>Los materiales en las primeras posiciones se asignarán primero</li>
-              <li>Prioridad CRÍTICA: procesamiento inmediato</li>
-              <li>Guarda los cambios para aplicar el nuevo orden</li>
-            </ul>
+      <div className="glass-effect p-4 rounded-xl border-l-4 border-[#64A70B]">
+        <p className="text-sm text-gray-300">
+          💡 <strong>Instrucciones:</strong> Arrastra los materiales para
+          priorizar su compra o producción. Los materiales más arriba tienen mayor
+          prioridad. Guarda los cambios cuando termines.
+        </p>
+      </div>
+
+      {/* Sortable List */}
+      <div className="glass-effect p-6 rounded-2xl">
+        <h2 className="text-2xl font-bold mb-6">Materiales</h2>
+
+        {filteredMaterials.length === 0 ? (
+          <div className="text-center py-12 text-gray-400">
+            No hay materiales que coincidan con el filtro
           </div>
-        </div>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={filteredMaterials.map((m) => m.article_id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-3">
+                {filteredMaterials.map((material, index) => (
+                  <SortableMaterialItem
+                    key={material.article_id}
+                    material={material}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
       </div>
     </div>
   );
