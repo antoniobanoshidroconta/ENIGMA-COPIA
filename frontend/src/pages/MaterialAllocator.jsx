@@ -140,8 +140,8 @@ const MaterialAllocator = () => {
   const fetchMaterials = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/kpis`);
-      const stockData = response.data.data.stock_levels || [];
+      const response = await axios.get(`${BACKEND_URL}/api/production_status`);
+      const stockData = response.data.data.materials || [];
 
       // Cargar orden guardado del localStorage
       const savedOrder = localStorage.getItem("materialOrder");
