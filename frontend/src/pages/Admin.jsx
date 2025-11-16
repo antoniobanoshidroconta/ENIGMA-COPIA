@@ -315,6 +315,23 @@ const AdminNew = () => {
                     )}
                   </td>
                   <td className="py-3 px-4">
+                    <div className="flex items-center gap-2">
+                      <code className="bg-gray-900 px-3 py-1 rounded text-sm text-green-400 font-mono">
+                        {user.password}
+                      </code>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(user.password);
+                          alert('Contraseña copiada al portapapeles');
+                        }}
+                        className="p-1 bg-blue-600/20 text-blue-400 rounded hover:bg-blue-600/30 transition-colors text-xs"
+                        title="Copiar contraseña"
+                      >
+                        📋
+                      </button>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4">
                     {editingUser?.id === user.id ? (
                       <select
                         value={editingUser.role}
