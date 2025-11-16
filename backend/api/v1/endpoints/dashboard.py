@@ -204,6 +204,8 @@ async def get_dashboard_kpis() -> Dict[str, Any]:
             },
             "stock_balance": {
                 "total_articles": len(stock_by_article),
+                "bajo_balance": stock_bajo_balance,
+                "ok_balance": stock_ok_balance,
                 "critical": stock_critical,
                 "low": stock_low,
                 "normal": stock_normal,
@@ -212,6 +214,10 @@ async def get_dashboard_kpis() -> Dict[str, Any]:
                     "critical": stock_critical,
                     "low": stock_low,
                     "normal": stock_normal
+                },
+                "balance_distribution": {
+                    "bajo_balance": stock_bajo_balance,
+                    "ok_balance": stock_ok_balance
                 }
             },
             "purchases": {
