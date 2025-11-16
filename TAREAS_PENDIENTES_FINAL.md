@@ -4,6 +4,14 @@
 
 ---
 
+## ✅ **TAREAS COMPLETADAS RECIENTEMENTE**
+
+10. **Columna Tipo en Pedidos de Venta** - Badge OBRA / DIA/DIA visible
+11. **Filtro OF Solo Activas** - Por defecto muestra LAUNCHED + PAUSED
+12. **KPIs Balance en Dashboard** - "Bajo Balance" y "OK Balance" implementados
+
+---
+
 ## ❌ NO COMPLETADAS (Desarrollo Pendiente)
 
 ### **1. Dashboard - KPIs Rediseñados**
