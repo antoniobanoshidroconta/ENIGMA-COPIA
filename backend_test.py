@@ -11,7 +11,7 @@ from typing import Dict, Any, List
 import time
 
 # Configuration
-BASE_URL = "https://stock-maestro-5.preview.emergentagent.com"
+BASE_URL = "https://erp-dashboard-47.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 # Test credentials
