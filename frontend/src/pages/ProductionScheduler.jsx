@@ -146,8 +146,8 @@ const ProductionScheduler = () => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/kpis`);
-      const manufacturingOrders = response.data.data.manufacturing_orders || [];
+      const response = await axios.get(`${BACKEND_URL}/api/production_status`);
+      const manufacturingOrders = response.data.data.orders || [];
 
       // Cargar orden guardado del localStorage
       const savedOrder = localStorage.getItem("productionOrder");
