@@ -164,7 +164,7 @@ const Login = () => {
         {/* Footer */}
         <div className="text-center mt-6">
           <p className="text-xs text-gray-500">
-            © 2025 HIDROCONTA - Sistema de Gestión Empresarial
+            © 2025 HIDROCONTA - ENIGMA
           </p>
         </div>
       </div>
