@@ -68,26 +68,63 @@ async def get_dashboard_kpis() -> Dict[str, Any]:
         # Órdenes no fabricables (canceladas o bloqueadas)
         mo_non_fabricable = len([o for o in mo_orders if o["IDMOSituation"] in ["CANCELLED"]])
         
-        # === KPIs DE STOCK ===
+        # === KPIs DE STOCK CON FÓRMULA DE BALANCE ===
         stock = data["stock"]
         articles = data["articles"]
+        purchase_orders = data["purchase_orders"]
         
-        # Agrupar stock por artículo
+        # Calcular compras pendientes por artículo (simulado)
+        purchase_pending_by_article = {}
+        # En producción: sumar cantidades pendientes de PUROrderLine por artículo
+        
+        # Calcular ventas pendientes por artículo (simulado)
+        sales_pending_by_article = {}
+        # En producción: sumar cantidades pendientes de FACOrderLineSL por artículo
+        
+        # Calcular consumos fabricación por artículo (simulado)
+        manufacturing_consumption_by_article = {}
+        # En producción: sumar consumos de CPRMOMaterial por artículo
+        
+        # Agrupar stock por artículo y calcular BALANCE
         stock_by_article = {}
         for stock_entry in stock:
             article_id = stock_entry["IDArticle"]
             if article_id not in stock_by_article:
                 article = next((a for a in articles if a["IDArticle"] == article_id), None)
+                stock_actual = 0
                 stock_by_article[article_id] = {
                     "IDArticle": article_id,
                     "MinimumStock": article["MinimumStock"] if article else 0,
+                    "StockActual": 0,
                     "TotalAvailable": 0,
-                    "TotalValue": 0
+                    "TotalValue": 0,
+                    "Balance": 0
                 }
+            stock_by_article[article_id]["StockActual"] += stock_entry["Quantity"]
             stock_by_article[article_id]["TotalAvailable"] += stock_entry["AvailableQuantity"]
             stock_by_article[article_id]["TotalValue"] += stock_entry["TotalValue"]
         
-        # Clasificar stock
+        # Calcular Balance para cada artículo
+        # Balance = Stock Actual + Compras Pendientes - Ventas Pendientes - Consumos Fabricación - Stock Mínimo
+        for article_id, stock_info in stock_by_article.items():
+            compras_pendientes = purchase_pending_by_article.get(article_id, 0)
+            ventas_pendientes = sales_pending_by_article.get(article_id, 0)
+            consumos_fab = manufacturing_consumption_by_article.get(article_id, 0)
+            
+            balance = (
+                stock_info["StockActual"] 
+                + compras_pendientes 
+                - ventas_pendientes 
+                - consumos_fab 
+                - stock_info["MinimumStock"]
+            )
+            stock_info["Balance"] = balance
+        
+        # Clasificar por balance
+        stock_bajo_balance = len([s for s in stock_by_article.values() if s["Balance"] < 0])
+        stock_ok_balance = len([s for s in stock_by_article.values() if s["Balance"] >= 0])
+        
+        # Mantener clasificación antigua para retrocompatibilidad
         stock_critical = len([s for s in stock_by_article.values() if s["TotalAvailable"] <= 0])
         stock_low = len([s for s in stock_by_article.values() if 0 < s["TotalAvailable"] < s["MinimumStock"]])
         stock_normal = len([s for s in stock_by_article.values() if s["TotalAvailable"] >= s["MinimumStock"]])
