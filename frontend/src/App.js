@@ -58,10 +58,12 @@ function AppRoutes() {
         <Route path="analytics" element={<AdvancedAnalytics />} />
         <Route path="material-allocator" element={<MaterialAllocator />} />
         <Route path="production-scheduler" element={<ProductionScheduler />} />
+        <Route path="stock-balance" element={<StockBalance />} />
         <Route path="admin" element={<Admin />} />
         <Route path="search" element={<Search />} />
         <Route path="orders" element={<OrdersList />} />
         <Route path="order-tracking/:orderId" element={<OrderTracking />} />
+        <Route path="order-documents/:orderId" element={<OrderDocuments />} />
       </Route>
     </Routes>
   );
