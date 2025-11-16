@@ -230,14 +230,37 @@ const StockBalance = () => {
     );
   }
 
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      console.log("Archivo seleccionado:", file.name);
+      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    }
+  };
+
   return (
     <div className="space-y-6 fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2">Balance de Stock</h1>
-        <p className="text-gray-400">
-          Stock actual + compras - ventas - fabricación - stock mínimo
-        </p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-bold mb-2">Balance de Stock</h1>
+          <p className="text-gray-400">
+            Stock actual + compras - ventas - fabricación - stock mínimo
+          </p>
+        </div>
+        
+        <label className="cursor-pointer">
+          <input
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+            <Package size={18} />
+            <span className="font-medium">Cargar Inventario</span>
+          </div>
+        </label>
       </div>
 
       {/* Formula Card */}
