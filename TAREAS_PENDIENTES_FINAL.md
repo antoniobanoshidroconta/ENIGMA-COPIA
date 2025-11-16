@@ -124,72 +124,55 @@
 
 ---
 
-## ⚠️ DUDOSAS / NECESITAN ACLARACIÓN
+## ⚠️ ACLARACIONES RECIBIDAS - AHORA EN DESARROLLO
 
-### **D1. Tipo de Pedido OBRA / Día en Tabla Principal**
-**Estado Actual**: 
-- ✅ Campo `tipo_pedido` existe en modelo
-- ✅ Se muestra en detalle del pedido (OrderTracking)
-- ❓ NO ESTÁ en columna de tabla principal (OrdersList)
-
-**PREGUNTA**: ¿Quieres agregar columna "Tipo" en la tabla principal de pedidos mostrando OBRA o DIA/DIA?
-
-**Archivos afectados**: `/app/frontend/src/pages/OrdersList.jsx`
+### **D1. Tipo de Pedido OBRA / Día → CONFIRMADO**
+**Acción**: ✅ Agregar columna "Tipo" en TODAS las vistas de pedidos de venta
+- OrdersList (tabla principal)
+- OrderTracking (detalle)
+- Cualquier otra vista de pedidos
 
 ---
 
-### **D2. Campo Comentarios (FACOrderSL_Comment) - Ubicación**
-**Estado Actual**: 
-- ✅ Campo existe en modelo backend
-- ❓ NO ESTÁ visible en ninguna parte de la UI
-
-**PREGUNTA**: ¿Dónde quieres ver los comentarios?
-- Opción A: En detalle del pedido (OrderTracking) como sección dedicada
-- Opción B: Como tooltip/popover en tabla principal
-- Opción C: En ambos lugares
-
-**Archivos afectados**: Depende de tu respuesta
+### **D2. Campo Comentarios → CONFIRMADO**
+**Acción**: ✅ Mostrar en AMBOS lugares + IA debe usarlo
+- Visible en OrdersList (tooltip/icono)
+- Visible en OrderTracking (sección dedicada)
+- IA Gemini debe leer FACOrderSL_Comment para conclusiones de estado
 
 ---
 
-### **D3. Estados de OF - Filtrar Creadas y Cerradas**
-**Estado Actual**: 
-- ✅ Icono cambiado a llave fija
-- ✅ Todos los estados se muestran (CREATED, PLANNED, LAUNCHED, IN_PROGRESS, PAUSED, COMPLETED, CLOSED, CANCELLED)
-- ❓ Mencionaste: "Las creadas y las cerradas no nos interesan"
-
-**PREGUNTA**: ¿Quieres que filtre automáticamente para NO mostrar estados CREATED y CLOSED por defecto? ¿O solo ocultar las opciones del filtro?
-
-**Archivos afectados**: `/app/frontend/src/pages/OrdenesFabricacion.jsx`
+### **D3. Estados OF → CONFIRMADO**
+**Acción**: ✅ Solo mostrar estados "Lanzada" y "Parcialmente Completada"
+- Buscar en tablas por descripción
+- Filtro automático por defecto
+- Estados permitidos: LAUNCHED, PAUSED (parcialmente completada)
 
 ---
 
-### **D4. Seguridad Tipo SonarQube**
-**Estado Actual**: 
-- ⚠️ Archivos de seguridad existen pero no están activos
-- ⚠️ No hay validación de entrada completa
-- ⚠️ No hay logging de auditoría
-
-**PREGUNTA**: ¿Quieres que active toda la capa de seguridad ahora o lo dejamos para fase de producción?
-
-**Consideraciones**: 
-- Añade overhead de rendimiento
-- Requiere configuración adicional
-- Puede romper funcionalidad actual si hay validaciones estrictas
+### **D4. Seguridad → CONFIRMADO**
+**Acción**: ✅ ACTIVAR capa de seguridad completa
+- Validación de entrada
+- Logging de auditoría
+- Integrar archivos de seguridad existentes
 
 ---
 
-### **D5. Artículos Sobre/Bajo Balance en Dashboard**
-**Estado Actual**: 
-- ✅ KPIs de stock muestran: total_articles, critical, low, normal
-- ❓ No estoy seguro si esto es lo que pedías con "sobre balance y por debajo"
+### **D5. Balance Stock → FÓRMULA CONFIRMADA**
+**Acción**: ✅ Implementar fórmula:
+```
+Balance = Stock Actual 
+        + Pedidos Compra Pendientes 
+        - Pedidos Venta Pendientes 
+        - Consumos Fabricación 
+        - Stock Mínimo
 
-**PREGUNTA**: ¿Te refieres a:
-- Opción A: Artículos con stock por encima del máximo (sobrestock)?
-- Opción B: Artículos con stock por debajo del mínimo (bajo stock)?
-- Opción C: Diferencia entre stock real vs stock planificado?
-
-**Archivos afectados**: `/app/frontend/src/pages/Dashboard.jsx`, `/app/backend/api/v1/endpoints/dashboard.py`
+Si Balance < 0 → BAJO BALANCE (alerta)
+Si Balance > 0 → OK
+```
+- Implementar en Dashboard
+- Implementar en Balance Stock
+- KPIs: "Artículos Bajo Balance" y "Artículos OK Balance"
 
 ---
 
