@@ -13,9 +13,9 @@
 
 ### PRIORIDAD ALTA
 - [x] **Botones de carga CSV** - Añadir en Pedidos Venta y Balance Stock ✅
-- [ ] **Etiquetas sobre filtros** - Mostrar nombre de columna sobre desplegables
-- [ ] **Compras - Vista de Líneas** - Cambiar de pedidos a líneas individuales + envío confirmado
-- [ ] **Eliminar datos económicos** - Quitar TotalAmount de Compras
+- [x] **Etiquetas sobre filtros** - Mostrar nombre de columna sobre desplegables ✅
+- [x] **Compras - Vista de Líneas** - Cambiar de pedidos a líneas individuales + envío confirmado ✅
+- [x] **Eliminar datos económicos** - Quitar TotalAmount de Compras ✅
 
 ### PRIORIDAD MEDIA
 - [ ] **Responsables en Pedidos de Venta** - Campo + gestión por rol ADMIN
