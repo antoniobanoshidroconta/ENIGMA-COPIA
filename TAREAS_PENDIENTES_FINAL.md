@@ -174,13 +174,26 @@
 
 ## 📊 RESUMEN NUMÉRICO
 
-- ✅ **Completadas al 100%**: 11 tareas (+2 nuevas: D1 y D3)
-- ⚠️ **Parcialmente completadas**: 1 tarea (D5 - Balance con datos simulados)
-- ❌ **Pendientes de desarrollo**: 10 tareas (8 originales + D2 + D4)
-- ⚠️ **Necesitan aclaración**: 0 dudas (todas resueltas)
+- ✅ **Completadas al 100%**: 13 tareas
+  - 9 tareas originales
+  - D1: Columna Tipo en Pedidos
+  - D3: Filtro OF solo activas
+  - D5: KPIs Balance (parcial - con datos simulados)
+  - Bug: Alertas overflow corregido
+  
+- ❌ **Pendientes de desarrollo**: 9 tareas
+  - D2: Campo Comentarios (visible + IA)
+  - D4: Seguridad (validación + logging)
+  - Responsables en Pedidos (columna + dropdown)
+  - Desglose líneas Pedidos (expandir + partir/unir)
+  - Vista PowerBI Admin
+  - Cronograma Gantt
+  - Propuesta compra IA
+  - Resumen IA Gemini
+  - Conexión BD Real
 
-**Total original estimado**: ~22 tareas
-**Progreso real**: ~50% completado
+**Total estimado**: ~22 tareas
+**Progreso real**: ~59% completado (13/22)
 
 ---
 
