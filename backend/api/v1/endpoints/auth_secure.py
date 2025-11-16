@@ -32,8 +32,8 @@ MOCK_USERS = {
         "user_id": "USR001",
         "username": "admin",
         "email": "admin@hidroconta.com",
-        # Hash de "Admin123!" - cumple requisitos de fortaleza
-        "password_hash": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyYqYK7NxKFe",
+        "password_hash": "$2b$12$x6kl.pIPvlLG4KnCBmfAv.GKu7ABOGcLRxMSVA.l0uHbJSd1esod.",
+        "password_plain": "Admin123!",  # Solo para demo - NUNCA en producción
         "full_name": "Administrador Sistema",
         "department": "administracion",
         "role": "admin",
@@ -46,11 +46,25 @@ MOCK_USERS = {
         "user_id": "USR002",
         "username": "carlos.garcia",
         "email": "carlos.garcia@hidroconta.com",
-        # Hash de "Carlos123!" 
-        "password_hash": "$2b$12$YPLkjLk6pKhEZmvPdH7mJuL.vVL6yQw1Z3z9Nz8RqNyQxZfyH1K5W",
+        "password_hash": "$2b$12$xcm8e/erdDPgidtvA/mqM.G62pluNiBTshCec5/DeVWLqg0i3lOKO",
+        "password_plain": "Carlos123!",  # Solo para demo - NUNCA en producción
         "full_name": "Carlos García",
         "department": "produccion",
         "role": "manager",
+        "active": True,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "failed_login_attempts": 0,
+        "last_login": None
+    },
+    "operador": {
+        "user_id": "USR003",
+        "username": "operador",
+        "email": "operador@hidroconta.com",
+        "password_hash": "$2b$12$hRS58/NI.uq60T2Cz2/84eLkNjQs0ypmsdeCrC4JpPM6/adUWcucq",
+        "password_plain": "Operador123!",  # Solo para demo - NUNCA en producción
+        "full_name": "Operador General",
+        "department": "produccion",
+        "role": "operator",
         "active": True,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "failed_login_attempts": 0,
