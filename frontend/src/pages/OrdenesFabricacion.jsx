@@ -279,7 +279,7 @@ const OrdenesFabricacion = () => {
           />
         ) : (
           <div className="p-12 text-center">
-            <Factory size={48} className="mx-auto text-gray-600 mb-4" />
+            <Wrench size={48} className="mx-auto text-gray-600 mb-4" />
             <p className="text-gray-400 text-lg">No se encontraron órdenes de fabricación</p>
             <p className="text-gray-500 text-sm mt-2">Intenta cambiar los filtros o cargar datos</p>
           </div>
