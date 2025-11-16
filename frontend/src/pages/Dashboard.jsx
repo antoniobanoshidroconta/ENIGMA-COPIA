@@ -115,18 +115,32 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Secondary KPI Cards - Stock y Compras */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Secondary KPI Cards - Balance de Stock */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 hover:shadow-lg transition-all">
           <div className="flex items-center justify-between mb-3">
             <Package className="text-blue-400" size={24} />
             <span className="text-2xl font-bold text-white">{kpis.stock_balance.total_articles}</span>
           </div>
-          <p className="text-gray-400 text-sm mb-2">Artículos en Stock</p>
-          <div className="text-xs text-gray-500">
-            <span className="text-red-400 font-semibold">{kpis.stock_balance.critical}</span> críticos · 
-            <span className="text-yellow-400 font-semibold ml-1">{kpis.stock_balance.low}</span> bajos
+          <p className="text-gray-400 text-sm">Total Artículos</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-red-900/30 to-gray-900 border border-red-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <AlertTriangle className="text-red-400" size={24} />
+            <span className="text-2xl font-bold text-white">{kpis.stock_balance.bajo_balance || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">Bajo Balance</p>
+          <p className="text-xs text-red-300 mt-1">Balance &lt; 0</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-green-900/30 to-gray-900 border border-green-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <CheckCircle className="text-green-400" size={24} />
+            <span className="text-2xl font-bold text-white">{kpis.stock_balance.ok_balance || 0}</span>
+          </div>
+          <p className="text-gray-400 text-sm">OK Balance</p>
+          <p className="text-xs text-green-300 mt-1">Balance ≥ 0</p>
         </div>
 
         <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 hover:shadow-lg transition-all">
