@@ -34,8 +34,21 @@
   * Interactivo: click en tabla muestra columnas y relaciones
 
 ### PRIORIDAD BAJA (Funcionalidades Avanzadas)
-- [ ] **Cronograma Gantt** - Planificador con barras temporales + OK Material + OK Fabricar
-- [ ] **Propuesta compra IA** - Sugerencias basadas en histórico en Balance Stock
+- [ ] **Cronograma Gantt** - Planificador con barras temporales estilo imagen adjunta:
+  * Componente Gantt Chart (react-gantt-chart o similar)
+  * Datos de órdenes de fabricación con fechas
+  * Control "OK Material para Fabricar" con checkpoints
+  * Control "OK para Fabricar" con checkpoints
+  * Basado en datos de llegadas de compras
+  * Basado en tiempos de fabricación de OF
+  * Vista mensual con barras de duración
+  * Hitos (HITO) marcados con diamantes
+- [ ] **Propuesta compra IA** - Sugerencias basadas en histórico en Balance Stock:
+  * Análisis de necesidad neta
+  * Propuesta de IA por histórico de consumo
+  * Requiere integración Gemini API (pendiente API key)
+  * Cálculo de punto de reorden inteligente
+  * Predicción de demanda futura
 
 ---
 
