@@ -140,8 +140,15 @@ const MaterialAllocator = () => {
   const fetchMaterials = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/production_status`);
-      const stockData = response.data.data.materials || [];
+      // Generar datos mock temporales hasta que el backend tenga el endpoint
+      const stockData = Array.from({ length: 15 }, (_, i) => ({
+        article_id: `ART${String(i + 1).padStart(4, '0')}`,
+        article_code: `MAT-${String(i + 1).padStart(3, '0')}`,
+        description: `Material ${i + 1} - ${['Acero', 'Aluminio', 'Plástico', 'Cobre', 'Goma'][i % 5]}`,
+        current_stock: Math.floor(Math.random() * 100),
+        safety_stock: 50 + Math.floor(Math.random() * 50),
+        category: ['A', 'B', 'C'][i % 3]
+      }));
 
       // Cargar orden guardado del localStorage
       const savedOrder = localStorage.getItem("materialOrder");
