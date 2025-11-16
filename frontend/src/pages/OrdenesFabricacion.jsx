@@ -240,15 +240,13 @@ const OrdenesFabricacion = () => {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
+                <option value="active">Activas (Lanzada + Parc. Completada)</option>
                 <option value="">Todos los estados</option>
-                <option value="CREATED">Creada</option>
-                <option value="PLANNED">Planificada</option>
                 <option value="LAUNCHED">Lanzada</option>
+                <option value="PAUSED">Parcialmente Completada</option>
                 <option value="IN_PROGRESS">En Progreso</option>
-                <option value="PAUSED">Pausada</option>
+                <option value="PLANNED">Planificada</option>
                 <option value="COMPLETED">Completada</option>
-                <option value="CLOSED">Cerrada</option>
-                <option value="CANCELLED">Cancelada</option>
               </select>
             </div>
           </div>
