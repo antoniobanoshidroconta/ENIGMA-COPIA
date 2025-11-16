@@ -43,12 +43,10 @@ const Layout = () => {
           <div className="h-24 flex items-center justify-between px-6 border-b border-gray-800">
             {sidebarOpen && (
               <div>
-                <img 
-                  src="/hidroconta_logo_2023.png" 
-                  alt="HIDROCONTA" 
-                  className="h-16 mb-1"
-                />
-                <p className="text-xs text-gray-400">Sistema de Gestión</p>
+                <h1 className="text-2xl font-bold tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  ENIGMA
+                </h1>
+                <p className="text-xs text-gray-400" style={{ letterSpacing: '0.05em' }}>HIDROCONTA</p>
               </div>
             )}
             <div className="flex items-center gap-2">
