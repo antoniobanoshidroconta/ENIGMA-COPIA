@@ -101,7 +101,7 @@ const Planner = () => {
         </div>
 
         <div 
-          onClick={() => window.location.href = '/material-allocator'}
+          onClick={() => navigate('/material-allocator')}
           className="glass-effect p-6 rounded-2xl border-2 border-gray-700 hover:border-[#64A70B] transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-4">
