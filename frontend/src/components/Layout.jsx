@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Calendar, BarChart3, Settings, MessageSquare, Menu, X, ClipboardList, TrendingUp, LogOut, User, ShoppingCart, GitBranch, Calculator } from "lucide-react";
+import { LayoutDashboard, Calendar, BarChart3, Settings, MessageSquare, Menu, X, ClipboardList, TrendingUp, LogOut, User, ShoppingCart, GitBranch, Calculator, Wrench } from "lucide-react";
 import ChatBot from "./ChatBot";
 import NotificationCenter from "./NotificationCenter";
 import { useAuth } from "../context/AuthContext";
@@ -21,7 +21,7 @@ const Layout = () => {
     { path: "/pedidos-venta", icon: ClipboardList, label: "Pedidos de Venta" },
     { path: "/planner", icon: Calendar, label: "Planificador" },
     { path: "/stock-balance", icon: TrendingUp, label: "Balance Stock" },
-    { path: "/ordenes-fabricacion", icon: Settings, label: "OF" },
+    { path: "/ordenes-fabricacion", icon: Wrench, label: "OF" },
     { path: "/compras", icon: ShoppingCart, label: "Compras" },
     { path: "/analysis", icon: BarChart3, label: "Analytics" },
     { path: "/analytics-plus", icon: TrendingUp, label: "Analytics+" },
