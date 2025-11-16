@@ -1,97 +1,160 @@
 """Endpoints para Calculadora de Factibilidad"""
 
-from fastapi import APIRouter, HTTPException, Query
-from typing import Dict, Any
+from fastapi import APIRouter, HTTPException, Query, Body
+from pydantic import BaseModel
+from typing import Dict, Any, List
 import logging
 
-from ..utils.mock_data_extended import (
+from ..utils.mock_data_comprehensive import (
+    generate_calculator_simulation,
+    generate_mock_articles,
     generate_mock_structures,
-    calculate_product_feasibility
+    generate_mock_stock
 )
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+# Cache de datos
+_articles_cache = None
+_structures_cache = None
+_stock_cache = None
 
-@router.get("/calculator/feasibility")
-async def calculate_feasibility(
-    article_code: str = Query(..., description="Código del artículo a fabricar"),
-    quantity: int = Query(..., gt=0, description="Cantidad a fabricar")
-) -> Dict[str, Any]:
+
+def get_articles_cache():
+    global _articles_cache
+    if _articles_cache is None:
+        _articles_cache = generate_mock_articles(50)
+    return _articles_cache
+
+
+def get_structures_cache():
+    global _structures_cache
+    if _structures_cache is None:
+        from ..utils.mock_data_comprehensive import generate_mock_warehouses
+        _structures_cache = generate_mock_structures(get_articles_cache(), 20)
+    return _structures_cache
+
+
+def get_stock_cache():
+    global _stock_cache
+    if _stock_cache is None:
+        from ..utils.mock_data_comprehensive import generate_mock_warehouses
+        warehouses = generate_mock_warehouses()
+        _stock_cache = generate_mock_stock(get_articles_cache(), warehouses)
+    return _stock_cache
+
+
+class CalculatorRequest(BaseModel):
+    article_id: str
+    quantity: float
+
+
+@router.post("/calculator/simulate")
+async def simulate_production(request: CalculatorRequest) -> Dict[str, Any]:
     """
-    Calcular factibilidad de fabricación de un producto
-    Verifica si hay materiales suficientes considerando balance actual
+    Simular factibilidad de producción para un artículo y cantidad
     """
     try:
-        # Obtener estructuras
-        structures = generate_mock_structures(30)
+        articles = get_articles_cache()
+        article = next((a for a in articles if a["IDArticle"] == request.article_id), None)
         
-        # Balance de stock mock (en producción vendría del sistema real)
-        stock_balance = {
-            f"MAT{i:03d}": random.randint(0, 1000)
-            for i in range(1, 51)
-        }
+        if not article:
+            raise HTTPException(status_code=404, detail="Artículo no encontrado")
         
-        # Calcular factibilidad
-        result = calculate_product_feasibility(
-            article_code=article_code,
-            quantity=quantity,
-            structures=structures,
-            stock_balance=stock_balance
-        )
+        # Generar simulación
+        simulation = generate_calculator_simulation(request.article_id, request.quantity)
         
         return {
             "success": True,
             "data": {
-                "article_code": article_code,
-                "quantity_requested": quantity,
-                **result
+                "article": article,
+                "simulation": simulation
             }
         }
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error calculating feasibility: {str(e)}")
-        raise HTTPException(status_code=500, detail="Error al calcular factibilidad")
+        logger.error(f"Error simulating production: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al simular producción")
 
 
-@router.get("/calculator/search")
-async def search_articles(
-    query: str = Query(..., min_length=2, description="Término de búsqueda")
+@router.get("/calculator/articles")
+async def get_calculator_articles(
+    search: Optional[str] = Query(None, description="Buscar por código o descripción"),
+    article_type: Optional[str] = Query(None, description="Filtrar por tipo")
 ) -> Dict[str, Any]:
     """
-    Buscar artículos por código o descripción
+    Obtener artículos disponibles para simulación
     """
     try:
-        # En producción buscaría en la base de datos real
-        # Por ahora generamos mock
-        import random
+        articles = get_articles_cache()
         
-        articles = [
-            {
-                "article_code": f"PROD-{i:04d}",
-                "description": f"Producto Fabricado {i}",
-                "has_structure": random.choice([True, False])
-            }
-            for i in range(1, 31)
-        ]
-        
-        # Filtrar por query
-        query_lower = query.lower()
-        results = [
-            a for a in articles
-            if query_lower in a["article_code"].lower() or query_lower in a["description"].lower()
-        ]
+        # Filtrar artículos
+        filtered_articles = articles
+        if search:
+            search_lower = search.lower()
+            filtered_articles = [
+                a for a in filtered_articles
+                if search_lower in a["CodArticle"].lower() or search_lower in a["Description"].lower()
+            ]
+        if article_type:
+            filtered_articles = [a for a in filtered_articles if a["ArticleType"] == article_type]
         
         return {
             "success": True,
             "data": {
-                "query": query,
-                "results": results[:10],  # Limitar a 10 resultados
-                "total_found": len(results)
+                "articles": filtered_articles[:50],  # Limitar resultados
+                "total": len(filtered_articles)
             }
         }
     except Exception as e:
-        logger.error(f"Error searching articles: {str(e)}")
-        raise HTTPException(status_code=500, detail="Error en búsqueda")
+        logger.error(f"Error fetching calculator articles: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener artículos")
 
 
-import random
+@router.get("/calculator/stock_balance")
+async def get_stock_balance() -> Dict[str, Any]:
+    """
+    Obtener balance de stock actual (resumen)
+    """
+    try:
+        stock = get_stock_cache()
+        articles = get_articles_cache()
+        
+        # Agrupar stock por artículo
+        stock_summary = {}
+        for stock_entry in stock:
+            article_id = stock_entry["IDArticle"]
+            if article_id not in stock_summary:
+                article = next((a for a in articles if a["IDArticle"] == article_id), None)
+                stock_summary[article_id] = {
+                    "IDArticle": article_id,
+                    "Description": article["Description"] if article else "Desconocido",
+                    "TotalQuantity": 0,
+                    "TotalAvailable": 0,
+                    "TotalValue": 0
+                }
+            
+            stock_summary[article_id]["TotalQuantity"] += stock_entry["Quantity"]
+            stock_summary[article_id]["TotalAvailable"] += stock_entry["AvailableQuantity"]
+            stock_summary[article_id]["TotalValue"] += stock_entry["TotalValue"]
+        
+        # Convertir a lista
+        stock_list = list(stock_summary.values())
+        
+        # Identificar artículos con stock bajo
+        low_stock = [s for s in stock_list if s["TotalAvailable"] < 50]
+        
+        return {
+            "success": True,
+            "data": {
+                "stock": stock_list[:100],  # Limitar resultados
+                "total_items": len(stock_list),
+                "low_stock_count": len(low_stock),
+                "total_value": sum(s["TotalValue"] for s in stock_list)
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error fetching stock balance: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener balance de stock")
