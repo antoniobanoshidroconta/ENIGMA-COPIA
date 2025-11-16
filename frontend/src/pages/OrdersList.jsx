@@ -68,12 +68,35 @@ const OrdersList = () => {
     );
   }
 
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      console.log("Archivo seleccionado:", file.name);
+      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    }
+  };
+
   return (
     <div className="space-y-6 fade-in" data-testid="orders-list-page">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2" data-testid="orders-list-title">Lista de Pedidos</h1>
-        <p className="text-gray-400">Seguimiento detallado de todos los pedidos</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-bold mb-2" data-testid="orders-list-title">Lista de Pedidos</h1>
+          <p className="text-gray-400">Seguimiento detallado de todos los pedidos</p>
+        </div>
+        
+        <label className="cursor-pointer">
+          <input
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+            <Package size={18} />
+            <span className="font-medium">Cargar CSV/Excel</span>
+          </div>
+        </label>
       </div>
 
       {/* Stats Cards */}
