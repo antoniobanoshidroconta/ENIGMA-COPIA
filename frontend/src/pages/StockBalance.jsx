@@ -29,7 +29,14 @@ const StockBalance = () => {
         axios.get(`${BACKEND_URL}/api/kpis`)
       ]);
 
-      const stockLevels = stockRes.data.data.stock_levels || [];
+      // Generar datos mock temporales
+      const stockLevels = Array.from({ length: 20 }, (_, i) => ({
+        article_id: `ART${String(i + 1).padStart(4, '0')}`,
+        article_code: `PRD-${String(i + 1).padStart(4, '0')}`,
+        description: `Producto ${i + 1}`,
+        current_stock: Math.floor(Math.random() * 200),
+        safety_stock: 50 + Math.floor(Math.random() * 50)
+      }));
       const salesOrders = ordersRes.data.data || [];
       const manufacturingOrders = kpisRes.data.data.manufacturing_orders || [];
 
