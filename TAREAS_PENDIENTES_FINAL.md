@@ -1,6 +1,6 @@
 # 📋 LISTADO DE TAREAS PENDIENTES - HIDROCONTA ENIGMA ERP
 
-**Última revisión**: 2025-11-16 21:30
+**Última revisión**: 2025-11-16 21:35
 
 ---
 
@@ -9,6 +9,7 @@
 10. **Columna Tipo en Pedidos de Venta** - Badge OBRA / DIA/DIA visible
 11. **Filtro OF Solo Activas** - Por defecto muestra LAUNCHED + PAUSED
 12. **KPIs Balance en Dashboard** - "Bajo Balance" y "OK Balance" implementados
+13. **Bug Alertas** - Corregido overflow, ahora contienen dentro del viewport ✅
 
 ---
 
