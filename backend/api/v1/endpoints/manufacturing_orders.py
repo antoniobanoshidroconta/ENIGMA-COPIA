@@ -35,7 +35,7 @@ def get_orders_cache():
 
 @router.get("/manufacturing_orders")
 async def get_manufacturing_orders(
-    status: Optional[str] = Query(None, description="Filtrar por estado"),
+    status: Optional[str] = Query(None, description="Filtrar por estado. Use 'active' para LAUNCHED y PAUSED"),
     search: Optional[str] = Query(None, description="Buscar por código o descripción")
 ) -> Dict[str, Any]:
     """
@@ -47,7 +47,11 @@ async def get_manufacturing_orders(
         # Aplicar filtros
         filtered_orders = orders
         if status:
-            filtered_orders = [o for o in filtered_orders if o["IDMOSituation"] == status]
+            if status == "active":
+                # Solo mostrar órdenes activas: Lanzadas y Parcialmente Completadas (Pausadas)
+                filtered_orders = [o for o in filtered_orders if o["IDMOSituation"] in ["LAUNCHED", "PAUSED"]]
+            else:
+                filtered_orders = [o for o in filtered_orders if o["IDMOSituation"] == status]
         if search:
             search_lower = search.lower()
             filtered_orders = [
