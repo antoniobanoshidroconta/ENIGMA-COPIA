@@ -1,47 +1,81 @@
 """Endpoints para Pedidos de Compra"""
 
-from fastapi import APIRouter, HTTPException
-from typing import Dict, Any
+from fastapi import APIRouter, HTTPException, Query
+from typing import Dict, Any, Optional
 import logging
 
-from ..utils.mock_data_extended import generate_mock_purchase_orders
+from ..utils.mock_data_comprehensive import (
+    generate_mock_purchase_orders,
+    generate_mock_suppliers,
+    generate_mock_articles,
+    generate_mock_purchase_order_lines
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+# Cache de datos
+_suppliers_cache = None
+_articles_cache = None
+_purchase_orders_cache = None
+
+
+def get_suppliers_cache():
+    global _suppliers_cache
+    if _suppliers_cache is None:
+        _suppliers_cache = generate_mock_suppliers()
+    return _suppliers_cache
+
+
+def get_articles_cache():
+    global _articles_cache
+    if _articles_cache is None:
+        _articles_cache = generate_mock_articles(50)
+    return _articles_cache
+
+
+def get_purchase_orders_cache():
+    global _purchase_orders_cache
+    if _purchase_orders_cache is None:
+        _purchase_orders_cache = generate_mock_purchase_orders(get_suppliers_cache(), 25)
+    return _purchase_orders_cache
+
 
 @router.get("/purchases")
-async def get_purchase_orders() -> Dict[str, Any]:
+async def get_purchase_orders(
+    status: Optional[str] = Query(None, description="Filtrar por estado"),
+    supplier_id: Optional[str] = Query(None, description="Filtrar por proveedor")
+) -> Dict[str, Any]:
     """
-    Obtener todos los pedidos de compra
+    Obtener todos los pedidos de compra con filtros opcionales
     """
     try:
-        orders = generate_mock_purchase_orders(25)
+        orders = get_purchase_orders_cache()
+        
+        # Aplicar filtros
+        filtered_orders = orders
+        if status:
+            filtered_orders = [o for o in filtered_orders if o["Status"] == status]
+        if supplier_id:
+            filtered_orders = [o for o in filtered_orders if o["IDSupplier"] == supplier_id]
         
         # Calcular métricas
-        total = len(orders)
-        pending = len([o for o in orders if o["status"] == "PENDING"])
-        confirmed = len([o for o in orders if o["status"] == "CONFIRMED"])
-        partial = len([o for o in orders if o["status"] == "PARTIAL"])
-        received = len([o for o in orders if o["status"] == "RECEIVED"])
+        total = len(filtered_orders)
+        by_status = {}
+        for st in ["PENDING", "CONFIRMED", "PARTIAL", "COMPLETED", "CANCELLED"]:
+            by_status[st] = len([o for o in filtered_orders if o["Status"] == st])
         
-        # Total pendiente de recibir
-        total_pending_reception = sum(
-            sum(line["pending_qty"] for line in order["lines"])
-            for order in orders
-        )
+        total_amount = sum(o["TotalAmount"] for o in filtered_orders)
         
         return {
             "success": True,
             "data": {
-                "orders": orders,
+                "orders": filtered_orders,
+                "total": total,
                 "metrics": {
                     "total": total,
-                    "pending": pending,
-                    "confirmed": confirmed,
-                    "partial": partial,
-                    "received": received,
-                    "total_pending_reception": total_pending_reception
+                    "by_status": by_status,
+                    "total_amount": round(total_amount, 2)
                 }
             }
         }
@@ -53,21 +87,84 @@ async def get_purchase_orders() -> Dict[str, Any]:
 @router.get("/purchases/{order_id}")
 async def get_purchase_order_detail(order_id: str) -> Dict[str, Any]:
     """
-    Obtener detalle de un pedido de compra específico
+    Obtener detalle completo de un pedido de compra específico
     """
     try:
-        orders = generate_mock_purchase_orders(25)
-        order = next((o for o in orders if o["order_id"] == order_id), None)
+        orders = get_purchase_orders_cache()
+        order = next((o for o in orders if o["IDOrder"] == order_id), None)
         
         if not order:
             raise HTTPException(status_code=404, detail="Pedido de compra no encontrado")
         
+        # Generar líneas para este pedido
+        lines = generate_mock_purchase_order_lines(order_id, get_articles_cache(), order.get("LineCount", 5))
+        
+        order_detail = {
+            **order,
+            "lines": lines
+        }
+        
         return {
             "success": True,
-            "data": order
+            "data": order_detail
         }
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error fetching purchase order detail: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener detalle de pedido")
+
+
+@router.get("/suppliers")
+async def get_suppliers() -> Dict[str, Any]:
+    """
+    Obtener lista de proveedores
+    """
+    try:
+        suppliers = get_suppliers_cache()
+        active_suppliers = [s for s in suppliers if s["Active"]]
+        
+        return {
+            "success": True,
+            "data": {
+                "suppliers": suppliers,
+                "total": len(suppliers),
+                "active": len(active_suppliers)
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error fetching suppliers: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener proveedores")
+
+
+@router.get("/suppliers/{supplier_id}")
+async def get_supplier_detail(supplier_id: str) -> Dict[str, Any]:
+    """
+    Obtener detalle de un proveedor específico
+    """
+    try:
+        suppliers = get_suppliers_cache()
+        supplier = next((s for s in suppliers if s["IDSupplier"] == supplier_id), None)
+        
+        if not supplier:
+            raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+        
+        # Obtener pedidos de este proveedor
+        orders = get_purchase_orders_cache()
+        supplier_orders = [o for o in orders if o["IDSupplier"] == supplier_id]
+        
+        supplier_detail = {
+            **supplier,
+            "orders_count": len(supplier_orders),
+            "total_purchased": sum(o["TotalAmount"] for o in supplier_orders)
+        }
+        
+        return {
+            "success": True,
+            "data": supplier_detail
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching supplier detail: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener detalle de proveedor")
