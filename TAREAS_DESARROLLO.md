@@ -12,7 +12,7 @@
 ## 🔄 EN PROGRESO
 
 ### PRIORIDAD ALTA
-- [ ] **Botones de carga CSV** - Añadir en Pedidos Venta y Balance Stock
+- [x] **Botones de carga CSV** - Añadir en Pedidos Venta y Balance Stock ✅
 - [ ] **Etiquetas sobre filtros** - Mostrar nombre de columna sobre desplegables
 - [ ] **Compras - Vista de Líneas** - Cambiar de pedidos a líneas individuales + envío confirmado
 - [ ] **Eliminar datos económicos** - Quitar TotalAmount de Compras
