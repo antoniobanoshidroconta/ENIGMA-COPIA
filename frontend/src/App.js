@@ -65,6 +65,8 @@ function AppRoutes() {
         <Route path="stock-balance" element={<StockBalance />} />
         <Route path="ordenes-fabricacion" element={<OrdenesFabricacion />} />
         <Route path="compras" element={<Compras />} />
+        <Route path="estructuras" element={<Estructuras />} />
+        <Route path="calculadora" element={<Calculadora />} />
         <Route path="admin" element={<Admin />} />
         <Route path="search" element={<Search />} />
         <Route path="pedidos-venta" element={<OrdersList />} />
