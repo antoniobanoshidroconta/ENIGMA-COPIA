@@ -142,6 +142,14 @@ async def get_dashboard_kpis() -> Dict[str, Any]:
         # === ALERTAS Y NOTIFICACIONES ===
         alerts = []
         
+        if stock_bajo_balance > 0:
+            alerts.append({
+                "type": "critical",
+                "category": "balance",
+                "message": f"{stock_bajo_balance} artículos BAJO BALANCE (Balance < 0)",
+                "priority": "high"
+            })
+        
         if stock_critical > 0:
             alerts.append({
                 "type": "critical",
