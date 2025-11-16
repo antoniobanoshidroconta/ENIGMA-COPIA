@@ -126,6 +126,10 @@ app.include_router(notifications.router, prefix="/api", tags=["Notifications"])
 app.include_router(exports.router, prefix="/api", tags=["Exports"])
 app.include_router(predictions.router, prefix="/api", tags=["Predictions & Analytics"])
 app.include_router(ai_summaries.router, prefix="/api", tags=["AI Summaries"])
+app.include_router(manufacturing_orders.router, prefix="/api", tags=["Manufacturing Orders"])
+app.include_router(purchases.router, prefix="/api", tags=["Purchases"])
+app.include_router(structures.router, prefix="/api", tags=["Structures"])
+app.include_router(calculator.router, prefix="/api", tags=["Calculator"])
 
 
 @app.on_event("startup")
