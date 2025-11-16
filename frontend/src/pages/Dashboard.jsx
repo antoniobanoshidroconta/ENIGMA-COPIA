@@ -244,25 +244,6 @@ const Dashboard = () => {
           </ResponsiveContainer>
         </div>
       </div>
-
-      {/* Resumen de Valores */}
-      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6">
-        <h2 className="text-xl font-bold mb-4">Resumen Financiero</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-gray-700/50 rounded-lg p-4">
-            <div className="text-sm text-gray-400 mb-1">Valor Total de Stock</div>
-            <div className="text-2xl font-bold text-green-400">
-              {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(kpis.stock_balance.total_value)}
-            </div>
-          </div>
-          <div className="bg-gray-700/50 rounded-lg p-4">
-            <div className="text-sm text-gray-400 mb-1">Total en Pedidos de Compra</div>
-            <div className="text-2xl font-bold text-blue-400">
-              {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(kpis.purchases.total_amount)}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
