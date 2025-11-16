@@ -281,6 +281,7 @@ const AdminNew = () => {
               <tr className="border-b border-gray-700">
                 <th className="text-left py-3 px-4">Usuario</th>
                 <th className="text-left py-3 px-4">Email</th>
+                <th className="text-left py-3 px-4">Contraseña</th>
                 <th className="text-left py-3 px-4">Rol</th>
                 <th className="text-left py-3 px-4">Estado</th>
                 <th className="text-right py-3 px-4">Acciones</th>
