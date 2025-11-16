@@ -230,13 +230,15 @@ const OrdenesFabricacion = () => {
           </div>
 
           <div className="min-w-[200px]">
-            <label className="block text-sm text-gray-400 mb-2">Filtrar por Estado</label>
+            <label className="block text-sm font-semibold text-blue-400 mb-2">
+              <Filter className="inline mr-1" size={14} />
+              Columna: Estado (IDMOSituation)
+            </label>
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Todos los estados</option>
                 <option value="CREATED">Creada</option>
