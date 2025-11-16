@@ -20,6 +20,7 @@ const Layout = () => {
     { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { path: "/planner", icon: Calendar, label: "Planner" },
     { path: "/orders", icon: ClipboardList, label: "Pedidos" },
+    { path: "/stock-balance", icon: TrendingUp, label: "Balance Stock" },
     { path: "/analysis", icon: BarChart3, label: "Analysis" },
     { path: "/analytics", icon: TrendingUp, label: "Analytics+" },
     { path: "/admin", icon: Settings, label: "Admin" },
