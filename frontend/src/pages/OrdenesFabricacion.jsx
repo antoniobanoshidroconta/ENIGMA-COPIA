@@ -37,88 +37,98 @@ const OrdenesFabricacion = () => {
 
   const getStatusBadge = (status) => {
     const config = {
-      PLANNED: { color: "bg-blue-500/20 text-blue-400", label: "Planificado" },
-      IN_PROGRESS: { color: "bg-purple-500/20 text-purple-400", label: "En Proceso" },
-      COMPLETED: { color: "bg-green-500/20 text-green-400", label: "Completado" },
-      CANCELLED: { color: "bg-red-500/20 text-red-400", label: "Cancelado" }
+      CREATED: { color: "bg-gray-500/20 text-gray-400", label: "Creada" },
+      PLANNED: { color: "bg-blue-500/20 text-blue-400", label: "Planificada" },
+      LAUNCHED: { color: "bg-cyan-500/20 text-cyan-400", label: "Lanzada" },
+      IN_PROGRESS: { color: "bg-purple-500/20 text-purple-400", label: "En Progreso" },
+      PAUSED: { color: "bg-yellow-500/20 text-yellow-400", label: "Pausada" },
+      COMPLETED: { color: "bg-green-500/20 text-green-400", label: "Completada" },
+      CLOSED: { color: "bg-green-700/20 text-green-300", label: "Cerrada" },
+      CANCELLED: { color: "bg-red-500/20 text-red-400", label: "Cancelada" }
     };
     const { color, label } = config[status] || config.PLANNED;
-    return <span className={`px-3 py-1 rounded-full text-xs ${color}`}>{label}</span>;
+    return <span className={`px-3 py-1 rounded-full text-xs font-medium ${color}`}>{label}</span>;
   };
 
   const getPriorityBadge = (priority) => {
-    const config = {
-      HIGH: { color: "bg-red-500/20 text-red-400", label: "Alta" },
-      NORMAL: { color: "bg-yellow-500/20 text-yellow-400", label: "Normal" },
-      LOW: { color: "bg-green-500/20 text-green-400", label: "Baja" }
-    };
-    const { color, label } = config[priority] || config.NORMAL;
-    return <span className={`px-3 py-1 rounded-full text-xs ${color}`}>{label}</span>;
+    if (priority >= 8) {
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400">Alta ({priority})</span>;
+    } else if (priority >= 5) {
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400">Media ({priority})</span>;
+    } else {
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-400">Baja ({priority})</span>;
+    }
   };
 
   const columns = [
     {
-      key: "order_id",
+      key: "CodManufacturingOrder",
       label: "Nº Orden",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="font-mono font-semibold">{value}</span>
+      render: (value) => <span className="font-mono font-semibold text-blue-400">{value}</span>
     },
     {
-      key: "article_code",
+      key: "IDArticle",
       label: "Artículo",
       sortable: true,
       filterable: true,
+      render: (value) => <span className="font-mono text-sm">{value}</span>
     },
     {
-      key: "description",
+      key: "Description",
       label: "Descripción",
       sortable: true,
       filterable: true,
+      render: (value) => <span className="text-gray-300">{value}</span>
     },
     {
-      key: "quantity",
+      key: "Quantity",
       label: "Cantidad",
       sortable: true,
       filterable: false,
-      render: (value) => <span className="font-semibold">{value}</span>
+      render: (value) => <span className="font-semibold text-white">{value}</span>
     },
     {
-      key: "produced_qty",
-      label: "Fabricado",
+      key: "Progress",
+      label: "Progreso",
       sortable: true,
       filterable: false,
-      render: (value, row) => (
-        <div>
-          <span className="text-green-400 font-semibold">{value}</span>
-          <span className="text-gray-500 text-xs ml-1">
-            ({Math.round((value / row.quantity) * 100)}%)
-          </span>
+      render: (value) => (
+        <div className="flex items-center gap-2">
+          <div className="w-20 h-2 bg-gray-700 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-blue-500 to-green-500" 
+              style={{ width: `${value}%` }}
+            ></div>
+          </div>
+          <span className="text-xs text-gray-400">{value}%</span>
         </div>
       )
     },
     {
-      key: "pending_qty",
-      label: "Pendiente",
-      sortable: true,
-      filterable: false,
-      render: (value) => <span className="text-orange-400">{value}</span>
-    },
-    {
-      key: "start_date",
+      key: "PlannedStartDate",
       label: "F. Inicio",
       sortable: true,
       filterable: false,
+      render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
     },
     {
-      key: "priority",
+      key: "PlannedEndDate",
+      label: "F. Fin",
+      sortable: true,
+      filterable: false,
+      render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
+    },
+    {
+      key: "Priority",
       label: "Prioridad",
       sortable: true,
       filterable: false,
       render: (value) => getPriorityBadge(value)
     },
     {
-      key: "status",
+      key: "IDMOSituation",
       label: "Estado",
       sortable: true,
       filterable: false,
@@ -127,7 +137,16 @@ const OrdenesFabricacion = () => {
   ];
 
   const handleRowClick = (order) => {
-    setExpandedOrder(expandedOrder?.order_id === order.order_id ? null : order);
+    setExpandedOrder(expandedOrder?.IDManufacturingOrder === order.IDManufacturingOrder ? null : order);
+  };
+
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      console.log("Archivo seleccionado:", file.name);
+      // TODO: Implementar carga de CSV
+      alert("Funcionalidad de carga CSV pendiente de implementación");
+    }
   };
 
   if (loading) {
