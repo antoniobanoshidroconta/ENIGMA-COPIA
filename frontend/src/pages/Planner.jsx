@@ -75,7 +75,7 @@ const Planner = () => {
       {/* Quick Access Cards - Drag & Drop Tools */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div 
-          onClick={() => window.location.href = '/production-scheduler'}
+          onClick={() => navigate('/production-scheduler')}
           className="glass-effect p-6 rounded-2xl border-2 border-gray-700 hover:border-[#64A70B] transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-4">
