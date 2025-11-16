@@ -75,9 +75,9 @@ const MODULES = [
 
 const AdminNew = () => {
   const [users, setUsers] = useState([
-    { id: 1, username: "admin", email: "admin@hidroconta.com", role: "ADMIN", active: true },
-    { id: 2, username: "carlos.garcia", email: "carlos@hidroconta.com", role: "MANAGER", active: true },
-    { id: 3, username: "operador", email: "operador@hidroconta.com", role: "OPERATOR", active: true }
+    { id: 1, username: "admin", email: "admin@hidroconta.com", role: "ADMIN", active: true, password: "Admin123!" },
+    { id: 2, username: "carlos.garcia", email: "carlos@hidroconta.com", role: "MANAGER", active: true, password: "Carlos123!" },
+    { id: 3, username: "operador", email: "operador@hidroconta.com", role: "OPERATOR", active: true, password: "Operador123!" }
   ]);
   
   const [editingUser, setEditingUser] = useState(null);
