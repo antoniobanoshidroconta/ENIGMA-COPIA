@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Factory, Calendar, Package, TrendingUp, ChevronDown, ChevronUp, Search } from "lucide-react";
+import { Factory, Calendar, Package, TrendingUp, ChevronDown, ChevronUp, Search, Upload, Filter } from "lucide-react";
 import SortableTable from "../components/SortableTable";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -10,15 +10,22 @@ const OrdenesFabricacion = () => {
   const [metrics, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
   const [expandedOrder, setExpandedOrder] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [statusFilter]);
 
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/manufacturing_orders`);
+      let url = `${BACKEND_URL}/api/manufacturing_orders`;
+      const params = new URLSearchParams();
+      if (statusFilter) params.append('status', statusFilter);
+      if (params.toString()) url += `?${params.toString()}`;
+      
+      const response = await axios.get(url);
       setOrders(response.data.data.orders);
       setMetrics(response.data.data.metrics);
     } catch (error) {
