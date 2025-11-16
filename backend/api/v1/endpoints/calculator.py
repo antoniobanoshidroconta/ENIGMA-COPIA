@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Query, Body
 from pydantic import BaseModel
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import logging
 
 from ..utils.mock_data_comprehensive import (
