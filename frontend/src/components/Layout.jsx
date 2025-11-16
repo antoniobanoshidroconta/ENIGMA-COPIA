@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Calendar, BarChart3, Settings, Search as SearchIcon, MessageSquare, Menu, X, ClipboardList, TrendingUp, LogOut, User } from "lucide-react";
+import { LayoutDashboard, Calendar, BarChart3, Settings, MessageSquare, Menu, X, ClipboardList, TrendingUp, LogOut, User, ShoppingCart, GitBranch, Calculator } from "lucide-react";
 import ChatBot from "./ChatBot";
 import NotificationCenter from "./NotificationCenter";
 import { useAuth } from "../context/AuthContext";
