@@ -6,6 +6,11 @@
 2. **Dashboard - Datos Económicos**: Eliminado resumen financiero
 3. **Sidebar - Logo**: Cambiado logo Hidroconta por texto "ENIGMA"
 4. **OF - Icono**: Cambiado de engranaje (Settings) a llave fija (Wrench)
+5. **Botones Carga CSV**: Añadidos en Pedidos Venta y Balance Stock
+6. **Etiquetas Filtros**: Agregadas etiquetas de columna sobre desplegables
+7. **Compras - Líneas**: Cambiado de vista de pedidos a líneas individuales
+8. **Compras - Envío Confirmado**: Campo agregado y filtrable
+9. **Compras - Sin Datos Económicos**: Eliminado TotalAmount y resumen financiero
 
 ---
 
