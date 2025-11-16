@@ -162,13 +162,13 @@ const Dashboard = () => {
 
       {/* Alertas */}
       {kpis.alerts && kpis.alerts.length > 0 && (
-        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5">
+        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 overflow-hidden">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <AlertCircle className="text-yellow-400" size={24} />
             Alertas y Notificaciones
             <span className="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">{kpis.alerts.length}</span>
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-2 max-h-96 overflow-y-auto overflow-x-hidden">
             {kpis.alerts.map((alert, index) => {
               const iconConfig = {
                 critical: { icon: XCircle, color: 'text-red-400', bg: 'bg-red-900/30', border: 'border-red-700' },
@@ -179,10 +179,10 @@ const Dashboard = () => {
               const Icon = config.icon;
 
               return (
-                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-3 flex items-center gap-3`}>
-                  <Icon className={config.color} size={20} />
-                  <span className="flex-1 text-gray-300">{alert.message}</span>
-                  <span className="text-xs text-gray-500 uppercase">{alert.category}</span>
+                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-3 flex items-start gap-3 w-full`}>
+                  <Icon className={`${config.color} flex-shrink-0`} size={20} />
+                  <span className="flex-1 text-gray-300 break-words">{alert.message}</span>
+                  <span className="text-xs text-gray-500 uppercase whitespace-nowrap flex-shrink-0">{alert.category}</span>
                 </div>
               );
             })}
