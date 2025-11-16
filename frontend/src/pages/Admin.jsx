@@ -316,18 +316,23 @@ const AdminNew = () => {
                   </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2">
-                      <code className="bg-gray-900 px-3 py-1 rounded text-sm text-green-400 font-mono">
+                      <code className="bg-gray-900 px-3 py-1 rounded text-sm text-green-400 font-mono select-all">
                         {user.password}
                       </code>
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(user.password);
-                          alert('Contraseña copiada al portapapeles');
+                          const btn = event.target.closest('button');
+                          const originalText = btn.innerHTML;
+                          btn.innerHTML = '✓';
+                          setTimeout(() => {
+                            btn.innerHTML = originalText;
+                          }, 1000);
                         }}
-                        className="p-1 bg-blue-600/20 text-blue-400 rounded hover:bg-blue-600/30 transition-colors text-xs"
+                        className="p-2 bg-blue-600/20 text-blue-400 rounded hover:bg-blue-600/30 transition-colors"
                         title="Copiar contraseña"
                       >
-                        📋
+                        <Copy size={14} />
                       </button>
                     </div>
                   </td>
