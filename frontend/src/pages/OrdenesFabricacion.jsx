@@ -183,7 +183,7 @@ const OrdenesFabricacion = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 hover:shadow-lg transition-all">
           <div className="flex items-center justify-between mb-3">
-            <Factory className="text-blue-400" size={24} />
+            <Wrench className="text-blue-400" size={24} />
             <span className="text-2xl font-bold text-white">{metrics.total || 0}</span>
           </div>
           <p className="text-gray-400 text-sm">Total Órdenes</p>
