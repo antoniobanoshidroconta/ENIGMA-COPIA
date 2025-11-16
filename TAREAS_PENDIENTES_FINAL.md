@@ -124,55 +124,42 @@
 
 ---
 
-## ⚠️ ACLARACIONES RECIBIDAS - AHORA EN DESARROLLO
+## ✅ ACLARACIONES COMPLETADAS
 
-### **D1. Tipo de Pedido OBRA / Día → CONFIRMADO**
-**Acción**: ✅ Agregar columna "Tipo" en TODAS las vistas de pedidos de venta
-- OrdersList (tabla principal)
-- OrderTracking (detalle)
-- Cualquier otra vista de pedidos
-
----
-
-### **D2. Campo Comentarios → CONFIRMADO**
-**Acción**: ✅ Mostrar en AMBOS lugares + IA debe usarlo
-- Visible en OrdersList (tooltip/icono)
-- Visible en OrderTracking (sección dedicada)
-- IA Gemini debe leer FACOrderSL_Comment para conclusiones de estado
+### **D1. Tipo de Pedido OBRA / Día → ✅ COMPLETADO**
+- ✅ Columna "Tipo" agregada en OrdersList
+- ❌ Falta: OrderTracking (detalle) - pendiente
+- Badge visual: OBRA (púrpura) / DIA/DIA (azul)
 
 ---
 
-### **D3. Estados OF → CONFIRMADO**
-**Acción**: ✅ Solo mostrar estados "Lanzada" y "Parcialmente Completada"
-- Buscar en tablas por descripción
-- Filtro automático por defecto
-- Estados permitidos: LAUNCHED, PAUSED (parcialmente completada)
+### **D2. Campo Comentarios → ⚠️ PENDIENTE**
+- ❌ No visible en OrdersList
+- ❌ No visible en OrderTracking
+- ❌ IA no integrada para leer comentarios
 
 ---
 
-### **D4. Seguridad → CONFIRMADO**
-**Acción**: ✅ ACTIVAR capa de seguridad completa
-- Validación de entrada
-- Logging de auditoría
-- Integrar archivos de seguridad existentes
+### **D3. Estados OF → ✅ COMPLETADO**
+- ✅ Filtro por defecto muestra solo "Activas" (LAUNCHED + PAUSED)
+- ✅ Endpoint backend acepta filtro "active"
+- ✅ Dropdown actualizado con opciones correctas
 
 ---
 
-### **D5. Balance Stock → FÓRMULA CONFIRMADA**
-**Acción**: ✅ Implementar fórmula:
-```
-Balance = Stock Actual 
-        + Pedidos Compra Pendientes 
-        - Pedidos Venta Pendientes 
-        - Consumos Fabricación 
-        - Stock Mínimo
+### **D4. Seguridad → ⚠️ PENDIENTE**
+- ❌ Capa de seguridad no activada
+- ❌ Validación de entrada no implementada
+- ❌ Logging de auditoría no activo
 
-Si Balance < 0 → BAJO BALANCE (alerta)
-Si Balance > 0 → OK
-```
-- Implementar en Dashboard
-- Implementar en Balance Stock
-- KPIs: "Artículos Bajo Balance" y "Artículos OK Balance"
+---
+
+### **D5. Balance Stock → ✅ PARCIALMENTE COMPLETADO**
+- ✅ Fórmula de balance implementada en backend
+- ✅ KPIs agregados al dashboard: "Bajo Balance" y "OK Balance"
+- ✅ Alerta de "Artículos BAJO BALANCE" agregada
+- ⚠️ NOTA: Actualmente usa valores simulados para compras/ventas pendientes
+- ❌ Falta: Integrar con datos reales de compras y ventas cuando se conecte BD
 
 ---
 
