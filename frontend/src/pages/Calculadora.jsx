@@ -1,226 +1,238 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Calculator, Search, CheckCircle, XCircle, AlertTriangle, Package } from "lucide-react";
+import { Calculator, AlertCircle, CheckCircle, Search, TrendingUp, Package } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Calculadora = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
+  const [articles, setArticles] = useState([]);
   const [selectedArticle, setSelectedArticle] = useState(null);
-  const [quantity, setQuantity] = useState(1);
-  const [feasibilityResult, setFeasibilityResult] = useState(null);
+  const [quantity, setQuantity] = useState(100);
+  const [simulation, setSimulation] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const handleSearch = async () => {
-    if (!searchQuery || searchQuery.length < 2) return;
-    
+  useEffect(() => {
+    fetchArticles();
+  }, []);
+
+  const fetchArticles = async () => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/calculator/articles`);
+      setArticles(response.data.data.articles);
+    } catch (error) {
+      console.error("Error fetching articles:", error);
+    }
+  };
+
+  const handleSimulate = async () => {
+    if (!selectedArticle) {
+      alert("Por favor selecciona un artículo");
+      return;
+    }
+
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/calculator/search`, {
-        params: { query: searchQuery }
+      const response = await axios.post(`${BACKEND_URL}/api/calculator/simulate`, {
+        article_id: selectedArticle.IDArticle,
+        quantity: parseFloat(quantity)
       });
-      setSearchResults(response.data.data.results);
+      setSimulation(response.data.data.simulation);
     } catch (error) {
-      console.error("Error searching:", error);
+      console.error("Error simulating production:", error);
+      alert("Error al simular producción");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCalculate = async () => {
-    if (!selectedArticle || quantity < 1) return;
-    
-    setLoading(true);
-    try {
-      const response = await axios.get(`${BACKEND_URL}/api/calculator/feasibility`, {
-        params: {
-          article_code: selectedArticle.article_code,
-          quantity: quantity
-        }
-      });
-      setFeasibilityResult(response.data.data);
-    } catch (error) {
-      console.error("Error calculating feasibility:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const selectArticle = (article) => {
-    setSelectedArticle(article);
-    setSearchResults([]);
-    setSearchQuery("");
-    setFeasibilityResult(null);
-  };
+  const filteredArticles = articles.filter(a =>
+    a.CodArticle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    a.Description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="space-y-6 fade-in">
       {/* Header */}
       <div>
         <h1 className="text-4xl font-bold mb-2">Calculadora de Factibilidad</h1>
-        <p className="text-gray-400">Verifica si puedes fabricar un producto con el stock actual</p>
+        <p className="text-gray-400">Simula la viabilidad de producción de artículos</p>
       </div>
 
-      {/* Search Section */}
-      <div className="glass-effect p-6 rounded-2xl">
-        <h2 className="text-2xl font-bold mb-4">1. Buscar Artículo</h2>
-        <div className="flex gap-3">
-          <input
-            type="text"
-            placeholder="Buscar por código o descripción..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyPress={(e) => e.key === "Enter" && handleSearch()}
-            className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white"
-          />
-          <button
-            onClick={handleSearch}
-            disabled={loading || searchQuery.length < 2}
-            className="flex items-center gap-2 bg-[#64A70B] px-6 py-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
-            <Search size={20} />
-            Buscar
-          </button>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Input Section */}
+        <div className="space-y-4">
+          <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <Search size={20} className="text-blue-400" />
+              Seleccionar Artículo
+            </h2>
 
-        {/* Search Results */}
-        {searchResults.length > 0 && (
-          <div className="mt-4 space-y-2">
-            {searchResults.map((article) => (
-              <div
-                key={article.article_code}
-                onClick={() => selectArticle(article)}
-                className="p-4 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-mono font-semibold">{article.article_code}</p>
-                    <p className="text-sm text-gray-400">{article.description}</p>
-                  </div>
-                  {article.has_structure ? (
-                    <span className="text-green-400 text-sm">Tiene estructura</span>
-                  ) : (
-                    <span className="text-gray-500 text-sm">Sin estructura</span>
-                  )}
-                </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-gray-400 mb-2">Buscar Artículo</label>
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Código o descripción..."
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
-            ))}
-          </div>
-        )}
-      </div>
 
-      {/* Selected Article */}
-      {selectedArticle && (
-        <div className="glass-effect p-6 rounded-2xl border-l-4 border-[#64A70B]">
-          <h2 className="text-2xl font-bold mb-4">2. Artículo Seleccionado</h2>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="font-mono text-xl font-semibold">{selectedArticle.article_code}</p>
-              <p className="text-gray-400">{selectedArticle.description}</p>
-            </div>
-            <button
-              onClick={() => {
-                setSelectedArticle(null);
-                setFeasibilityResult(null);
-              }}
-              className="text-gray-400 hover:text-white"
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Quantity Input */}
-          <div className="flex gap-3 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-semibold mb-2">Cantidad a Fabricar:</label>
-              <input
-                type="number"
-                min="1"
-                value={quantity}
-                onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white"
-              />
-            </div>
-            <button
-              onClick={handleCalculate}
-              disabled={loading}
-              className="flex items-center gap-2 bg-gradient-to-r from-[#003E51] to-[#64A70B] px-6 py-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
-            >
-              <Calculator size={20} />
-              Calcular Factibilidad
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Feasibility Result */}
-      {feasibilityResult && (
-        <div className={`glass-effect p-6 rounded-2xl border-l-4 ${
-          feasibilityResult.feasible ? "border-green-500" : "border-red-500"
-        }`}>
-          <div className="flex items-center gap-3 mb-4">
-            {feasibilityResult.feasible ? (
-              <>
-                <CheckCircle className="text-green-400" size={32} />
-                <div>
-                  <h2 className="text-2xl font-bold text-green-400">¡Factible!</h2>
-                  <p className="text-gray-400">{feasibilityResult.reason}</p>
-                </div>
-              </>
-            ) : (
-              <>
-                <XCircle className="text-red-400" size={32} />
-                <div>
-                  <h2 className="text-2xl font-bold text-red-400">No Factible</h2>
-                  <p className="text-gray-400">{feasibilityResult.reason}</p>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Missing Materials */}
-          {!feasibilityResult.feasible && feasibilityResult.missing_materials?.length > 0 && (
-            <div className="mt-4">
-              <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                <AlertTriangle className="text-orange-400" size={20} />
-                Materiales Faltantes:
-              </h3>
-              <div className="space-y-2">
-                {feasibilityResult.missing_materials.map((mat, idx) => (
-                  <div key={idx} className="bg-red-500/10 p-4 rounded-lg border border-red-500/30">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-semibold">{mat.material_id}</span>
-                      <span className="text-red-400 font-semibold">
-                        Faltan: {mat.missing.toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-400 mb-2">{mat.description}</p>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <span className="text-gray-500">Necesario:</span>
-                        <span className="ml-2 font-semibold">{mat.required.toFixed(2)}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Disponible:</span>
-                        <span className="ml-2 font-semibold">{mat.available.toFixed(2)}</span>
-                      </div>
-                    </div>
+              <div className="max-h-64 overflow-y-auto space-y-2">
+                {filteredArticles.slice(0, 10).map((article) => (
+                  <div
+                    key={article.IDArticle}
+                    onClick={() => setSelectedArticle(article)}
+                    className={`p-3 rounded-lg cursor-pointer transition-all ${
+                      selectedArticle?.IDArticle === article.IDArticle
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
+                    }`}
+                  >
+                    <div className="font-mono font-semibold text-sm">{article.CodArticle}</div>
+                    <div className="text-xs opacity-80">{article.Description}</div>
                   </div>
                 ))}
               </div>
+
+              {selectedArticle && (
+                <div className="bg-blue-900/30 border border-blue-700/50 rounded-lg p-4">
+                  <div className="text-sm text-gray-400 mb-1">Artículo Seleccionado:</div>
+                  <div className="font-mono font-bold text-blue-400">{selectedArticle.CodArticle}</div>
+                  <div className="text-sm text-gray-300 mt-1">{selectedArticle.Description}</div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm text-gray-400 mb-2">Cantidad a Fabricar</label>
+                <input
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  min="1"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <button
+                onClick={handleSimulate}
+                disabled={!selectedArticle || loading}
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all"
+              >
+                <Calculator size={20} />
+                {loading ? 'Simulando...' : 'Simular Producción'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Section */}
+        <div>
+          {simulation ? (
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6 space-y-4">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                {simulation.Feasible ? (
+                  <CheckCircle size={20} className="text-green-400" />
+                ) : (
+                  <AlertCircle size={20} className="text-red-400" />
+                )}
+                Resultado de Simulación
+              </h2>
+
+              {/* Feasibility Status */}
+              <div className={`p-4 rounded-lg border-2 ${
+                simulation.Feasible
+                  ? 'bg-green-900/30 border-green-600'
+                  : 'bg-red-900/30 border-red-600'
+              }`}>
+                <div className="text-lg font-bold">
+                  {simulation.Feasible ? '✅ Producción FACTIBLE' : '❌ Producción NO FACTIBLE'}
+                </div>
+                <div className="text-sm text-gray-300 mt-1">
+                  Cantidad solicitada: {simulation.RequestedQuantity} unidades
+                </div>
+              </div>
+
+              {/* Cost and Time */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gray-700/50 rounded-lg p-4">
+                  <div className="text-sm text-gray-400">Coste Estimado</div>
+                  <div className="text-xl font-bold text-white mt-1">
+                    {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(simulation.EstimatedCost)}
+                  </div>
+                </div>
+
+                <div className="bg-gray-700/50 rounded-lg p-4">
+                  <div className="text-sm text-gray-400">Tiempo Estimado</div>
+                  <div className="text-xl font-bold text-white mt-1">
+                    {simulation.EstimatedTime} {simulation.TimeUnit === 'HOURS' ? 'horas' : 'días'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Materials Required */}
+              {simulation.MaterialsRequired && simulation.MaterialsRequired.length > 0 && (
+                <div>
+                  <h3 className="font-bold text-white mb-2 flex items-center gap-2">
+                    <Package size={18} />
+                    Materiales Necesarios
+                  </h3>
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {simulation.MaterialsRequired.map((material, index) => (
+                      <div key={index} className="bg-gray-700/50 rounded-lg p-3">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <div className="font-mono text-sm text-blue-400">{material.IDArticle}</div>
+                            <div className="text-xs text-gray-400">{material.Description}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-semibold text-white">Necesario: {material.QuantityNeeded}</div>
+                            <div className="text-xs text-gray-400">Disponible: {material.QuantityAvailable}</div>
+                            {material.Shortage > 0 && (
+                              <div className="text-xs text-red-400 font-semibold">Falta: {material.Shortage}</div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Bottlenecks */}
+              {simulation.Bottlenecks && simulation.Bottlenecks.length > 0 && (
+                <div className="bg-yellow-900/20 border border-yellow-700/50 rounded-lg p-4">
+                  <h3 className="font-bold text-yellow-400 mb-2">Cuellos de Botella</h3>
+                  <ul className="list-disc list-inside space-y-1">
+                    {simulation.Bottlenecks.map((bottleneck, index) => (
+                      <li key={index} className="text-sm text-gray-300">{bottleneck}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Recommended Actions */}
+              {simulation.RecommendedActions && simulation.RecommendedActions.length > 0 && (
+                <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+                  <h3 className="font-bold text-blue-400 mb-2">Acciones Recomendadas</h3>
+                  <ul className="list-disc list-inside space-y-1">
+                    {simulation.RecommendedActions.map((action, index) => (
+                      <li key={index} className="text-sm text-gray-300">{action}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-12 text-center">
+              <TrendingUp size={48} className="mx-auto text-gray-600 mb-4" />
+              <p className="text-gray-400 text-lg">Selecciona un artículo y cantidad</p>
+              <p className="text-gray-500 text-sm mt-2">Haz clic en "Simular Producción" para ver los resultados</p>
             </div>
           )}
         </div>
-      )}
-
-      {/* Instructions */}
-      <div className="glass-effect p-4 rounded-xl border-l-4 border-blue-500">
-        <p className="text-sm text-gray-300">
-          💡 <strong>Cómo usar:</strong> Busca un artículo por código o descripción, selecciónalo, 
-          indica la cantidad que deseas fabricar y haz click en "Calcular Factibilidad". El sistema 
-          verificará si tienes todos los materiales necesarios considerando el balance actual.
-        </p>
       </div>
     </div>
   );

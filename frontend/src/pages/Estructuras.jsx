@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { GitBranch, Package, CheckCircle, XCircle } from "lucide-react";
+import { GitBranch, Upload, Filter, X, Package } from "lucide-react";
 import SortableTable from "../components/SortableTable";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -9,16 +9,19 @@ const Estructuras = () => {
   const [structures, setStructures] = useState([]);
   const [metrics, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
-  const [expandedStructure, setExpandedStructure] = useState(null);
+  const [activeOnlyFilter, setActiveOnlyFilter] = useState(false);
 
   useEffect(() => {
     fetchStructures();
-  }, []);
+  }, [activeOnlyFilter]);
 
   const fetchStructures = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/structures`);
+      let url = `${BACKEND_URL}/api/structures`;
+      if (activeOnlyFilter) url += `?active_only=true`;
+      
+      const response = await axios.get(url);
       setStructures(response.data.data.structures);
       setMetrics(response.data.data.metrics);
     } catch (error) {
@@ -30,56 +33,61 @@ const Estructuras = () => {
 
   const columns = [
     {
-      key: "structure_id",
+      key: "IDStructure",
       label: "ID Estructura",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="font-mono font-semibold">{value}</span>
+      render: (value) => <span className="font-mono font-semibold text-blue-400">{value}</span>
     },
     {
-      key: "article_code",
+      key: "IDArticle",
       label: "Artículo",
       sortable: true,
       filterable: true,
+      render: (value) => <span className="font-mono text-sm">{value}</span>
     },
     {
-      key: "description",
+      key: "Description",
       label: "Descripción",
       sortable: true,
       filterable: true,
+      render: (value) => <span className="text-gray-300">{value}</span>
     },
     {
-      key: "version",
+      key: "Version",
       label: "Versión",
       sortable: true,
       filterable: false,
-      render: (value) => <span className="font-mono">{value}</span>
+      render: (value) => <span className="font-semibold text-cyan-400">{value}</span>
     },
     {
-      key: "is_active",
+      key: "ComponentCount",
+      label: "Componentes",
+      sortable: true,
+      filterable: false,
+      render: (value) => <span className="text-gray-400">{value || '-'}</span>
+    },
+    {
+      key: "Active",
       label: "Estado",
       sortable: true,
       filterable: false,
-      render: (value) => value ? (
-        <span className="flex items-center gap-1 text-green-400">
-          <CheckCircle size={16} /> Activa
-        </span>
-      ) : (
-        <span className="flex items-center gap-1 text-gray-500">
-          <XCircle size={16} /> Inactiva
+      render: (value) => (
+        <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+          value ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+        }`}>
+          {value ? 'Activa' : 'Inactiva'}
         </span>
       )
-    },
-    {
-      key: "valid_from",
-      label: "Válida Desde",
-      sortable: true,
-      filterable: false,
     }
   ];
 
-  const handleRowClick = (structure) => {
-    setExpandedStructure(expandedStructure?.structure_id === structure.structure_id ? null : structure);
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      console.log("Archivo seleccionado:", file.name);
+      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    }
   };
 
   if (loading) {
@@ -93,100 +101,94 @@ const Estructuras = () => {
   return (
     <div className="space-y-6 fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2">Estructuras de Productos (BOM)</h1>
-        <p className="text-gray-400">Gestión de componentes y versiones</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-bold mb-2">Estructuras de Productos (BOM)</h1>
+          <p className="text-gray-400">Gestión de árboles de materiales y componentes</p>
+        </div>
+        
+        <label className="cursor-pointer">
+          <input
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+            <Upload size={18} />
+            <span className="font-medium">Cargar CSV/Excel</span>
+          </div>
+        </label>
       </div>
 
-      {/* Stats */}
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
-            <GitBranch className="text-[#64A70B]" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.total || 0}</p>
-              <p className="text-sm text-gray-400">Total Estructuras</p>
-            </div>
+        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <GitBranch className="text-blue-400" size={24} />
+            <span className="text-2xl font-bold text-white">{metrics.total || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">Total Estructuras</p>
         </div>
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
-            <CheckCircle className="text-green-400" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.active || 0}</p>
-              <p className="text-sm text-gray-400">Activas</p>
-            </div>
+
+        <div className="bg-gradient-to-br from-green-900/30 to-gray-900 border border-green-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <Package className="text-green-400" size={24} />
+            <span className="text-2xl font-bold text-white">{metrics.active || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">Activas</p>
         </div>
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
-            <XCircle className="text-gray-500" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.inactive || 0}</p>
-              <p className="text-sm text-gray-400">Inactivas</p>
-            </div>
+
+        <div className="bg-gradient-to-br from-gray-900/30 to-gray-900 border border-gray-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <Package className="text-gray-400" size={24} />
+            <span className="text-2xl font-bold text-white">{metrics.inactive || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">Inactivas</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={activeOnlyFilter}
+              onChange={(e) => setActiveOnlyFilter(e.target.checked)}
+              className="w-4 h-4 rounded border-gray-600 bg-gray-700 text-blue-600 focus:ring-2 focus:ring-blue-500"
+            />
+            <span className="text-gray-300">Solo estructuras activas</span>
+          </label>
+
+          {activeOnlyFilter && (
+            <button
+              onClick={() => setActiveOnlyFilter(false)}
+              className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm"
+            >
+              <X size={16} />
+              Limpiar Filtro
+            </button>
+          )}
         </div>
       </div>
 
       {/* Table */}
-      <div className="glass-effect p-6 rounded-2xl">
-        <h2 className="text-2xl font-bold mb-6">Lista de Estructuras</h2>
-        <SortableTable
-          data={structures}
-          columns={columns}
-          onRowClick={handleRowClick}
-          rowTestId="structure-row"
-        />
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl overflow-hidden">
+        {structures.length > 0 ? (
+          <SortableTable
+            data={structures}
+            columns={columns}
+            itemsPerPage={15}
+          />
+        ) : (
+          <div className="p-12 text-center">
+            <GitBranch size={48} className="mx-auto text-gray-600 mb-4" />
+            <p className="text-gray-400 text-lg">No se encontraron estructuras</p>
+            <p className="text-gray-500 text-sm mt-2">Intenta cambiar los filtros o cargar datos</p>
+          </div>
+        )}
       </div>
-
-      {/* Expanded Detail */}
-      {expandedStructure && (
-        <div className="glass-effect p-6 rounded-2xl border-l-4 border-[#64A70B]">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-2xl font-bold">Detalle: {expandedStructure.structure_id}</h3>
-            <button
-              onClick={() => setExpandedStructure(null)}
-              className="text-gray-400 hover:text-white"
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Tasks and Materials */}
-          <div className="space-y-3">
-            <h4 className="font-semibold text-lg mb-3">Tareas y Materiales:</h4>
-            {expandedStructure.tasks?.map((task) => (
-              <div key={task.task_id} className="bg-gray-800/50 p-4 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold">{task.task_name}</span>
-                  <span className="text-sm text-gray-400">Secuencia: {task.sequence}</span>
-                </div>
-
-                {/* Materials if task is Montaje */}
-                {task.task_name === "Montaje" && task.materials && (
-                  <div className="mt-3">
-                    <p className="text-sm font-semibold mb-2">Materiales necesarios:</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {task.materials.map((mat, idx) => (
-                        <div key={idx} className="text-sm bg-gray-900 p-3 rounded">
-                          <div className="flex justify-between mb-1">
-                            <span className="font-mono">{mat.material_id}</span>
-                            <span className="text-[#64A70B] font-semibold">
-                              {mat.quantity} {mat.unit}
-                            </span>
-                          </div>
-                          <p className="text-gray-400 text-xs">{mat.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
