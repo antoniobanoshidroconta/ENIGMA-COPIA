@@ -202,6 +202,7 @@ const OrdersList = () => {
               <tr className="border-b border-gray-700">
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Pedido</th>
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Cliente</th>
+                <th className="text-center py-3 px-4 text-gray-400 font-medium">Tipo</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Estado</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Prioridad</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Líneas</th>
@@ -220,6 +221,15 @@ const OrdersList = () => {
                 >
                   <td className="py-3 px-4 font-mono font-semibold">{order.order_number}</td>
                   <td className="py-3 px-4">{order.customer_name}</td>
+                  <td className="py-3 px-4 text-center">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      order.tipo_pedido === 'obra' 
+                        ? 'bg-purple-500/20 text-purple-400' 
+                        : 'bg-blue-500/20 text-blue-400'
+                    }`}>
+                      {order.tipo_pedido === 'obra' ? 'OBRA' : 'DIA/DIA'}
+                    </span>
+                  </td>
                   <td className="py-3 px-4 text-center">
                     <span className={`${getStatusColor(order.status)} text-white px-3 py-1 rounded-full text-xs font-medium`}>
                       {order.status_label}
