@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Calendar as CalendarIcon, Filter, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -7,6 +8,7 @@ import { Slider } from "@/components/ui/slider";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Planner = () => {
+  const navigate = useNavigate();
   const [ganttData, setGanttData] = useState(null);
   const [viewType, setViewType] = useState("manufacturing");
   const [loading, setLoading] = useState(true);
