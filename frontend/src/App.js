@@ -17,6 +17,8 @@ import ProductionScheduler from "./pages/ProductionScheduler";
 import StockBalance from "./pages/StockBalance";
 import OrdenesFabricacion from "./pages/OrdenesFabricacion";
 import Compras from "./pages/Compras";
+import Estructuras from "./pages/Estructuras";
+import Calculadora from "./pages/Calculadora";
 import "@/App.css";
 
 // Componente de ruta protegida
