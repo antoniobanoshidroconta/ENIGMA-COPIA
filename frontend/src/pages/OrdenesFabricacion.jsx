@@ -9,7 +9,7 @@ const OrdenesFabricacion = () => {
   const [orders, setOrders] = useState([]);
   const [metrics, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active"); // Filtrar solo activas por defecto
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
