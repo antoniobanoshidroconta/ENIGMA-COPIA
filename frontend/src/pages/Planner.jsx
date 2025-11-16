@@ -70,6 +70,61 @@ const Planner = () => {
         </button>
       </div>
 
+      {/* Quick Access Cards - Drag & Drop Tools */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div 
+          onClick={() => window.location.href = '/production-scheduler'}
+          className="glass-effect p-6 rounded-2xl border-2 border-gray-700 hover:border-[#64A70B] transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <svg className="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-xl font-bold mb-1 group-hover:text-[#64A70B] transition-colors">
+                Priorizar Producción
+              </h3>
+              <p className="text-sm text-gray-400">
+                Arrastra y ordena las órdenes de fabricación por prioridad
+              </p>
+            </div>
+            <div className="text-gray-400 group-hover:text-[#64A70B] transition-colors">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onClick={() => window.location.href = '/material-allocator'}
+          className="glass-effect p-6 rounded-2xl border-2 border-gray-700 hover:border-[#64A70B] transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <svg className="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-xl font-bold mb-1 group-hover:text-[#64A70B] transition-colors">
+                Priorizar Materiales
+              </h3>
+              <p className="text-sm text-gray-400">
+                Ordena materiales por urgencia de compra o producción
+              </p>
+            </div>
+            <div className="text-gray-400 group-hover:text-[#64A70B] transition-colors">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Filters Panel */}
       <div className="glass-effect p-6 rounded-2xl" data-testid="filters-panel">
         <div className="flex items-center gap-4 mb-6">
