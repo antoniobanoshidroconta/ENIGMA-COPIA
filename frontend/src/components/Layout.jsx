@@ -18,13 +18,16 @@ const Layout = () => {
 
   const navItems = [
     { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { path: "/planner", icon: Calendar, label: "Planner" },
-    { path: "/orders", icon: ClipboardList, label: "Pedidos" },
+    { path: "/pedidos-venta", icon: ClipboardList, label: "Pedidos de Venta" },
+    { path: "/planner", icon: Calendar, label: "Planificador" },
     { path: "/stock-balance", icon: TrendingUp, label: "Balance Stock" },
-    { path: "/analysis", icon: BarChart3, label: "Analysis" },
-    { path: "/analytics", icon: TrendingUp, label: "Analytics+" },
+    { path: "/ordenes-fabricacion", icon: Settings, label: "OF" },
+    { path: "/compras", icon: ShoppingCart, label: "Compras" },
+    { path: "/analysis", icon: BarChart3, label: "Analytics" },
+    { path: "/analytics-plus", icon: TrendingUp, label: "Analytics+" },
+    { path: "/estructuras", icon: GitBranch, label: "Estructuras" },
+    { path: "/calculadora", icon: Calculator, label: "Calculadora" },
     { path: "/admin", icon: Settings, label: "Admin" },
-    { path: "/search", icon: SearchIcon, label: "Search" },
   ];
 
   return (
