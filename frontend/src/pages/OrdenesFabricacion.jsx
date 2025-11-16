@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Factory, Calendar, Package, TrendingUp, ChevronDown, ChevronUp, Search, Upload, Filter } from "lucide-react";
+import { Factory, Calendar, Package, TrendingUp, Upload, Filter, X } from "lucide-react";
 import SortableTable from "../components/SortableTable";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -9,9 +9,8 @@ const OrdenesFabricacion = () => {
   const [orders, setOrders] = useState([]);
   const [metrics, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
-  const [expandedOrder, setExpandedOrder] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     fetchOrders();
@@ -23,6 +22,7 @@ const OrdenesFabricacion = () => {
       let url = `${BACKEND_URL}/api/manufacturing_orders`;
       const params = new URLSearchParams();
       if (statusFilter) params.append('status', statusFilter);
+      if (searchTerm) params.append('search', searchTerm);
       if (params.toString()) url += `?${params.toString()}`;
       
       const response = await axios.get(url);
@@ -80,7 +80,7 @@ const OrdenesFabricacion = () => {
       label: "Descripción",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="text-gray-300">{value}</span>
+      render: (value) => <span className="text-gray-300">{value.substring(0, 50)}{value.length > 50 ? '...' : ''}</span>
     },
     {
       key: "Quantity",
@@ -136,17 +136,16 @@ const OrdenesFabricacion = () => {
     }
   ];
 
-  const handleRowClick = (order) => {
-    setExpandedOrder(expandedOrder?.IDManufacturingOrder === order.IDManufacturingOrder ? null : order);
-  };
-
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
       console.log("Archivo seleccionado:", file.name);
-      // TODO: Implementar carga de CSV
-      alert("Funcionalidad de carga CSV pendiente de implementación");
+      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
     }
+  };
+
+  const handleSearch = () => {
+    fetchOrders();
   };
 
   if (loading) {
@@ -160,116 +159,132 @@ const OrdenesFabricacion = () => {
   return (
     <div className="space-y-6 fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2">Órdenes de Fabricación</h1>
-        <p className="text-gray-400">Gestión y seguimiento de producción</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-bold mb-2">Órdenes de Fabricación</h1>
+          <p className="text-gray-400">Gestión y seguimiento de producción</p>
+        </div>
+        
+        <label className="cursor-pointer">
+          <input
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+            <Upload size={18} />
+            <span className="font-medium">Cargar CSV/Excel</span>
+          </div>
+        </label>
       </div>
 
-      {/* Stats */}
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
-            <Factory className="text-[#64A70B]" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.total || 0}</p>
-              <p className="text-sm text-gray-400">Total Órdenes</p>
-            </div>
+        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <Factory className="text-blue-400" size={24} />
+            <span className="text-2xl font-bold text-white">{metrics.total || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">Total Órdenes</p>
         </div>
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
-            <Calendar className="text-blue-400" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.planned || 0}</p>
-              <p className="text-sm text-gray-400">Planificadas</p>
-            </div>
-          </div>
-        </div>
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
+
+        <div className="bg-gradient-to-br from-purple-900/30 to-gray-900 border border-purple-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
             <TrendingUp className="text-purple-400" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.in_progress || 0}</p>
-              <p className="text-sm text-gray-400">En Proceso</p>
-            </div>
+            <span className="text-2xl font-bold text-white">{metrics.by_status?.IN_PROGRESS || 0}</span>
           </div>
+          <p className="text-gray-400 text-sm">En Progreso</p>
         </div>
-        <div className="glass-effect p-4 rounded-xl">
-          <div className="flex items-center gap-3">
+
+        <div className="bg-gradient-to-br from-blue-900/30 to-gray-900 border border-blue-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
+            <Calendar className="text-blue-400" size={24} />
+            <span className="text-2xl font-bold text-white">{metrics.by_status?.PLANNED || 0}</span>
+          </div>
+          <p className="text-gray-400 text-sm">Planificadas</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-green-900/30 to-gray-900 border border-green-700/50 rounded-xl p-5 hover:shadow-lg transition-all">
+          <div className="flex items-center justify-between mb-3">
             <Package className="text-green-400" size={24} />
-            <div>
-              <p className="text-2xl font-bold">{metrics.completed || 0}</p>
-              <p className="text-sm text-gray-400">Completadas</p>
+            <span className="text-2xl font-bold text-white">{metrics.by_status?.COMPLETED || 0}</span>
+          </div>
+          <p className="text-gray-400 text-sm">Completadas</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
+        <div className="flex flex-wrap gap-4">
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm text-gray-400 mb-2">Buscar</label>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              placeholder="Código, artículo o descripción..."
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div className="min-w-[200px]">
+            <label className="block text-sm text-gray-400 mb-2">Filtrar por Estado</label>
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Todos los estados</option>
+                <option value="CREATED">Creada</option>
+                <option value="PLANNED">Planificada</option>
+                <option value="LAUNCHED">Lanzada</option>
+                <option value="IN_PROGRESS">En Progreso</option>
+                <option value="PAUSED">Pausada</option>
+                <option value="COMPLETED">Completada</option>
+                <option value="CLOSED">Cerrada</option>
+                <option value="CANCELLED">Cancelada</option>
+              </select>
             </div>
           </div>
+
+          {(statusFilter || searchTerm) && (
+            <div className="flex items-end">
+              <button
+                onClick={() => {
+                  setStatusFilter("");
+                  setSearchTerm("");
+                  fetchOrders();
+                }}
+                className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+              >
+                <X size={18} />
+                Limpiar Filtros
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Table */}
-      <div className="glass-effect p-6 rounded-2xl">
-        <h2 className="text-2xl font-bold mb-6">Lista de Órdenes</h2>
-        <SortableTable
-          data={orders}
-          columns={columns}
-          onRowClick={handleRowClick}
-          rowTestId="of-row"
-        />
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl overflow-hidden">
+        {orders.length > 0 ? (
+          <SortableTable
+            data={orders}
+            columns={columns}
+            itemsPerPage={15}
+          />
+        ) : (
+          <div className="p-12 text-center">
+            <Factory size={48} className="mx-auto text-gray-600 mb-4" />
+            <p className="text-gray-400 text-lg">No se encontraron órdenes de fabricación</p>
+            <p className="text-gray-500 text-sm mt-2">Intenta cambiar los filtros o cargar datos</p>
+          </div>
+        )}
       </div>
-
-      {/* Expanded Order Detail */}
-      {expandedOrder && (
-        <div className="glass-effect p-6 rounded-2xl border-l-4 border-[#64A70B]">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-2xl font-bold">Detalle: {expandedOrder.order_id}</h3>
-            <button
-              onClick={() => setExpandedOrder(null)}
-              className="text-gray-400 hover:text-white"
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Tasks */}
-          <div className="space-y-3">
-            <h4 className="font-semibold text-lg mb-3">Tareas de Producción:</h4>
-            {expandedOrder.tasks?.map((task) => (
-              <div key={task.task_id} className="bg-gray-800/50 p-4 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold">{task.task_name}</span>
-                  {getStatusBadge(task.status)}
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-2 mb-2">
-                  <div
-                    className="bg-[#64A70B] h-2 rounded-full transition-all"
-                    style={{ width: `${task.progress}%` }}
-                  />
-                </div>
-                <div className="text-sm text-gray-400">Progreso: {task.progress}%</div>
-
-                {/* Materials if task is Montaje */}
-                {task.task_name === "Montaje" && task.materials && (
-                  <div className="mt-3">
-                    <p className="text-sm font-semibold mb-2">Materiales:</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {task.materials.map((mat, idx) => (
-                        <div key={idx} className="text-xs bg-gray-900 p-2 rounded">
-                          <div className="flex justify-between">
-                            <span>{mat.material_id}</span>
-                            <span className="text-gray-400">
-                              {mat.quantity_consumed}/{mat.quantity_required}
-                            </span>
-                          </div>
-                          <p className="text-gray-500">{mat.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
