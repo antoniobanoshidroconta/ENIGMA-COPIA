@@ -18,9 +18,20 @@
 - [x] **Eliminar datos económicos** - Quitar TotalAmount de Compras ✅
 
 ### PRIORIDAD MEDIA
-- [ ] **Responsables en Pedidos de Venta** - Campo + gestión por rol ADMIN
-- [ ] **Desglose líneas Pedidos Venta** - Expandir para ver líneas + partir/unir entregas
-- [ ] **Vista PowerBI Admin** - Diagrama relaciones tablas y columnas
+- [ ] **Responsables en Pedidos de Venta** - Campo ya existe en backend (/order_tracking/{id}/line/{line_id}/manager), necesita UI:
+  * Agregar columna "Responsable" en OrdersList
+  * Modal/dropdown para cambiar responsable (solo ADMIN)
+  * Mostrar responsable actual en OrderTracking
+- [ ] **Desglose líneas Pedidos Venta** - Expandir para ver líneas + partir/unir entregas:
+  * Botón expandir/colapsar en cada pedido
+  * Vista de líneas detallada
+  * Funcionalidad partir entregas (requiere nuevo endpoint)
+  * Funcionalidad unir entregas (requiere nuevo endpoint)
+- [ ] **Vista PowerBI Admin** - Diagrama relaciones tablas y columnas:
+  * Nueva página en Admin
+  * Visualización tipo diagrama de red (React Flow o similar)
+  * Datos de tablas desde CSV de esquema
+  * Interactivo: click en tabla muestra columnas y relaciones
 
 ### PRIORIDAD BAJA (Funcionalidades Avanzadas)
 - [ ] **Cronograma Gantt** - Planificador con barras temporales + OK Material + OK Fabricar
