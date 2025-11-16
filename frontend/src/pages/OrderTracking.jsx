@@ -129,6 +129,13 @@ const OrderTracking = () => {
         </div>
         <div className="flex gap-3">
           <button
+            onClick={() => navigate(`/order-documents/${orderId}`)}
+            className="flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            data-testid="documents-btn"
+          >
+            📄 Documentos
+          </button>
+          <button
             onClick={generateAISummary}
             disabled={loadingAI}
             className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-purple-700 px-4 py-2 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
