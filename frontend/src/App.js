@@ -15,6 +15,8 @@ import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MaterialAllocator from "./pages/MaterialAllocator";
 import ProductionScheduler from "./pages/ProductionScheduler";
 import StockBalance from "./pages/StockBalance";
+import OrdenesFabricacion from "./pages/OrdenesFabricacion";
+import Compras from "./pages/Compras";
 import "@/App.css";
 
 // Componente de ruta protegida
