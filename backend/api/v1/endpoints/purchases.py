@@ -168,3 +168,55 @@ async def get_supplier_detail(supplier_id: str) -> Dict[str, Any]:
     except Exception as e:
         logger.error(f"Error fetching supplier detail: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener detalle de proveedor")
+
+
+@router.get("/purchase_lines")
+async def get_purchase_lines(
+    status: Optional[str] = Query(None, description="Filtrar por estado"),
+    shipment_confirmed: Optional[bool] = Query(None, description="Filtrar por envío confirmado")
+) -> Dict[str, Any]:
+    """
+    Obtener todas las líneas de pedidos de compra (NO pedidos completos)
+    """
+    try:
+        orders = get_purchase_orders_cache()
+        all_lines = []
+        
+        # Generar líneas para cada pedido
+        for order in orders:
+            lines = generate_mock_purchase_order_lines(order["IDOrder"], get_articles_cache(), order.get("LineCount", 5))
+            for line in lines:
+                # Agregar info del pedido padre
+                line["OrderDate"] = order["OrderDate"]
+                line["DeliveryDate"] = order.get("DeliveryDate")
+                line["SupplierName"] = order["SupplierName"]
+                line["CodOrder"] = order["CodOrder"]
+                all_lines.append(line)
+        
+        # Aplicar filtros
+        filtered_lines = all_lines
+        if status:
+            filtered_lines = [l for l in filtered_lines if l["Status"] == status]
+        if shipment_confirmed is not None:
+            filtered_lines = [l for l in filtered_lines if l["ConfirmedShipment"] == shipment_confirmed]
+        
+        # Calcular métricas
+        total = len(filtered_lines)
+        pending = len([l for l in filtered_lines if l["Status"] == "PENDING"])
+        confirmed = len([l for l in filtered_lines if l["ConfirmedShipment"]])
+        
+        return {
+            "success": True,
+            "data": {
+                "lines": filtered_lines,
+                "total": total,
+                "metrics": {
+                    "total": total,
+                    "pending": pending,
+                    "confirmed_shipment": confirmed
+                }
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error fetching purchase lines: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener líneas de compra")
