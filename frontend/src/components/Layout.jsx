@@ -41,9 +41,9 @@ const Layout = () => {
             {sidebarOpen && (
               <div>
                 <img 
-                  src="/hidroconta_logo.png" 
+                  src="/hidroconta_logo_2023.png" 
                   alt="HIDROCONTA" 
-                  className="h-12 mb-1"
+                  className="h-16 mb-1"
                 />
                 <p className="text-xs text-gray-400">Sistema de Gestión</p>
               </div>
