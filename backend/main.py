@@ -22,7 +22,7 @@ load_dotenv(ROOT_DIR / '.env')
 from api.v1.endpoints import (
     kpis, production, gantt, analysis, search, chatbot, 
     order_tracking, notifications, exports, predictions, auth, ai_summaries,
-    manufacturing_orders, purchases, structures, calculator, stock, dashboard
+    manufacturing_orders, purchases, structures, calculator, stock, dashboard, gantt_planner
 )
 
 # Configurar logging
