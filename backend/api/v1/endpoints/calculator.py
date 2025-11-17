@@ -196,8 +196,8 @@ async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[st
         articles = get_articles_cache()
         stock = get_stock_cache()
         warehouses = generate_mock_warehouses()
-        purchases = generate_mock_purchase_orders(articles, warehouses)
-        manufacturing = generate_mock_manufacturing_orders(articles)
+        purchases = generate_mock_purchase_orders()
+        manufacturing = generate_mock_manufacturing_orders(articles=articles)
         
         # Crear diccionarios de búsqueda rápida
         articles_by_code = {a["CodArticle"]: a for a in articles}
