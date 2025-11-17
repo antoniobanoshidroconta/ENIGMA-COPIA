@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { GitBranch, Upload, Filter, X, Package } from "lucide-react";
 import SortableTable from "../components/SortableTable";
+import FileUploadInfo from "../components/FileUploadInfo";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
