@@ -58,10 +58,17 @@ const Estructuras = () => {
     },
     {
       key: "IDArticle",
-      label: "Artículo",
+      label: "Código Artículo",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="font-mono text-sm">{value}</span>
+      render: (value, row) => (
+        <button
+          onClick={() => fetchStructureComponents(row.IDStructure, value)}
+          className="font-mono text-sm text-[#64A70B] hover:text-[#7BC90D] hover:underline transition-colors"
+        >
+          {value}
+        </button>
+      )
     },
     {
       key: "Description",
