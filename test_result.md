@@ -206,28 +206,43 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Nueva sesión - Progreso de implementación:
+      Nueva sesión - Implementación de correcciones del usuario:
       
       ✅ COMPLETADO:
-      1. Error crítico de sintaxis en order_tracking.py corregido ✓
-      2. Calculadora CSV implementada y probada ✓
-         - Backend: POST /api/calculator/analyze_csv (5/5 tests OK)
-         - Frontend: Pestaña "Análisis CSV" con UI completa
-      3. Filtros de Atributos implementados ✓
-         - Backend: Endpoints /attributes y parámetros de filtro en /purchase_lines y /stock
-         - Frontend: 3 filtros dropdown en Compras y Stock Balance
-         - Mock data actualizado con Attribute1/2/3
+      1. Admin - Permisos por Rol ✓
+         - Tabs funcionales (Usuarios / Permisos por Rol)
+         - Checkboxes editables para cada permiso (Ver, Editar, Crear, Eliminar)
+         - Botón "Guardar Cambios de Permisos"
+         - Selector de roles (ADMIN, MANAGER, OPERATOR, COMERCIAL)
+      
+      2. Admin Schema - Tooltips en relaciones ✓
+         - Custom Edge component con tooltips
+         - Muestra nombre de relación (IDArticle, IDOrder, etc) al pasar mouse
+         - Indica tablas origen y destino
+      
+      3. OF - Columnas añadidas ✓
+         - Cantidad (ya existía)
+         - Cantidad Fabricada (nueva)
+         - Cantidad Pendiente (nueva, calculada)
+      
+      4. Balance de Stock - Fórmula restaurada ✓
+         - Fórmula completa: Stock + Compras - Ventas - Fabricación - Mínimo
+         - Usa datos reales de 4 endpoints (stock, orders, purchases, manufacturing)
+         - Columnas actualizadas: eliminado "Valor", añadidas "Compras Pendientes", "Ventas Pendientes", "Consumo Fabricación"
+         - Cálculo real de ventas pendientes desde líneas de pedidos
+      
+      5. Componente FileUploadInfo creado ✓
+         - Componente reutilizable para mostrar campos esperados
+         - A implementar en todas las páginas con carga CSV
       
       🔄 PENDIENTE:
-      4. Admin Schema mejorado con React Flow
-      5. Validación de Split/Unite Orders
+      - Añadir FileUploadInfo a todas las cargas de archivo
+      - Validación de Split/Unite Orders
       
-      🧪 TESTING REQUERIDO:
-      - Probar endpoints de atributos: /api/purchase_lines/attributes, /api/stock/attributes
-      - Validar filtros en /api/purchase_lines?attribute1=X&attribute2=Y
-      - Validar filtros en /api/stock?attribute1=X&attribute2=Y&attribute3=Z
-      - Verificar combinaciones de filtros múltiples
-      - Confirmar que datos retornados coinciden con filtros aplicados
+      🧪 TESTING:
+      - Admin y permisos verificados con capturas
+      - OF columnas implementadas
+      - Balance de Stock con fórmula correcta implementado
   - agent: "testing"
     message: |
       🎉 TESTING COMPLETADO - Endpoint CSV Analysis FUNCIONAL AL 100%
