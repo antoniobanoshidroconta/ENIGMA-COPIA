@@ -18,15 +18,18 @@
   background-color: #1f2937 !important;
 }
 
-/* Forzar fondo oscuro en TODOS los rectángulos blancos */
-.gantt-container-dark svg rect[fill="white"],
-.gantt-container-dark svg rect[fill="#ffffff"],
-.gantt-container-dark svg rect[fill="#fff"],
-.gantt-container-dark svg rect[fill="rgb(255, 255, 255)"],
-.gantt-container-dark svg rect[fill="rgb(255,255,255)"],
-.gantt-wrapper-dark svg rect[fill="white"],
-.gantt-wrapper-dark svg rect[fill="#ffffff"] {
+/* Forzar fondo oscuro en TODOS los rectángulos (incluyendo grid rows) */
+.gantt-container-dark svg rect,
+.gantt-wrapper-dark svg rect {
   fill: #1f2937 !important;
+}
+
+/* Excepto las barras de tareas que tienen colores específicos */
+.gantt-container-dark svg rect[class*="bar"],
+.gantt-container-dark svg rect[data-task-id],
+.gantt-wrapper-dark svg rect[class*="bar"],
+.gantt-wrapper-dark svg rect[data-task-id] {
+  fill: inherit !important;
 }
 
 /* Fondo del área principal del gráfico */
@@ -35,10 +38,10 @@
   fill: #1f2937 !important;
 }
 
-/* Todos los grupos y áreas del calendario */
-.gantt-container-dark svg g[class],
-.gantt-wrapper-dark svg g[class] {
-  background: #1f2937 !important;
+/* Grid rows - forzar fondo oscuro */
+.gantt-container-dark svg g rect[width][height],
+.gantt-wrapper-dark svg g rect[width][height] {
+  fill: #1f2937 !important;
 }
 
 .gantt-wrapper-dark {
