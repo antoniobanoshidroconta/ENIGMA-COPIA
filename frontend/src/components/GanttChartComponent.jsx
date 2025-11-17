@@ -30,27 +30,29 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
   };
 
   return (
-    <div className="gantt-container" style={{ maxWidth: "100%", overflowX: "auto" }}>
+    <div className="gantt-container-dark" style={{ maxWidth: "100%", overflowX: "auto", backgroundColor: "#1f2937" }}>
       {ganttTasks.length > 0 ? (
-        <Gantt
-          tasks={ganttTasks}
-          viewMode={viewMode}
-          onDateChange={handleTaskChange}
-          onProgressChange={handleTaskChange}
-          onClick={handleTaskClick}
-          locale="es"
-          listCellWidth="200px"
-          columnWidth={viewMode === ViewMode.Month ? 350 : 65}
-          barBackgroundColor="#0891b2"
-          barProgressColor="#64A70B"
-          barBackgroundSelectedColor="#0e7490"
-          arrowColor="#64A70B"
-          fontSize="14px"
-          fontFamily="Inter, sans-serif"
-          barCornerRadius={4}
-          handleWidth={10}
-          todayColor="rgba(100, 167, 11, 0.3)"
-        />
+        <div style={{ backgroundColor: "#1f2937", minHeight: "400px" }}>
+          <Gantt
+            tasks={ganttTasks}
+            viewMode={viewMode}
+            onDateChange={handleTaskChange}
+            onProgressChange={handleTaskChange}
+            onClick={handleTaskClick}
+            locale="es"
+            listCellWidth="200px"
+            columnWidth={viewMode === ViewMode.Month ? 350 : 65}
+            barBackgroundColor="#0891b2"
+            barProgressColor="#64A70B"
+            barBackgroundSelectedColor="#0e7490"
+            arrowColor="#64A70B"
+            fontSize="14px"
+            fontFamily="Inter, sans-serif"
+            barCornerRadius={4}
+            handleWidth={10}
+            todayColor="rgba(100, 167, 11, 0.3)"
+          />
+        </div>
       ) : (
         <div className="text-center py-12 text-gray-400">
           No hay tareas disponibles para mostrar
