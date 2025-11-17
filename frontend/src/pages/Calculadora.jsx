@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Calculator, AlertCircle, CheckCircle, Search, TrendingUp, Package } from "lucide-react";
+import { Calculator, AlertCircle, CheckCircle, Search, TrendingUp, Package, Upload, FileText, Download } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Calculadora = () => {
+  const [activeTab, setActiveTab] = useState("simulation"); // "simulation" o "csv"
   const [articles, setArticles] = useState([]);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [quantity, setQuantity] = useState(100);
   const [simulation, setSimulation] = useState(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Estados para CSV
+  const [csvFile, setCsvFile] = useState(null);
+  const [csvAnalysis, setCsvAnalysis] = useState(null);
+  const [csvLoading, setCsvLoading] = useState(false);
 
   useEffect(() => {
     fetchArticles();
