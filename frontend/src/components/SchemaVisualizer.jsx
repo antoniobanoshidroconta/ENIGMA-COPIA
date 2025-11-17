@@ -7,9 +7,49 @@ import ReactFlow, {
   useEdgesState,
   addEdge,
   MarkerType,
+  EdgeLabelRenderer,
+  BaseEdge,
+  getStraightPath,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Database, Table2 } from 'lucide-react';
+
+// Custom Edge con tooltip
+const CustomEdge = ({ id, sourceX, sourceY, targetX, targetY, label, data }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
+  const edgeCenterX = (sourceX + targetX) / 2;
+  const edgeCenterY = (sourceY + targetY) / 2;
+
+  return (
+    <>
+      <BaseEdge id={id} path={edgePath} />
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: 'absolute',
+            transform: `translate(-50%, -50%) translate(${edgeCenterX}px,${edgeCenterY}px)`,
+            pointerEvents: 'all',
+          }}
+          className="relative"
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}
+        >
+          <div className="bg-gray-800 text-white px-2 py-1 rounded text-xs font-semibold border border-gray-600">
+            {label}
+          </div>
+          {showTooltip && data?.relationship && (
+            <div className="absolute top-full mt-1 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-3 py-2 rounded-lg shadow-xl border border-gray-700 text-xs whitespace-nowrap z-50">
+              <div className="font-semibold text-blue-400 mb-1">Relación:</div>
+              <div className="text-gray-300">{data.sourceTable} → {data.targetTable}</div>
+              <div className="text-gray-400 mt-1">via {data.relationship}</div>
+            </div>
+          )}
+        </div>
+      </EdgeLabelRenderer>
+    </>
+  );
+};
 
 // Nodos y relaciones del esquema BD basado en el sistema ENIGMA
 const initialNodes = [
