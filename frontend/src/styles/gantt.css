@@ -11,8 +11,16 @@
 }
 
 /* Solo forzar fondo oscuro en rectángulos blancos del fondo, NO en las barras de tareas */
-.gantt-container-dark svg > rect[fill="white"],
-.gantt-container-dark svg > rect[fill="#ffffff"] {
+.gantt-container-dark svg > rect[fill="white"]:first-child,
+.gantt-container-dark svg > rect[fill="#ffffff"]:first-child,
+.gantt-container-dark svg rect[fill="white"][width="100%"],
+.gantt-container-dark svg rect[fill="#ffffff"][width="100%"] {
+  fill: #1f2937 !important;
+}
+
+/* Fondo del área de calendario */
+.gantt-container-dark svg[class*="calendar"] rect,
+.gantt-container-dark g[class*="calendar"] > rect:first-child {
   fill: #1f2937 !important;
 }
 
