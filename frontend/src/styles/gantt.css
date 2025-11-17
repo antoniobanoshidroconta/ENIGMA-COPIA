@@ -10,17 +10,27 @@
   background-color: #1f2937 !important;
 }
 
-/* Solo forzar fondo oscuro en rectángulos blancos del fondo, NO en las barras de tareas */
-.gantt-container-dark svg > rect[fill="white"]:first-child,
-.gantt-container-dark svg > rect[fill="#ffffff"]:first-child,
-.gantt-container-dark svg rect[fill="white"][width="100%"],
-.gantt-container-dark svg rect[fill="#ffffff"][width="100%"] {
+/* Forzar fondo oscuro en rectángulos blancos del área de gráfico */
+.gantt-container-dark svg > rect[fill="white"],
+.gantt-container-dark svg > rect[fill="#ffffff"],
+.gantt-container-dark svg > rect[fill="#fff"],
+.gantt-container-dark svg > rect[fill="rgb(255, 255, 255)"],
+.gantt-container-dark svg rect[fill="white"]:not([class*="bar"]),
+.gantt-container-dark svg rect[fill="#ffffff"]:not([class*="bar"]),
+.gantt-container-dark svg rect[fill="white"][height]:not([data-task-id]) {
   fill: #1f2937 !important;
 }
 
-/* Fondo del área de calendario */
-.gantt-container-dark svg[class*="calendar"] rect,
-.gantt-container-dark g[class*="calendar"] > rect:first-child {
+/* Fondo del área de calendario y grid */
+.gantt-container-dark svg[class*="calendar"] rect:not([data-task-id]),
+.gantt-container-dark g[class*="calendar"] > rect,
+.gantt-container-dark g[class*="grid"] > rect {
+  fill: #1f2937 !important;
+}
+
+/* Asegurar que el fondo blanco de las áreas vacías sea oscuro */
+.gantt-container-dark svg g rect[fill="white"][width][height]:not([data-task-id]),
+.gantt-container-dark svg g rect[fill="#ffffff"][width][height]:not([data-task-id]) {
   fill: #1f2937 !important;
 }
 
