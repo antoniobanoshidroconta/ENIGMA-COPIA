@@ -82,15 +82,21 @@ const StockBalance = () => {
         // Pedidos de compra pendientes
         const purchaseOrders = purchasesByArticle[articleId] || 0;
         
-        // Pedidos de venta pendientes (estimación basada en órdenes activas)
-        // Nota: El endpoint actual no proporciona líneas detalladas por artículo
-        // Se usa una estimación conservadora basada en órdenes activas
-        const activeSalesOrders = salesOrders.filter(order => 
-          order.status !== "COMPLETED" && 
-          order.status !== "CANCELLED" && 
-          order.completion_percentage < 100
-        ).length;
-        const salesPending = activeSalesOrders > 0 ? Math.floor(currentStock * 0.1) : 0;
+        // Pedidos de venta pendientes
+        const salesPending = salesOrders
+          .filter(order => 
+            order.status !== "DELIVERED" && 
+            order.status !== "CANCELLED" &&
+            order.completion_percentage < 100
+          )
+          .reduce((sum, order) => {
+            const orderLines = order.lines || [];
+            const articleLines = orderLines.filter(line => line.article_id === articleId);
+            return sum + articleLines.reduce((lineSum, line) => {
+              const shipped = line.shipped_qty || line.delivered_qty || 0;
+              return lineSum + (line.quantity - shipped);
+            }, 0);
+          }, 0);
         
         // Consumo de fabricación pendiente
         const productionConsumption = manufacturingOrders
