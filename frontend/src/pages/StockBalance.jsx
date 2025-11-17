@@ -108,6 +108,23 @@ const StockBalance = () => {
     }
   };
 
+  const fetchAiProposal = async () => {
+    setLoadingAi(true);
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/stock/ai_purchase_proposal`);
+      if (response.data.success) {
+        setAiProposal(response.data.data);
+        setShowAiProposal(true);
+      }
+    } catch (error) {
+      console.error("Error fetching AI proposal:", error);
+      alert("Error al generar propuesta de compra con IA");
+    } finally {
+      setLoadingAi(false);
+    }
+  };
+
+
   const getStatusBadge = (status) => {
     const config = {
       sufficient: {
