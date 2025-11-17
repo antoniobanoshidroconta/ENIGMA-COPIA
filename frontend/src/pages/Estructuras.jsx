@@ -132,18 +132,29 @@ const Estructuras = () => {
           <p className="text-gray-400">Gestión de árboles de materiales y componentes</p>
         </div>
         
-        <label className="cursor-pointer">
-          <input
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={handleFileUpload}
-            className="hidden"
+        <div>
+          <label className="cursor-pointer">
+            <input
+              type="file"
+              accept=".csv,.xlsx"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+              <Upload size={18} />
+              <span className="font-medium">Cargar CSV/Excel</span>
+            </div>
+          </label>
+          <FileUploadInfo 
+            expectedColumns={[
+              { name: "IDStructure", description: "ID de la estructura" },
+              { name: "CodStructure", description: "Código de estructura" },
+              { name: "IDArticle", description: "ID del artículo principal" },
+              { name: "IDArticleComponent", description: "ID del componente" },
+              { name: "Quantity", description: "Cantidad del componente" }
+            ]}
           />
-          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
-            <Upload size={18} />
-            <span className="font-medium">Cargar CSV/Excel</span>
-          </div>
-        </label>
+        </div>
       </div>
 
       {/* Stats Cards */}
