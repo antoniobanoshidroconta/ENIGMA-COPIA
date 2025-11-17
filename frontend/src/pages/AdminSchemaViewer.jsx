@@ -126,6 +126,15 @@ const AdminSchemaViewer = () => {
         </div>
       </div>
 
+      {/* Interactive Schema Visualizer */}
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
+        <div className="flex items-center gap-3 mb-4">
+          <Database className="text-[#64A70B]" size={24} />
+          <h2 className="text-xl font-bold text-white">Visualización Interactiva del Esquema</h2>
+        </div>
+        <SchemaVisualizer />
+      </div>
+
       {/* Search */}
       <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
         <div className="relative">
