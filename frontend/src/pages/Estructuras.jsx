@@ -213,6 +213,98 @@ const Estructuras = () => {
           </div>
         )}
       </div>
+
+      {/* Modal de Componentes */}
+      {selectedStructure && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setSelectedStructure(null)}>
+          <div className="glass-effect p-6 rounded-2xl max-w-4xl w-full max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <Package className="text-[#64A70B]" size={28} />
+                <div>
+                  <h3 className="text-2xl font-bold">Componentes de la Estructura</h3>
+                  <p className="text-gray-400 text-sm">Código Artículo: <span className="font-mono text-[#64A70B]">{selectedStructure.code}</span></p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedStructure(null)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            {loadingComponents ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#64A70B] mx-auto"></div>
+                <p className="text-gray-400 mt-4">Cargando componentes...</p>
+              </div>
+            ) : structureComponents.length > 0 ? (
+              <div className="space-y-4">
+                <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-400">Total de Componentes:</span>
+                    <span className="text-2xl font-bold text-blue-400">{structureComponents.length}</span>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-700">
+                        <th className="text-left py-3 px-4 text-gray-400 font-medium">Código</th>
+                        <th className="text-left py-3 px-4 text-gray-400 font-medium">Descripción</th>
+                        <th className="text-center py-3 px-4 text-gray-400 font-medium">Cantidad</th>
+                        <th className="text-center py-3 px-4 text-gray-400 font-medium">Unidad</th>
+                        <th className="text-center py-3 px-4 text-gray-400 font-medium">Stock</th>
+                        <th className="text-center py-3 px-4 text-gray-400 font-medium">Lead Time</th>
+                        <th className="text-center py-3 px-4 text-gray-400 font-medium">Crítico</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {structureComponents.map((comp, index) => (
+                        <tr key={index} className="border-b border-gray-800 hover:bg-gray-800/50">
+                          <td className="py-3 px-4 font-mono text-sm text-blue-400">{comp.code_article}</td>
+                          <td className="py-3 px-4 text-sm text-gray-300">{comp.description}</td>
+                          <td className="py-3 px-4 text-center font-semibold text-white">{comp.quantity}</td>
+                          <td className="py-3 px-4 text-center text-gray-400 text-sm">{comp.unit}</td>
+                          <td className="py-3 px-4 text-center">
+                            <span className={`font-semibold ${comp.stock_available > 100 ? 'text-green-400' : comp.stock_available > 50 ? 'text-orange-400' : 'text-red-400'}`}>
+                              {comp.stock_available}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center text-gray-400 text-sm">{comp.lead_time_days} días</td>
+                          <td className="py-3 px-4 text-center">
+                            {comp.is_critical ? (
+                              <span className="px-2 py-1 rounded-full text-xs bg-red-500/20 text-red-400 font-semibold">CRÍTICO</span>
+                            ) : (
+                              <span className="px-2 py-1 rounded-full text-xs bg-gray-500/20 text-gray-400">Normal</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="flex justify-end mt-4">
+                  <button
+                    onClick={() => setSelectedStructure(null)}
+                    className="bg-gradient-to-r from-[#003E51] to-[#64A70B] hover:opacity-90 text-white px-6 py-2 rounded-lg transition-opacity"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-12 text-gray-400">
+                <Package size={48} className="mx-auto mb-4 text-gray-600" />
+                <p>No hay componentes para esta estructura</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
