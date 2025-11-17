@@ -25,6 +25,8 @@ const Layout = () => {
     { path: "/compras", icon: ShoppingCart, label: "Compras" },
     { path: "/estructuras", icon: GitBranch, label: "Estructuras" },
     { path: "/calculadora", icon: Calculator, label: "Calculadora" },
+    { path: "/analysis", icon: BarChart3, label: "Analitycs" },
+    { path: "/advanced-analytics", icon: TrendingUp, label: "Analitycs+" },
     { path: "/admin", icon: Settings, label: "Admin" },
   ];
 
