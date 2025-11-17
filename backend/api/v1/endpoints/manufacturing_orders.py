@@ -1,8 +1,12 @@
 """Endpoints para Órdenes de Fabricación (OF)"""
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, UploadFile, File
 from typing import Dict, Any, List, Optional
 import logging
+import csv
+import io
+from datetime import datetime, timezone
+import uuid
 
 from ..utils.mock_data_comprehensive import (
     generate_mock_manufacturing_orders,
