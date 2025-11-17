@@ -227,13 +227,25 @@ const OrdersList = () => {
             </thead>
             <tbody>
               {filteredOrders.map((order, index) => (
-                <tr
-                  key={order.order_id}
-                  className="border-b border-gray-800 hover:bg-gray-800/50 transition-colors"
-                  data-testid={`order-row-${index}`}
-                >
-                  <td className="py-3 px-4 font-mono font-semibold">{order.order_number}</td>
-                  <td className="py-3 px-4">{order.customer_name}</td>
+                <React.Fragment key={order.order_id}>
+                  <tr
+                    className="border-b border-gray-800 hover:bg-gray-800/50 transition-colors"
+                    data-testid={`order-row-${index}`}
+                  >
+                    <td className="py-3 px-4 text-center">
+                      <button
+                        onClick={() => toggleOrderExpansion(order.order_id)}
+                        className="text-gray-400 hover:text-white transition-colors"
+                      >
+                        {expandedOrders.has(order.order_id) ? (
+                          <ChevronUp size={20} />
+                        ) : (
+                          <ChevronDown size={20} />
+                        )}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 font-mono font-semibold">{order.order_number}</td>
+                    <td className="py-3 px-4">{order.customer_name}</td>
                   <td className="py-3 px-4 text-center">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       order.tipo_pedido === 'obra' 
