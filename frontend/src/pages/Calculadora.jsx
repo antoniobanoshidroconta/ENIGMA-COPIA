@@ -52,6 +52,51 @@ const Calculadora = () => {
     }
   };
 
+  const handleCsvUpload = (event) => {
+    const file = event.target.files[0];
+    if (file && file.type === "text/csv") {
+      setCsvFile(file);
+    } else {
+      alert("Por favor selecciona un archivo CSV válido");
+    }
+  };
+
+  const handleCsvAnalyze = async () => {
+    if (!csvFile) {
+      alert("Por favor selecciona un archivo CSV");
+      return;
+    }
+
+    setCsvLoading(true);
+    const formData = new FormData();
+    formData.append("file", csvFile);
+
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/calculator/analyze_csv`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      });
+      setCsvAnalysis(response.data.data);
+    } catch (error) {
+      console.error("Error analyzing CSV:", error);
+      alert(error.response?.data?.detail || "Error al analizar CSV");
+    } finally {
+      setCsvLoading(false);
+    }
+  };
+
+  const downloadCsvTemplate = () => {
+    const csvContent = "CodArticle,Quantity\nART001,100\nART002,50\n";
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "plantilla_materiales.csv";
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   const filteredArticles = articles.filter(a =>
     a.CodArticle.toLowerCase().includes(searchTerm.toLowerCase()) ||
     a.Description.toLowerCase().includes(searchTerm.toLowerCase())
