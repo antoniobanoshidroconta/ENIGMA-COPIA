@@ -72,7 +72,6 @@ function AppRoutes() {
         <Route path="orders" element={<OrdersList />} />
         <Route path="order-tracking/:orderId" element={<OrderTracking />} />
         <Route path="order-documents/:orderId" element={<OrderDocuments />} />
-        <Route path="analytics-plus" element={<AdvancedAnalytics />} />
       </Route>
     </Routes>
   );
