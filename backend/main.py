@@ -56,14 +56,30 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 class LoggingMiddleware(BaseHTTPMiddleware):
-    """Middleware de logging de requests"""
+    """Middleware de logging y auditoría de requests"""
     async def dispatch(self, request: Request, call_next):
         start_time = time.time()
+        
+        # Log de auditoría para acciones críticas
+        if request.method in ["POST", "PUT", "DELETE", "PATCH"]:
+            logger.warning(
+                f"[AUDIT] {request.method} {request.url.path} - "
+                f"Client: {request.client.host if request.client else 'Unknown'} - "
+                f"User-Agent: {request.headers.get('user-agent', 'Unknown')}"
+            )
+        
         response = await call_next(request)
         process_time = time.time() - start_time
-        logger.info(
-            f"{request.method} {request.url.path} - Status: {response.status_code} - Time: {process_time:.3f}s"
+        
+        # Log detallado con tiempo de respuesta
+        log_level = logging.INFO if response.status_code < 400 else logging.ERROR
+        logger.log(
+            log_level,
+            f"{request.method} {request.url.path} - "
+            f"Status: {response.status_code} - "
+            f"Time: {process_time:.3f}s"
         )
+        
         return response
 
 
