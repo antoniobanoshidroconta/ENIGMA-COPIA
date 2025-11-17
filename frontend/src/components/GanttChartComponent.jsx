@@ -162,7 +162,7 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
             onProgressChange={handleTaskChange}
             onClick={handleTaskClick}
             locale="es"
-            listCellWidth="200px"
+            listCellWidth="350px"
             columnWidth={viewMode === ViewMode.Month ? 350 : 65}
             barBackgroundColor="#0891b2"
             barProgressColor="#64A70B"
@@ -173,6 +173,8 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
             barCornerRadius={4}
             handleWidth={10}
             todayColor="rgba(100, 167, 11, 0.3)"
+            TaskListTable={TaskListTableComponent}
+            TaskListHeader={TaskListHeader}
           />
         </div>
       ) : (
