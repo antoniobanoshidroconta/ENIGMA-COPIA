@@ -704,6 +704,28 @@ async def merge_delivery_lines(
                 "merged_by": merged_by,
                 "merge_reason": merge_reason,
                 "merged_at": datetime.now(timezone.utc).isoformat()
+
+
+
+@router.get("/order_tracking/{order_id}/split_lines")
+async def get_split_lines(order_id: str) -> Dict[str, Any]:
+    """
+    Obtener las líneas partidas de un pedido específico
+    """
+    try:
+        split_lines = _split_lines_cache.get(order_id, [])
+        return {
+            "success": True,
+            "data": {
+                "order_id": order_id,
+                "split_lines": split_lines,
+                "total_split_lines": len(split_lines)
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error obteniendo líneas partidas: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener líneas partidas")
+
             }
         }
     except HTTPException:
