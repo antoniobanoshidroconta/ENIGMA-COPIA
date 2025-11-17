@@ -106,8 +106,34 @@ const Calculadora = () => {
     <div className="space-y-6 fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-4xl font-bold mb-2">Calculadora de Factibilidad</h1>
-        <p className="text-gray-400">Simula la viabilidad de producción de artículos</p>
+        <h1 className="text-4xl font-bold mb-2">Calculadora de Materiales</h1>
+        <p className="text-gray-400">Simula producción o analiza disponibilidad desde CSV</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-gray-700 pb-2">
+        <button
+          onClick={() => setActiveTab("simulation")}
+          className={`px-6 py-2 rounded-t-lg font-semibold transition-all ${
+            activeTab === "simulation"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+          }`}
+        >
+          <Calculator className="inline mr-2" size={18} />
+          Simulación de Producción
+        </button>
+        <button
+          onClick={() => setActiveTab("csv")}
+          className={`px-6 py-2 rounded-t-lg font-semibold transition-all ${
+            activeTab === "csv"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+          }`}
+        >
+          <Upload className="inline mr-2" size={18} />
+          Análisis CSV
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
