@@ -20,6 +20,9 @@ from .kpis import get_mock_data
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+# Cache temporal para líneas partidas (en producción sería BD)
+_split_lines_cache = {}
+
 # Gestores por departamento
 MANAGERS = [
     {"manager_id": "MGR001", "manager_name": "Carlos García", "email": "carlos.garcia@enigma.com", "department": "produccion", "role": "manager"},
