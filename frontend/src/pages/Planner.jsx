@@ -109,39 +109,42 @@ const Planner = () => {
         </div>
       )}
 
-      {/* Filters Panel */}
-      <div className="glass-effect p-6 rounded-2xl" data-testid="filters-panel">
-        <div className="flex items-center gap-4 mb-6">
+      {/* Controls Panel */}
+      <div className="glass-effect p-6 rounded-2xl" data-testid="controls-panel">
+        <div className="flex items-center gap-4 mb-4">
           <Filter size={20} className="text-gray-400" />
-          <h3 className="text-lg font-semibold">Filtros y Configuración</h3>
+          <h3 className="text-lg font-semibold">Configuración de Vista</h3>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Tipo de Vista</label>
-            <Select value={viewType} onValueChange={setViewType}>
-              <SelectTrigger className="w-full bg-gray-800 border-gray-700" data-testid="view-type-select">
+            <label className="block text-sm text-gray-400 mb-2">Escala Temporal</label>
+            <Select defaultValue="month" onValueChange={handleViewModeChange}>
+              <SelectTrigger className="w-full bg-gray-800 border-gray-700" data-testid="view-mode-select">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-gray-800 border-gray-700">
-                <SelectItem value="manufacturing">Fabricación</SelectItem>
-                <SelectItem value="sales">Ventas</SelectItem>
-                <SelectItem value="purchases">Compras</SelectItem>
+                <SelectItem value="day">Vista Diaria</SelectItem>
+                <SelectItem value="week">Vista Semanal</SelectItem>
+                <SelectItem value="month">Vista Mensual</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">
-              Escala de Tiempo: {timeScale[0]} días
-            </label>
-            <Slider
-              value={timeScale}
-              onValueChange={setTimeScale}
-              min={7}
-              max={90}
-              step={1}
-              className="w-full"
-              data-testid="time-scale-slider"
-            />
+          <div className="col-span-2">
+            <label className="block text-sm text-gray-400 mb-2">Leyenda de Checkpoints</label>
+            <div className="flex gap-4 items-center">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded-full bg-green-500"></div>
+                <span className="text-xs text-gray-300">Material Disponible</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded-full bg-blue-500"></div>
+                <span className="text-xs text-gray-300">Listo para Fabricar</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded-full bg-orange-500"></div>
+                <span className="text-xs text-gray-300">Pausado</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
