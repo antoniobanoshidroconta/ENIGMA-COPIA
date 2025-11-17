@@ -413,6 +413,9 @@ def generate_mock_purchase_order_lines(order_id: str, articles: List[Dict[str, A
             "QuantityPending": round(quantity - qty_received, 2),
             "Status": "PARTIAL" if qty_received > 0 and qty_received < quantity else ("COMPLETED" if qty_received >= quantity else "PENDING"),
             "ConfirmedShipment": random.choice([True, False]),
+            "Attribute1": article.get("Attribute1", ""),
+            "Attribute2": article.get("Attribute2", ""),
+            "Attribute3": article.get("Attribute3", ""),
             "CreatedAt": datetime.now().isoformat(),
             "UpdatedAt": datetime.now().isoformat()
         })
