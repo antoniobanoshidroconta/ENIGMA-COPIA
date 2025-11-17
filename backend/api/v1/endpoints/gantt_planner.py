@@ -97,9 +97,15 @@ async def get_gantt_planner_data() -> Dict[str, Any]:
         # Construir tareas para el Gantt
         gantt_tasks = []
         for order in active_orders:
-            # Fechas
-            start_date = datetime.strptime(order["RequiredStartDate"], "%Y-%m-%d")
-            end_date = datetime.strptime(order["RequiredEndDate"], "%Y-%m-%d")
+            # Fechas - usar PlannedStartDate y PlannedEndDate del modelo
+            start_date_str = order.get("PlannedStartDate", "")
+            end_date_str = order.get("PlannedEndDate", "")
+            
+            if not start_date_str or not end_date_str:
+                continue  # Saltar si no tiene fechas
+            
+            start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
+            end_date = datetime.fromisoformat(end_date_str.replace('Z', '+00:00'))
             
             # Calcular checkpoints
             material_checkpoint = calculate_material_checkpoint(order)
