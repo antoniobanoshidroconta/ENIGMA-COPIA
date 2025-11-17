@@ -89,6 +89,9 @@ def generate_mock_articles(count: int = 50) -> List[Dict[str, Any]]:
             "CategoryA1": cat_a1,
             "CategoryA2": cat_a2,
             "CategoryA3": cat_a3,
+            "Attribute1": random.choice(["Material-A", "Material-B", "Material-C", "Material-D"]),
+            "Attribute2": random.choice(["Familia-X", "Familia-Y", "Familia-Z"]),
+            "Attribute3": random.choice(["Serie-1", "Serie-2", "Serie-3", "Serie-4"]),
             "CreatedAt": datetime.now().isoformat(),
             "UpdatedAt": datetime.now().isoformat()
         })
