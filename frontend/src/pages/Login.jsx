@@ -56,17 +56,15 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Logo sin fondo */}
+        {/* Logo y Branding */}
         <div className="text-center mb-8">
-          <div className="mx-auto mb-6 flex justify-center p-6 rounded-2xl" style={{ 
-            background: 'linear-gradient(135deg, rgba(100, 167, 11, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%)'
-          }}>
-            <img 
-              src="https://customer-assets.emergentagent.com/job_production-hub-39/artifacts/vree6bmt_unnamed%20%289%29.jpg" 
-              alt="ENIGMA - HIDROCONTA INNOVATION" 
-              className="w-full h-auto object-contain drop-shadow-2xl"
-              style={{ maxWidth: '350px', filter: 'drop-shadow(0 20px 40px rgba(100, 167, 11, 0.3))' }}
-            />
+          <div className="mx-auto mb-6" style={{ width: '280px' }}>
+            <h1 className="text-4xl font-bold text-white mb-2 tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.05em' }}>
+              ENIGMA
+            </h1>
+            <p className="text-sm text-gray-400" style={{ letterSpacing: '0.1em' }}>
+              A HIDROCONTA INNOVATION
+            </p>
           </div>
         </div>
 
