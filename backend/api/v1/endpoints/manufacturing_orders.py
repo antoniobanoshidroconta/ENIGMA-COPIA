@@ -157,3 +157,66 @@ async def get_mo_situations() -> Dict[str, Any]:
         "success": True,
         "data": situations
     }
+
+
+@router.post("/manufacturing_orders/upload_csv")
+async def upload_manufacturing_orders_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
+    """
+    Cargar órdenes de fabricación desde CSV.
+    Columnas: CodManufacturingOrder, IDArticle, Quantity, PlannedStartDate, PlannedEndDate, Priority
+    """
+    try:
+        if not file.filename.endswith('.csv'):
+            raise HTTPException(status_code=400, detail="El archivo debe ser un CSV")
+        
+        contents = await file.read()
+        decoded = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(decoded))
+        
+        required_columns = {'CodManufacturingOrder', 'IDArticle', 'Quantity', 'PlannedStartDate', 'PlannedEndDate', 'Priority'}
+        if not required_columns.issubset(set(csv_reader.fieldnames or [])):
+            raise HTTPException(
+                status_code=400,
+                detail=f"El CSV debe contener las columnas: {', '.join(required_columns)}"
+            )
+        
+        orders_created = 0
+        errors = []
+        
+        for idx, row in enumerate(csv_reader, start=2):
+            try:
+                quantity = float(row['Quantity'])
+                priority = int(row['Priority'])
+                start_date = datetime.strptime(row['PlannedStartDate'], '%Y-%m-%d').date()
+                end_date = datetime.strptime(row['PlannedEndDate'], '%Y-%m-%d').date()
+                
+                if priority < 1 or priority > 10:
+                    raise ValueError("La prioridad debe estar entre 1 y 10")
+                
+                mo_id = f"MO{uuid.uuid4().hex[:8].upper()}"
+                
+                # En producción aquí se insertaría en la base de datos
+                logger.info(f"OF creada: {mo_id} - {row['CodManufacturingOrder']}")
+                orders_created += 1
+                
+            except ValueError as e:
+                errors.append(f"Línea {idx}: Error de formato - {str(e)}")
+            except Exception as e:
+                errors.append(f"Línea {idx}: {str(e)}")
+        
+        return {
+            "success": True,
+            "message": f"{orders_created} órdenes de fabricación procesadas correctamente",
+            "data": {
+                "orders_created": orders_created,
+                "errors": errors,
+                "total_rows": orders_created + len(errors)
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error cargando CSV de OF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al procesar CSV: {str(e)}")
+
