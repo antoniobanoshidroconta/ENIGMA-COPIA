@@ -11,10 +11,18 @@ const Compras = () => {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("");
   const [shipmentFilter, setShipmentFilter] = useState("");
+  const [attribute1Filter, setAttribute1Filter] = useState("");
+  const [attribute2Filter, setAttribute2Filter] = useState("");
+  const [attribute3Filter, setAttribute3Filter] = useState("");
+  const [attributes, setAttributes] = useState({ attribute1: [], attribute2: [], attribute3: [] });
+
+  useEffect(() => {
+    fetchAttributes();
+  }, []);
 
   useEffect(() => {
     fetchPurchaseLines();
-  }, [statusFilter, shipmentFilter]);
+  }, [statusFilter, shipmentFilter, attribute1Filter, attribute2Filter, attribute3Filter]);
 
   const fetchPurchaseLines = async () => {
     setLoading(true);
