@@ -203,8 +203,8 @@ async def get_order_checkpoints(order_id: str) -> Dict[str, Any]:
                 "checkpoints": [material_checkpoint, fab_checkpoint],
                 "timeline": {
                     "material_date": material_checkpoint["date"],
-                    "start_date": order["RequiredStartDate"],
-                    "end_date": order["RequiredEndDate"]
+                    "start_date": order.get("PlannedStartDate", ""),
+                    "end_date": order.get("PlannedEndDate", "")
                 }
             }
         }
