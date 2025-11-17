@@ -212,3 +212,106 @@ async def get_articles(
     except Exception as e:
         logger.error(f"Error fetching articles: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener artículos")
+
+
+
+@router.get("/stock/ai_purchase_proposal")
+async def get_ai_purchase_proposal() -> Dict[str, Any]:
+    """
+    Generar propuesta de compra inteligente usando IA (Gemini)
+    Analiza balance de stock, histórico de consumo y genera sugerencias
+    """
+    try:
+        import os
+        from dotenv import load_dotenv
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        import asyncio
+        
+        load_dotenv()
+        
+        # Obtener datos de stock
+        stock = get_stock_cache()
+        articles = get_articles_cache()
+        
+        # Identificar artículos bajo balance
+        low_stock_items = []
+        for stock_entry in stock:
+            if stock_entry["AvailableQuantity"] < stock_entry["MinimumStock"]:
+                article = next((a for a in articles if a["IDArticle"] == stock_entry["IDArticle"]), None)
+                if article:
+                    deficit = stock_entry["MinimumStock"] - stock_entry["AvailableQuantity"]
+                    low_stock_items.append({
+                        "article_code": article["CodArticle"],
+                        "description": article["Description"],
+                        "current_stock": stock_entry["AvailableQuantity"],
+                        "minimum_stock": stock_entry["MinimumStock"],
+                        "deficit": deficit,
+                        "warehouse": stock_entry["IDWarehouse"]
+                    })
+        
+        if not low_stock_items:
+            return {
+                "success": True,
+                "data": {
+                    "proposal": "Todos los artículos están en balance óptimo. No se requieren compras urgentes.",
+                    "items_analyzed": len(stock),
+                    "items_requiring_purchase": 0,
+                    "recommendations": []
+                }
+            }
+        
+        # Preparar contexto para IA
+        context = f"""Eres un experto en gestión de inventario y compras. Analiza el siguiente balance de stock y genera recomendaciones de compra.
+
+ARTÍCULOS BAJO BALANCE ({len(low_stock_items)} items):
+
+"""
+        for item in low_stock_items[:10]:  # Limitar a 10 items para el prompt
+            context += f"- {item['article_code']}: {item['description']}\n"
+            context += f"  Stock actual: {item['current_stock']}, Mínimo: {item['minimum_stock']}, Déficit: {item['deficit']} unidades\n"
+        
+        context += """
+
+INSTRUCCIONES:
+1. Prioriza los artículos con mayor déficit
+2. Sugiere cantidad óptima de compra (considera lote mínimo y lead time estimado)
+3. Recomienda 3-5 artículos más críticos
+4. Sé conciso y específico
+
+Formato de respuesta:
+**Resumen:** [resumen ejecutivo]
+**Prioridad Alta:**
+- [artículo 1]: [cantidad sugerida] unidades - [razón]
+**Recomendaciones adicionales:** [texto breve]
+"""
+        
+        # Inicializar chat con Gemini
+        api_key = os.getenv("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=500, detail="API key no configurada")
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id="stock_proposal_" + str(hash(tuple((item['article_code'] for item in low_stock_items[:5])))),
+            system_message="Eres un experto en gestión de inventario y planificación de compras."
+        ).with_model("gemini", "gemini-2.0-flash-exp")
+        
+        user_message = UserMessage(text=context)
+        
+        # Enviar mensaje y obtener respuesta
+        response = await chat.send_message(user_message)
+        
+        return {
+            "success": True,
+            "data": {
+                "proposal": response,
+                "items_analyzed": len(stock),
+                "items_requiring_purchase": len(low_stock_items),
+                "critical_items": low_stock_items[:10],
+                "generated_at": "2025-11-16T22:00:00Z"
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Error generating AI purchase proposal: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al generar propuesta: {str(e)}")
