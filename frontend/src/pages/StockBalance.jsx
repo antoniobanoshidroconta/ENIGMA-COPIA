@@ -290,12 +290,39 @@ const StockBalance = () => {
     );
   }
 
-  const handleFileUpload = (event) => {
+  const handleFileUpload = async (event) => {
     const file = event.target.files[0];
-    if (file) {
-      console.log("Archivo seleccionado:", file.name);
-      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    if (!file) return;
+    
+    if (!file.name.endsWith('.csv')) {
+      alert("Por favor selecciona un archivo CSV");
+      return;
     }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/stock/upload_csv`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      const { stocks_created, errors, total_rows } = response.data.data;
+      let message = `✅ ${stocks_created} de ${total_rows} registros de stock cargados correctamente`;
+      
+      if (errors.length > 0) {
+        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
+        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
+      }
+      
+      alert(message);
+      fetchBalanceData(); // Recargar datos
+    } catch (error) {
+      console.error("Error cargando CSV:", error);
+      alert(error.response?.data?.detail || "Error al cargar el archivo CSV");
+    }
+    
+    event.target.value = ''; // Reset input
   };
 
   return (
