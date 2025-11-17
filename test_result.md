@@ -177,34 +177,22 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Implementación completada:
-      1. ✅ Tipo de pedido (obra/dia/dia)
-      2. ✅ Categorías A1, A2, A3 en artículos
-      3. ✅ Datos cliente y comercial en tracking
-      4. ✅ Login corregido
-      5. ✅ CSS optimizado para web
+      Nueva sesión iniciada - Implementación de mejoras pendientes:
       
-      Por favor validar backend API endpoints.
-  - agent: "testing"
-    message: |
-      🧪 TESTING BACKEND COMPLETADO - TODOS LOS TESTS PASARON ✅
+      ✅ COMPLETADO:
+      1. Error crítico de sintaxis en order_tracking.py corregido
+      2. Calculadora CSV implementada:
+         - Backend: Endpoint POST /api/calculator/analyze_csv
+         - Frontend: Pestaña "Análisis CSV" en Calculadora con UI completa
+         - Funcionalidad: Carga CSV, analiza disponibilidad, muestra resultados detallados
       
-      Resultados del testing exhaustivo:
-      • Autenticación: ✅ admin/admin123 funciona correctamente
-      • KPIs endpoint: ✅ Sigue funcionando (50 artículos, 3 almacenes)
-      • Mock data: ✅ Genera datos coherentes con nuevos campos
-      • Order tracking: ✅ 5/5 pedidos probados exitosamente
+      🔄 PENDIENTE:
+      3. Filtros de Atributos 1/2/3 en páginas de Compras y Stock
+      4. Admin Schema mejorado con React Flow
+      5. Validación de Split/Unite Orders
       
-      Campos validados en GET /api/order_tracking/{order_id}:
-      ✅ tipo_pedido: valores "obra" y "dia/dia" correctos
-      ✅ nombre_empresa: datos de cliente presentes
-      ✅ comercial_nombre + comercial_apellido: datos comercial presentes
-      ✅ categoria_a1, categoria_a2, categoria_a3: en todas las líneas
-      
-      Ejemplos probados:
-      • PV00001: tipo_pedido="obra", empresa="Construcciones Omega S.L.", comercial="María López"
-      • PV00019: tipo_pedido="dia/dia", empresa="Comercial Theta", comercial="María López"
-      
-      📊 RESULTADO FINAL: 18/18 tests pasados (100% éxito)
-      
-      El sistema HIDROCONTA está funcionando correctamente con todos los nuevos campos implementados.
+      Por favor probar el endpoint /api/calculator/analyze_csv con un CSV de prueba que contenga:
+      - Columnas: CodArticle, Quantity
+      - Ejemplo de datos: ART0001,100 / ART0002,50
+      - Validar cálculo correcto de disponibilidad
+      - Verificar manejo de artículos no encontrados
