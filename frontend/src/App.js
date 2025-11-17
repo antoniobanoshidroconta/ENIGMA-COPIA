@@ -10,7 +10,6 @@ import Search from "./pages/Search";
 import OrdersList from "./pages/OrdersList";
 import OrderTracking from "./pages/OrderTracking";
 import OrderDocuments from "./pages/OrderDocuments";
-import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MaterialAllocator from "./pages/MaterialAllocator";
 import ProductionScheduler from "./pages/ProductionScheduler";
 import StockBalance from "./pages/StockBalance";
