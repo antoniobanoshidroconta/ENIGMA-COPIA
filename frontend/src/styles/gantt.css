@@ -26,12 +26,15 @@
 }
 
 /* Personalización de colores de gantt-task-react - Tema Oscuro */
+.gantt-container-dark ._3diLp,
+.gantt-container-dark [class*="gantt"],
 .gantt-wrapper-dark ._3diLp,
 .gantt-wrapper-dark [class*="gantt"] {
   /* Grid background - forzar */
   background-color: #1f2937 !important;
 }
 
+.gantt-container-dark ._1b0IJ,
 .gantt-wrapper-dark ._1b0IJ {
   /* Task list header */
   background-color: #374151 !important;
@@ -40,6 +43,7 @@
   border-bottom: 2px solid #4b5563 !important;
 }
 
+.gantt-container-dark ._1GUEA,
 .gantt-wrapper-dark ._1GUEA {
   /* Task list cell */
   color: #e5e7eb !important;
@@ -48,11 +52,14 @@
 }
 
 /* Filas alternadas para mejor legibilidad */
+.gantt-container-dark ._1GUEA:nth-child(even),
 .gantt-wrapper-dark ._1GUEA:nth-child(even) {
   background-color: #111827 !important;
 }
 
 /* Header de calendario */
+.gantt-container-dark text,
+.gantt-container-dark tspan,
 .gantt-wrapper-dark text,
 .gantt-wrapper-dark tspan {
   fill: #f3f4f6 !important;
@@ -60,6 +67,7 @@
 }
 
 /* Barra de tarea hover */
+.gantt-container-dark ._31ERP:hover,
 .gantt-wrapper-dark ._31ERP:hover {
   opacity: 0.9 !important;
   cursor: pointer !important;
@@ -67,6 +75,7 @@
 }
 
 /* Tooltip personalizado */
+.gantt-container-dark ._2rXNs,
 .gantt-wrapper-dark ._2rXNs {
   background-color: #111827 !important;
   color: #f3f4f6 !important;
@@ -78,6 +87,8 @@
 }
 
 /* Grid lines - más visibles en tema oscuro */
+.gantt-container-dark ._1pEQo,
+.gantt-container-dark line,
 .gantt-wrapper-dark ._1pEQo,
 .gantt-wrapper-dark line {
   stroke: #4b5563 !important;
@@ -85,23 +96,28 @@
 }
 
 /* Grid vertical principal */
+.gantt-container-dark ._3Jk8C,
 .gantt-wrapper-dark ._3Jk8C {
   stroke: #374151 !important;
 }
 
 /* Today line */
+.gantt-container-dark ._3TDDi,
 .gantt-wrapper-dark ._3TDDi {
   stroke: #64A70B !important;
   stroke-width: 2 !important;
 }
 
 /* Arrow dependencies */
+.gantt-container-dark ._2ik6A,
 .gantt-wrapper-dark ._2ik6A {
   stroke: #64A70B !important;
   stroke-width: 1.5 !important;
 }
 
 /* Calendar header */
+.gantt-container-dark ._1xH3A,
+.gantt-container-dark rect[fill="#ffffff"],
 .gantt-wrapper-dark ._1xH3A,
 .gantt-wrapper-dark rect {
   background-color: #1f2937 !important;
@@ -109,6 +125,7 @@
 }
 
 /* Task bar labels */
+.gantt-container-dark ._2WHnG,
 .gantt-wrapper-dark ._2WHnG {
   fill: #ffffff !important;
   font-weight: 600 !important;
@@ -116,36 +133,46 @@
 }
 
 /* Forzar texto blanco en todas las etiquetas */
+.gantt-container-dark text,
 .gantt-wrapper-dark text {
   fill: #f3f4f6 !important;
 }
 
 /* Excepto los textos dentro de las barras de tareas */
+.gantt-container-dark g[class*="barLabel"] text,
 .gantt-wrapper-dark g[class*="barLabel"] text {
   fill: #ffffff !important;
 }
 
 /* Scrollbar personalizado */
+.gantt-container-dark::-webkit-scrollbar,
 .gantt-wrapper-dark::-webkit-scrollbar {
   height: 8px;
   width: 8px;
 }
 
+.gantt-container-dark::-webkit-scrollbar-track,
 .gantt-wrapper-dark::-webkit-scrollbar-track {
   background: #111827;
   border-radius: 4px;
 }
 
+.gantt-container-dark::-webkit-scrollbar-thumb,
 .gantt-wrapper-dark::-webkit-scrollbar-thumb {
   background: #64A70B;
   border-radius: 4px;
 }
 
+.gantt-container-dark::-webkit-scrollbar-thumb:hover,
 .gantt-wrapper-dark::-webkit-scrollbar-thumb:hover {
   background: #7BC90D;
 }
 
 /* Fondo de las celdas de la tabla izquierda */
+.gantt-container-dark table,
+.gantt-container-dark tbody,
+.gantt-container-dark tr,
+.gantt-container-dark td,
 .gantt-wrapper-dark table,
 .gantt-wrapper-dark tbody,
 .gantt-wrapper-dark tr,
@@ -155,10 +182,12 @@
 }
 
 /* Área del gráfico */
+.gantt-container-dark svg > rect:first-child,
 .gantt-wrapper-dark svg > rect:first-child {
   fill: #1f2937 !important;
 }
 
+.gantt-container-dark foreignObject,
 .gantt-wrapper-dark foreignObject {
   background-color: #1f2937 !important;
 }
