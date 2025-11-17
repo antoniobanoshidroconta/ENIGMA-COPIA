@@ -355,6 +355,85 @@ const StockBalance = () => {
           rowTestId="balance-row"
         />
       </div>
+
+      {/* Modal de Propuesta IA */}
+      {showAiProposal && aiProposal && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowAiProposal(false)}>
+          <div className="glass-effect p-6 rounded-2xl max-w-3xl w-full max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Sparkles className="text-purple-400" size={28} />
+                <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                  Propuesta de Compra con IA
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowAiProposal(false)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+                <div className="grid grid-cols-3 gap-4 text-center">
+                  <div>
+                    <p className="text-sm text-gray-400">Artículos Analizados</p>
+                    <p className="text-2xl font-bold text-white">{aiProposal.items_analyzed}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">Requieren Compra</p>
+                    <p className="text-2xl font-bold text-orange-400">{aiProposal.items_requiring_purchase}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">Artículos Críticos</p>
+                    <p className="text-2xl font-bold text-red-400">{aiProposal.critical_items?.length || 0}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gray-800/50 rounded-lg p-6">
+                <h4 className="text-lg font-semibold mb-3 text-[#64A70B]">Análisis y Recomendaciones</h4>
+                <div className="prose prose-invert max-w-none">
+                  <pre className="whitespace-pre-wrap text-sm text-gray-300 font-sans">{aiProposal.proposal}</pre>
+                </div>
+              </div>
+
+              {aiProposal.critical_items && aiProposal.critical_items.length > 0 && (
+                <div className="bg-gray-800/50 rounded-lg p-6">
+                  <h4 className="text-lg font-semibold mb-3 text-red-400">Artículos Críticos</h4>
+                  <div className="space-y-2">
+                    {aiProposal.critical_items.map((item, index) => (
+                      <div key={index} className="flex items-center justify-between border-b border-gray-700 pb-2">
+                        <div>
+                          <p className="font-mono text-sm text-blue-400">{item.article_code}</p>
+                          <p className="text-xs text-gray-400">{item.description}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-white">Stock: {item.current_stock} / Min: {item.minimum_stock}</p>
+                          <p className="text-xs text-red-400">Déficit: {item.deficit} unidades</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setShowAiProposal(false)}
+                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white px-6 py-2 rounded-lg transition-opacity"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
