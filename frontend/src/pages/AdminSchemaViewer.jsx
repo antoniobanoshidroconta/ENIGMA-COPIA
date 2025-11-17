@@ -4,6 +4,7 @@ import { Database, Table, Link, Search, X, ArrowLeft, Maximize2 } from "lucide-r
 import SchemaVisualizer from "../components/SchemaVisualizer";
 
 const AdminSchemaViewer = () => {
+  const navigate = useNavigate();
   const [selectedTable, setSelectedTable] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
 
