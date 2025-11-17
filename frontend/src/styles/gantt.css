@@ -197,17 +197,33 @@
   background: #7BC90D;
 }
 
-/* Fondo de las celdas de la tabla izquierda */
+/* Fondo de las celdas de la tabla izquierda - FORZAR FONDO OSCURO */
 .gantt-container-dark table,
 .gantt-container-dark tbody,
 .gantt-container-dark tr,
 .gantt-container-dark td,
+.gantt-container-dark th,
 .gantt-wrapper-dark table,
 .gantt-wrapper-dark tbody,
 .gantt-wrapper-dark tr,
-.gantt-wrapper-dark td {
+.gantt-wrapper-dark td,
+.gantt-wrapper-dark th {
   background-color: #1f2937 !important;
   border-color: #374151 !important;
+}
+
+/* Forzar fondo oscuro en TODAS las filas sin excepción */
+.gantt-container-dark table tr,
+.gantt-container-dark table tbody tr,
+.gantt-wrapper-dark table tr,
+.gantt-wrapper-dark table tbody tr {
+  background-color: #1f2937 !important;
+}
+
+/* Filas pares con fondo ligeramente más oscuro */
+.gantt-container-dark table tbody tr:nth-child(even),
+.gantt-wrapper-dark table tbody tr:nth-child(even) {
+  background-color: #111827 !important;
 }
 
 /* Área del gráfico */
