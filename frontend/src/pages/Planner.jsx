@@ -11,19 +11,21 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const Planner = () => {
   const navigate = useNavigate();
   const [ganttData, setGanttData] = useState(null);
-  const [viewType, setViewType] = useState("manufacturing");
   const [loading, setLoading] = useState(true);
-  const [timeScale, setTimeScale] = useState([30]);
+  const [viewMode, setViewMode] = useState(ViewMode.Month);
+  const [statistics, setStatistics] = useState(null);
+  const [selectedTask, setSelectedTask] = useState(null);
 
   useEffect(() => {
     fetchGanttData();
-  }, [viewType]);
+  }, []);
 
   const fetchGanttData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/gantt_data?view_type=${viewType}`);
+      const response = await axios.get(`${BACKEND_URL}/api/gantt_planner`);
       setGanttData(response.data.data);
+      setStatistics(response.data.data.statistics);
     } catch (error) {
       console.error("Error fetching Gantt data:", error);
     } finally {
