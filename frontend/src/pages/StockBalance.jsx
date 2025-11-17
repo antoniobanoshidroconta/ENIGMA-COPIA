@@ -8,6 +8,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const StockBalance = () => {
   const [balanceData, setBalanceData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showAiProposal, setShowAiProposal] = useState(false);
+  const [aiProposal, setAiProposal] = useState(null);
+  const [loadingAi, setLoadingAi] = useState(false);
   const [stats, setStats] = useState({
     total: 0,
     sufficient: 0,
