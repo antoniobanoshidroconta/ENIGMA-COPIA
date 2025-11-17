@@ -729,11 +729,3 @@ async def get_split_lines(order_id: str) -> Dict[str, Any]:
     except Exception as e:
         logger.error(f"Error obteniendo líneas partidas: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener líneas partidas")
-
-            }
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error uniendo líneas: {str(e)}")
-        raise HTTPException(status_code=500, detail="Error al unir las líneas")
