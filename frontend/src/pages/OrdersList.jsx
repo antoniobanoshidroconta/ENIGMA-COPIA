@@ -102,6 +102,7 @@ const OrdersList = () => {
   const filteredOrders = orders.filter(order => {
     if (filters.status !== "all" && order.status !== filters.status) return false;
     if (filters.priority !== "all" && order.priority !== filters.priority) return false;
+    if (filters.type !== "all" && order.type !== filters.type) return false;
     if (filters.requiresAttention !== "all") {
       const needsAttention = filters.requiresAttention === "true";
       if (order.requires_attention !== needsAttention) return false;
