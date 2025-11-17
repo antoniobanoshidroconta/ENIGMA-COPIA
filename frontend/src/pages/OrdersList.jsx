@@ -18,6 +18,7 @@ const OrdersList = () => {
     status: "all",
     priority: "all",
     requiresAttention: "all",
+    type: "all",
     searchTerm: ""
   });
 
