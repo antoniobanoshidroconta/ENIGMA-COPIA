@@ -18,30 +18,21 @@
   background-color: #1f2937 !important;
 }
 
-/* Forzar fondo oscuro en TODOS los rectángulos (incluyendo grid rows) */
-.gantt-container-dark svg rect,
-.gantt-wrapper-dark svg rect {
+/* Fondo del rectángulo principal del SVG */
+.gantt-container-dark svg > rect:nth-of-type(1),
+.gantt-wrapper-dark svg > rect:nth-of-type(1) {
   fill: #1f2937 !important;
 }
 
-/* Excepto las barras de tareas que tienen colores específicos */
-.gantt-container-dark svg rect[class*="bar"],
-.gantt-container-dark svg rect[data-task-id],
-.gantt-wrapper-dark svg rect[class*="bar"],
-.gantt-wrapper-dark svg rect[data-task-id] {
-  fill: inherit !important;
-}
-
-/* Fondo del área principal del gráfico */
-.gantt-container-dark svg > rect:first-of-type,
-.gantt-wrapper-dark svg > rect:first-of-type {
+/* Grid rows (las franjas del calendario) - cambiar a fondo oscuro */
+.gantt-container-dark svg g:not([class*="bar"]) > rect[fill="white"],
+.gantt-container-dark svg g:not([class*="bar"]) > rect[fill="#ffffff"],
+.gantt-container-dark svg g:not([class*="bar"]) > rect[fill="#f4f4f4"],
+.gantt-container-dark svg g:not([class*="bar"]) > rect[fill="#fafafa"],
+.gantt-wrapper-dark svg g:not([class*="bar"]) > rect[fill="white"],
+.gantt-wrapper-dark svg g:not([class*="bar"]) > rect[fill="#ffffff"] {
   fill: #1f2937 !important;
-}
-
-/* Grid rows - forzar fondo oscuro */
-.gantt-container-dark svg g rect[width][height],
-.gantt-wrapper-dark svg g rect[width][height] {
-  fill: #1f2937 !important;
+  opacity: 1 !important;
 }
 
 .gantt-wrapper-dark {
