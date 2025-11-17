@@ -18,6 +18,8 @@ import Compras from "./pages/Compras";
 import Estructuras from "./pages/Estructuras";
 import Calculadora from "./pages/Calculadora";
 import AdminSchemaViewer from "./pages/AdminSchemaViewer";
+import Analysis from "./pages/Analysis";
+import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import "@/App.css";
 
 // Componente de ruta protegida
