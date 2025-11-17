@@ -126,11 +126,20 @@
 }
 
 /* Ocultar las columnas From y To que genera la librería automáticamente */
-.gantt-container-dark td:nth-child(2),
-.gantt-container-dark th:nth-child(2),
-.gantt-container-dark td:nth-child(3),
-.gantt-container-dark th:nth-child(3) {
+.gantt-container-dark table td:nth-child(2),
+.gantt-container-dark table th:nth-child(2),
+.gantt-container-dark table td:nth-child(3),
+.gantt-container-dark table th:nth-child(3),
+.gantt-container-dark ._1GUEA:nth-child(2),
+.gantt-container-dark ._1GUEA:nth-child(3),
+.gantt-container-dark ._1b0IJ:nth-child(2),
+.gantt-container-dark ._1b0IJ:nth-child(3) {
   display: none !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 /* Forzar texto blanco en todas las etiquetas */
