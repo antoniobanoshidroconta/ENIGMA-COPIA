@@ -468,6 +468,16 @@ async def get_orders_list(
             if customer and customer.lower() not in order["customer_name"].lower():
                 continue
             
+            # Asignar responsable según estado y departamento
+            if status_val in ["IN_PROCESS", "PARTIAL"]:
+                manager = next((m for m in MANAGERS if m["department"] == "comercial"), MANAGERS[0])
+            elif status_val == "BLOCKED":
+                manager = next((m for m in MANAGERS if m["department"] == "produccion"), MANAGERS[0])
+            elif status_val == "COMPLETED":
+                manager = next((m for m in MANAGERS if m["department"] == "logistica"), MANAGERS[1])
+            else:
+                manager = random.choice(MANAGERS)
+            
             orders_summary.append({
                 "order_id": order["order_id"],
                 "order_number": order["order_id"],
@@ -482,7 +492,10 @@ async def get_orders_list(
                 "total_amount": order["total_amount"],
                 "has_blocks": has_blocks,
                 "requires_attention": needs_attention,
-                "days_until_delivery": days_until
+                "days_until_delivery": days_until,
+                "responsible_manager": manager["manager_name"],
+                "responsible_email": manager["email"],
+                "responsible_department": manager["department"]
             })
         
         # Ordenar por atención requerida y fecha
