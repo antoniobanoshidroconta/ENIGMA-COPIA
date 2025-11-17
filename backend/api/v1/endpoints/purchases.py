@@ -173,7 +173,10 @@ async def get_supplier_detail(supplier_id: str) -> Dict[str, Any]:
 @router.get("/purchase_lines")
 async def get_purchase_lines(
     status: Optional[str] = Query(None, description="Filtrar por estado"),
-    shipment_confirmed: Optional[bool] = Query(None, description="Filtrar por envío confirmado")
+    shipment_confirmed: Optional[bool] = Query(None, description="Filtrar por envío confirmado"),
+    attribute1: Optional[str] = Query(None, description="Filtrar por Atributo 1"),
+    attribute2: Optional[str] = Query(None, description="Filtrar por Atributo 2"),
+    attribute3: Optional[str] = Query(None, description="Filtrar por Atributo 3")
 ) -> Dict[str, Any]:
     """
     Obtener todas las líneas de pedidos de compra (NO pedidos completos)
@@ -199,6 +202,12 @@ async def get_purchase_lines(
             filtered_lines = [l for l in filtered_lines if l["Status"] == status]
         if shipment_confirmed is not None:
             filtered_lines = [l for l in filtered_lines if l["ConfirmedShipment"] == shipment_confirmed]
+        if attribute1:
+            filtered_lines = [l for l in filtered_lines if l.get("Attribute1") == attribute1]
+        if attribute2:
+            filtered_lines = [l for l in filtered_lines if l.get("Attribute2") == attribute2]
+        if attribute3:
+            filtered_lines = [l for l in filtered_lines if l.get("Attribute3") == attribute3]
         
         # Calcular métricas
         total = len(filtered_lines)
