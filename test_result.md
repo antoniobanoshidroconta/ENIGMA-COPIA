@@ -197,11 +197,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Validar GET /api/purchase_lines/attributes retorna valores únicos"
-    - "Validar GET /api/stock/attributes retorna valores únicos"
-    - "Probar filtros attribute1/2/3 en GET /api/purchase_lines"
-    - "Probar filtros attribute1/2/3 en GET /api/stock"
-    - "Verificar combinación de múltiples filtros"
+    - "Admin Schema mejorado con React Flow"
+    - "Validación de Split/Unite Orders"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
