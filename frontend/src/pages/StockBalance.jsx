@@ -50,39 +50,88 @@ const StockBalance = () => {
       if (attribute3Filter) params.append('attribute3', attribute3Filter);
       if (params.toString()) url += `?${params.toString()}`;
       
-      const stockRes = await axios.get(url);
+      // Obtener datos de stock, pedidos de venta, compras y fabricación
+      const [stockRes, salesRes, purchasesRes, manufacturingRes] = await Promise.all([
+        axios.get(url),
+        axios.get(`${BACKEND_URL}/api/orders_list`),
+        axios.get(`${BACKEND_URL}/api/purchase_lines`),
+        axios.get(`${BACKEND_URL}/api/manufacturing_orders`)
+      ]);
+      
       const stockData = stockRes.data.data.stock || [];
+      const salesOrders = salesRes.data.data || [];
+      const purchaseLines = purchasesRes.data.data.lines || [];
+      const manufacturingOrders = manufacturingRes.data.data.orders || [];
 
-      // Calcular balance para cada artículo con datos reales del API
+      // Agrupar compras pendientes por artículo
+      const purchasesByArticle = {};
+      purchaseLines.forEach(line => {
+        if (line.Status !== 'COMPLETED') {
+          const articleId = line.IDArticle;
+          const pending = line.QuantityPending || 0;
+          purchasesByArticle[articleId] = (purchasesByArticle[articleId] || 0) + pending;
+        }
+      });
+
+      // Calcular balance para cada artículo con fórmula completa
       const balances = stockData.map((stockItem) => {
+        const articleId = stockItem.IDArticle;
         const currentStock = stockItem.AvailableQuantity || 0;
         const minStock = stockItem.MinimumStock || 0;
-        const balance = currentStock - minStock;
         
-        // Determinar estado basado en disponibilidad vs mínimo
+        // Pedidos de compra pendientes
+        const purchaseOrders = purchasesByArticle[articleId] || 0;
+        
+        // Pedidos de venta pendientes
+        const salesPending = salesOrders
+          .filter(order => order.status !== "DELIVERED" && order.status !== "CANCELLED")
+          .reduce((sum, order) => {
+            const orderLines = order.lines || [];
+            const articleLines = orderLines.filter(line => line.article_id === articleId);
+            return sum + articleLines.reduce((lineSum, line) => {
+              const shipped = line.shipped_qty || line.delivered_qty || 0;
+              return lineSum + (line.quantity - shipped);
+            }, 0);
+          }, 0);
+        
+        // Consumo de fabricación pendiente
+        const productionConsumption = manufacturingOrders
+          .filter(order => order.Status !== "COMPLETED" && order.Status !== "CLOSED" && order.Status !== "CANCELLED")
+          .reduce((sum, order) => {
+            if (order.IDArticle === articleId) {
+              const produced = order.Lines?.[0]?.ProducedQuantity || 0;
+              return sum + (order.Quantity - produced);
+            }
+            return sum;
+          }, 0);
+        
+        // Cálculo del balance con fórmula completa
+        const balance = currentStock + purchaseOrders - salesPending - productionConsumption - minStock;
+        
+        // Determinar estado
         let status = "sufficient";
-        if (currentStock < minStock) {
+        if (balance < 0) {
           status = "critical";
-        } else if (currentStock < minStock * 1.5) {
+        } else if (balance < minStock * 0.2) {
           status = "warning";
         }
 
         return {
-          article_id: stockItem.IDArticle,
+          article_id: articleId,
           article_code: stockItem.ArticleCode,
           description: stockItem.ArticleDescription,
           current_stock: currentStock,
-          reserved: stockItem.ReservedQuantity || 0,
-          total_quantity: stockItem.Quantity || 0,
+          purchaseOrders: purchaseOrders,
+          salesPending: salesPending,
+          productionConsumption: productionConsumption,
           minStock: minStock,
           balance: balance,
           status: status,
           warehouse: stockItem.WarehouseName || 'N/A',
-          value: stockItem.TotalValue || 0,
           attribute1: stockItem.Attribute1 || '',
           attribute2: stockItem.Attribute2 || '',
           attribute3: stockItem.Attribute3 || '',
-          id: stockItem.IDArticle
+          id: articleId
         };
       });
 
