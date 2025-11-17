@@ -177,44 +177,57 @@ const Planner = () => {
               <thead>
                 <tr className="border-b border-gray-700">
                   <th className="text-left py-3 px-4 text-gray-400 font-medium">Orden</th>
-                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Descripción</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Período</th>
                   <th className="text-center py-3 px-4 text-gray-400 font-medium">Material Listo</th>
                   <th className="text-center py-3 px-4 text-gray-400 font-medium">Listo Fabricar</th>
                   <th className="text-center py-3 px-4 text-gray-400 font-medium">Progreso</th>
                 </tr>
               </thead>
               <tbody>
-                {ganttData.tasks.slice(0, 10).map((task, index) => (
-                  <tr key={task.id} className="border-b border-gray-800 hover:bg-gray-800/50">
-                    <td className="py-3 px-4 font-mono text-sm">{task.name}</td>
-                    <td className="py-3 px-4 text-sm text-gray-300">{task.description}</td>
-                    <td className="py-3 px-4 text-center">
-                      {task.checkpoints[0].is_ready ? (
-                        <CheckCircle2 className="inline text-green-500" size={20} />
-                      ) : (
-                        <Clock className="inline text-yellow-500" size={20} />
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {task.checkpoints[1].is_ready ? (
-                        <CheckCircle2 className="inline text-blue-500" size={20} />
-                      ) : (
-                        <Clock className="inline text-gray-500" size={20} />
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <div className="w-20 bg-gray-700 rounded-full h-2">
-                          <div
-                            className="bg-gradient-to-r from-[#003E51] to-[#64A70B] h-2 rounded-full"
-                            style={{ width: `${task.progress}%` }}
-                          ></div>
+                {ganttData.tasks.slice(0, 10).map((task, index) => {
+                  // Formatear fechas a DD/MM/YYYY
+                  const formatDate = (dateStr) => {
+                    const date = new Date(dateStr);
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const year = date.getFullYear();
+                    return `${day}/${month}/${year}`;
+                  };
+                  
+                  return (
+                    <tr key={task.id} className="border-b border-gray-800 hover:bg-gray-800/50">
+                      <td className="py-3 px-4 font-mono text-sm">{task.name}</td>
+                      <td className="py-3 px-4 text-sm text-gray-300">
+                        {formatDate(task.start)} → {formatDate(task.end)}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {task.checkpoints[0].is_ready ? (
+                          <CheckCircle2 className="inline text-green-500" size={20} />
+                        ) : (
+                          <Clock className="inline text-yellow-500" size={20} />
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {task.checkpoints[1].is_ready ? (
+                          <CheckCircle2 className="inline text-blue-500" size={20} />
+                        ) : (
+                          <Clock className="inline text-gray-500" size={20} />
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <div className="w-20 bg-gray-700 rounded-full h-2">
+                            <div
+                              className="bg-gradient-to-r from-[#003E51] to-[#64A70B] h-2 rounded-full"
+                              style={{ width: `${task.progress}%` }}
+                            ></div>
+                          </div>
+                          <span className="text-sm">{task.progress}%</span>
                         </div>
-                        <span className="text-sm">{task.progress}%</span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
