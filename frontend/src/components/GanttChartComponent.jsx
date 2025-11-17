@@ -84,18 +84,28 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
           });
         });
         
-        // 2. Forzar fondos oscuros en elementos SVG blancos
+        // 2. Forzar fondos oscuros en TODOS los elementos SVG blancos
         const svgs = ganttRef.current.querySelectorAll('svg');
         svgs.forEach(svg => {
           svg.style.backgroundColor = '#1f2937';
           
-          const whiteRects = svg.querySelectorAll('rect[fill="white"], rect[fill="#ffffff"], rect[fill="rgb(255, 255, 255)"]');
+          // Cambiar todos los rectángulos blancos a fondo oscuro
+          const whiteRects = svg.querySelectorAll('rect');
           whiteRects.forEach(rect => {
-            // Solo cambiar rectángulos de fondo, no las barras de tareas
-            if (!rect.hasAttribute('data-task-id') && !rect.closest('[class*="bar"]')) {
+            const fill = rect.getAttribute('fill');
+            // Cambiar solo rectángulos blancos de fondo (no las barras de tareas con colores)
+            if (fill === 'white' || fill === '#ffffff' || fill === '#fff' || fill === 'rgb(255, 255, 255)' || fill === 'rgb(255,255,255)') {
               rect.setAttribute('fill', '#1f2937');
+              rect.style.fill = '#1f2937';
             }
           });
+          
+          // Cambiar también el primer rectángulo grande de fondo
+          const firstRect = svg.querySelector('rect:first-of-type');
+          if (firstRect) {
+            firstRect.setAttribute('fill', '#1f2937');
+            firstRect.style.fill = '#1f2937';
+          }
         });
       };
       
