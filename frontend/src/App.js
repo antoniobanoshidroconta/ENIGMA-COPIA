@@ -5,7 +5,6 @@ import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Planner from "./pages/Planner";
-import Analysis from "./pages/Analysis";
 import Admin from "./pages/Admin";
 import Search from "./pages/Search";
 import OrdersList from "./pages/OrdersList";
