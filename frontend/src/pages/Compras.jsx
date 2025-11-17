@@ -24,6 +24,15 @@ const Compras = () => {
     fetchPurchaseLines();
   }, [statusFilter, shipmentFilter, attribute1Filter, attribute2Filter, attribute3Filter]);
 
+  const fetchAttributes = async () => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/purchase_lines/attributes`);
+      setAttributes(response.data.data);
+    } catch (error) {
+      console.error("Error fetching attributes:", error);
+    }
+  };
+
   const fetchPurchaseLines = async () => {
     setLoading(true);
     try {
@@ -31,6 +40,9 @@ const Compras = () => {
       const params = new URLSearchParams();
       if (statusFilter) params.append('status', statusFilter);
       if (shipmentFilter) params.append('shipment_confirmed', shipmentFilter);
+      if (attribute1Filter) params.append('attribute1', attribute1Filter);
+      if (attribute2Filter) params.append('attribute2', attribute2Filter);
+      if (attribute3Filter) params.append('attribute3', attribute3Filter);
       if (params.toString()) url += `?${params.toString()}`;
       
       const response = await axios.get(url);
