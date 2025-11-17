@@ -167,8 +167,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Validar endpoints de order_tracking con nuevos campos"
-    - "Verificar datos mock generados correctamente"
+    - "Validar endpoint POST /api/calculator/analyze_csv con archivo CSV de prueba"
+    - "Verificar cálculo de disponibilidad (stock + compras - fabricación)"
+    - "Comprobar manejo de errores (CSV inválido, artículos no encontrados)"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
