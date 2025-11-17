@@ -50,12 +50,12 @@ const Planner = () => {
   };
 
   return (
-    <div className="space-y-8 fade-in" data-testid="planner-page">
+    <div className="space-y-6 fade-in" data-testid="planner-page">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-bold mb-2" data-testid="planner-title">Planificador</h1>
-          <p className="text-gray-400">Gestión de calendario y recursos</p>
+          <h1 className="text-4xl font-bold mb-2" data-testid="planner-title">Planificador - Cronograma Gantt</h1>
+          <p className="text-gray-400">Visualización temporal de órdenes de fabricación con checkpoints</p>
         </div>
         <button
           onClick={fetchGanttData}
