@@ -144,17 +144,20 @@ backend:
         comment: "Implementado endpoint POST /api/calculator/analyze_csv que acepta archivo CSV con columnas CodArticle y Quantity. Calcula disponibilidad considerando: stock actual + compras entrantes - consumo por fabricación. Retorna resumen con artículos suficientes, con déficit y no encontrados."
 
 frontend:
-  - task: "Login y visualización de nuevos campos"
+  - task: "Calculadora - Interfaz de Carga CSV"
     implemented: true
     working: true
-    file: "/app/frontend/src/pages/OrderTracking.jsx"
+    file: "/app/frontend/src/pages/Calculadora.jsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Añadida pestaña 'Análisis CSV' a la Calculadora con: carga de archivos CSV, descarga de plantilla, visualización de resultados con resumen (total, suficientes, déficit, no encontrados) y tabla detallada mostrando disponibilidad por artículo."
       - working: true
         agent: "main"
-        comment: "Verificado con screenshots - login funciona, nuevos campos se muestran correctamente"
+        comment: "Verificado con screenshots - UI funciona correctamente, pestañas se muestran bien, formulario de carga visible"
 
 metadata:
   created_by: "main_agent"
