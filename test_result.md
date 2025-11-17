@@ -116,20 +116,32 @@ user_problem_statement: |
   5. ✅ Validar funcionalidad Split/Unite Orders con caché en memoria
 
 backend:
-  - task: "API order_tracking con nuevos campos"
+  - task: "Corrección error sintaxis order_tracking.py"
     implemented: true
     working: true
     file: "/app/backend/api/v1/endpoints/order_tracking.py"
     stuck_count: 0
-    priority: "high"
+    priority: "critical"
     needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Usuario reportó error de login/timeout al iniciar aplicación"
+      - working: true
+        agent: "main"
+        comment: "Corregido SyntaxError en línea 707 - faltaban llaves de cierre en diccionario y había código duplicado. Backend reiniciado correctamente."
+
+  - task: "API Calculator - Análisis CSV de materiales"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/api/v1/endpoints/calculator.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implementados tipo_pedido, categorías A1/A2/A3, datos cliente/comercial"
-      - working: true
-        agent: "testing"
-        comment: "✅ TESTING COMPLETADO - Todos los endpoints funcionan correctamente. GET /api/order_tracking/{order_id} retorna correctamente: tipo_pedido (obra/dia/dia), nombre_empresa, comercial_nombre, comercial_apellido. Las líneas incluyen categoria_a1, categoria_a2, categoria_a3. Probado con 5 pedidos diferentes. KPIs endpoint sigue funcionando. Mock data genera datos coherentes con las 3 categorías jerárquicas. Autenticación admin/admin123 funciona. 18/18 tests pasados (100% éxito)."
+        comment: "Implementado endpoint POST /api/calculator/analyze_csv que acepta archivo CSV con columnas CodArticle y Quantity. Calcula disponibilidad considerando: stock actual + compras entrantes - consumo por fabricación. Retorna resumen con artículos suficientes, con déficit y no encontrados."
 
 frontend:
   - task: "Login y visualización de nuevos campos"
