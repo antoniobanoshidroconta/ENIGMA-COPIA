@@ -10,28 +10,35 @@
   background-color: #1f2937 !important;
 }
 
-/* Forzar fondo oscuro en rectángulos blancos del área de gráfico */
-.gantt-container-dark svg > rect[fill="white"],
-.gantt-container-dark svg > rect[fill="#ffffff"],
-.gantt-container-dark svg > rect[fill="#fff"],
-.gantt-container-dark svg > rect[fill="rgb(255, 255, 255)"],
-.gantt-container-dark svg rect[fill="white"]:not([class*="bar"]),
-.gantt-container-dark svg rect[fill="#ffffff"]:not([class*="bar"]),
-.gantt-container-dark svg rect[fill="white"][height]:not([data-task-id]) {
+/* FORZAR fondo oscuro en TODO el área del gráfico SVG */
+.gantt-container-dark svg,
+.gantt-container-dark svg > g,
+.gantt-wrapper-dark svg,
+.gantt-wrapper-dark svg > g {
+  background-color: #1f2937 !important;
+}
+
+/* Forzar fondo oscuro en TODOS los rectángulos blancos */
+.gantt-container-dark svg rect[fill="white"],
+.gantt-container-dark svg rect[fill="#ffffff"],
+.gantt-container-dark svg rect[fill="#fff"],
+.gantt-container-dark svg rect[fill="rgb(255, 255, 255)"],
+.gantt-container-dark svg rect[fill="rgb(255,255,255)"],
+.gantt-wrapper-dark svg rect[fill="white"],
+.gantt-wrapper-dark svg rect[fill="#ffffff"] {
   fill: #1f2937 !important;
 }
 
-/* Fondo del área de calendario y grid */
-.gantt-container-dark svg[class*="calendar"] rect:not([data-task-id]),
-.gantt-container-dark g[class*="calendar"] > rect,
-.gantt-container-dark g[class*="grid"] > rect {
+/* Fondo del área principal del gráfico */
+.gantt-container-dark svg > rect:first-of-type,
+.gantt-wrapper-dark svg > rect:first-of-type {
   fill: #1f2937 !important;
 }
 
-/* Asegurar que el fondo blanco de las áreas vacías sea oscuro */
-.gantt-container-dark svg g rect[fill="white"][width][height]:not([data-task-id]),
-.gantt-container-dark svg g rect[fill="#ffffff"][width][height]:not([data-task-id]) {
-  fill: #1f2937 !important;
+/* Todos los grupos y áreas del calendario */
+.gantt-container-dark svg g[class],
+.gantt-wrapper-dark svg g[class] {
+  background: #1f2937 !important;
 }
 
 .gantt-wrapper-dark {
