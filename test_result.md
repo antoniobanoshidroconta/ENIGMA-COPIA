@@ -194,9 +194,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Validar endpoint POST /api/calculator/analyze_csv con archivo CSV de prueba"
-    - "Verificar cálculo de disponibilidad (stock + compras - fabricación)"
-    - "Comprobar manejo de errores (CSV inválido, artículos no encontrados)"
+    - "Validar GET /api/purchase_lines/attributes retorna valores únicos"
+    - "Validar GET /api/stock/attributes retorna valores únicos"
+    - "Probar filtros attribute1/2/3 en GET /api/purchase_lines"
+    - "Probar filtros attribute1/2/3 en GET /api/stock"
+    - "Verificar combinación de múltiples filtros"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
