@@ -11,6 +11,10 @@ const StockBalance = () => {
   const [showAiProposal, setShowAiProposal] = useState(false);
   const [aiProposal, setAiProposal] = useState(null);
   const [loadingAi, setLoadingAi] = useState(false);
+  const [attribute1Filter, setAttribute1Filter] = useState("");
+  const [attribute2Filter, setAttribute2Filter] = useState("");
+  const [attribute3Filter, setAttribute3Filter] = useState("");
+  const [attributes, setAttributes] = useState({ attribute1: [], attribute2: [], attribute3: [] });
   const [stats, setStats] = useState({
     total: 0,
     sufficient: 0,
@@ -19,8 +23,12 @@ const StockBalance = () => {
   });
 
   useEffect(() => {
-    fetchBalanceData();
+    fetchAttributes();
   }, []);
+
+  useEffect(() => {
+    fetchBalanceData();
+  }, [attribute1Filter, attribute2Filter, attribute3Filter]);
 
   const fetchBalanceData = async () => {
     setLoading(true);
