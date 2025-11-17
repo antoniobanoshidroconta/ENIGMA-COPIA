@@ -31,7 +31,13 @@ def calculate_material_checkpoint(order_data: Dict) -> Dict:
     Calcular checkpoint 'OK Material para Fabricar'
     Basado en llegadas de compras estimadas
     """
-    start_date = datetime.strptime(order_data["RequiredStartDate"], "%Y-%m-%d")
+    # Usar PlannedStartDate del modelo real
+    start_date_str = order_data.get("PlannedStartDate", order_data.get("RequiredStartDate"))
+    if not start_date_str:
+        start_date = datetime.now()
+    else:
+        # Si es ISO format con tiempo, extraer solo la fecha
+        start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
     
     # Simular que el material llega 5-15 días antes de la fecha de inicio requerida
     days_before = random.randint(5, 15)
@@ -53,10 +59,12 @@ def calculate_fabrication_checkpoint(order_data: Dict) -> Dict:
     Calcular checkpoint 'OK para Fabricar'
     Basado en capacidad y tiempos de fabricación
     """
-    required_start = datetime.strptime(order_data["RequiredStartDate"], "%Y-%m-%d")
-    
-    # Simular que la fabricación puede comenzar en la fecha requerida
-    fab_ok_date = required_start
+    # Usar PlannedStartDate del modelo real
+    start_date_str = order_data.get("PlannedStartDate", order_data.get("RequiredStartDate"))
+    if not start_date_str:
+        fab_ok_date = datetime.now()
+    else:
+        fab_ok_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
     
     # Estado: si estamos cerca de la fecha o ya pasó
     is_ready = (fab_ok_date - datetime.now()).days <= 7
