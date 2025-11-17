@@ -313,6 +313,165 @@ const Calculadora = () => {
           )}
         </div>
       </div>
+      )}
+
+      {/* Tab: CSV Analysis */}
+      {activeTab === "csv" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Upload Section */}
+          <div className="space-y-4">
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                <Upload size={20} className="text-blue-400" />
+                Cargar Archivo CSV
+              </h2>
+
+              <div className="space-y-4">
+                <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+                  <p className="text-sm text-gray-300 mb-2">
+                    <FileText className="inline mr-1" size={16} />
+                    El archivo CSV debe contener las columnas:
+                  </p>
+                  <ul className="list-disc list-inside text-sm text-gray-400 ml-4">
+                    <li><strong>CodArticle</strong>: Código del artículo</li>
+                    <li><strong>Quantity</strong>: Cantidad necesaria</li>
+                  </ul>
+                </div>
+
+                <button
+                  onClick={downloadCsvTemplate}
+                  className="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 transition-all"
+                >
+                  <Download size={18} />
+                  Descargar Plantilla CSV
+                </button>
+
+                <div>
+                  <label className="block text-sm text-gray-400 mb-2">Seleccionar Archivo</label>
+                  <input
+                    type="file"
+                    accept=".csv"
+                    onChange={handleCsvUpload}
+                    className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                  />
+                  {csvFile && (
+                    <p className="text-sm text-green-400 mt-2">✓ {csvFile.name}</p>
+                  )}
+                </div>
+
+                <button
+                  onClick={handleCsvAnalyze}
+                  disabled={!csvFile || csvLoading}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all"
+                >
+                  <Calculator size={20} />
+                  {csvLoading ? 'Analizando...' : 'Analizar Disponibilidad'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Results Section */}
+          <div>
+            {csvAnalysis ? (
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6 space-y-4">
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <CheckCircle size={20} className="text-green-400" />
+                  Resultado del Análisis
+                </h2>
+
+                {/* Summary Cards */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-blue-900/30 border border-blue-700/50 rounded-lg p-3">
+                    <div className="text-sm text-gray-400">Total Artículos</div>
+                    <div className="text-2xl font-bold text-white">{csvAnalysis.summary.total_items}</div>
+                  </div>
+                  <div className="bg-green-900/30 border border-green-700/50 rounded-lg p-3">
+                    <div className="text-sm text-gray-400">Suficientes</div>
+                    <div className="text-2xl font-bold text-green-400">{csvAnalysis.summary.items_sufficient}</div>
+                  </div>
+                  <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-3">
+                    <div className="text-sm text-gray-400">Déficit</div>
+                    <div className="text-2xl font-bold text-red-400">{csvAnalysis.summary.items_with_deficit}</div>
+                  </div>
+                  <div className="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-3">
+                    <div className="text-sm text-gray-400">No Encontrados</div>
+                    <div className="text-2xl font-bold text-yellow-400">{csvAnalysis.summary.items_not_found}</div>
+                  </div>
+                </div>
+
+                {/* Results Table */}
+                <div className="max-h-96 overflow-y-auto">
+                  <table className="w-full text-sm">
+                    <thead className="sticky top-0 bg-gray-800 border-b border-gray-700">
+                      <tr>
+                        <th className="text-left p-2 text-gray-400">Código</th>
+                        <th className="text-right p-2 text-gray-400">Necesario</th>
+                        <th className="text-right p-2 text-gray-400">Disponible</th>
+                        <th className="text-right p-2 text-gray-400">Déficit</th>
+                        <th className="text-center p-2 text-gray-400">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {csvAnalysis.results.map((result, index) => (
+                        <tr key={index} className="border-b border-gray-700/50 hover:bg-gray-700/30">
+                          <td className="p-2">
+                            <div className="font-mono text-blue-400">{result.CodArticle}</div>
+                            {result.Description && (
+                              <div className="text-xs text-gray-500">{result.Description}</div>
+                            )}
+                          </td>
+                          <td className="p-2 text-right text-white">{result.RequestedQuantity?.toFixed(2) || '-'}</td>
+                          <td className="p-2 text-right">
+                            {result.TotalAvailable !== undefined ? (
+                              <span className={result.TotalAvailable >= result.RequestedQuantity ? 'text-green-400' : 'text-orange-400'}>
+                                {result.TotalAvailable.toFixed(2)}
+                              </span>
+                            ) : '-'}
+                          </td>
+                          <td className="p-2 text-right">
+                            {result.Deficit !== undefined && result.Deficit > 0 ? (
+                              <span className="text-red-400 font-semibold">{result.Deficit.toFixed(2)}</span>
+                            ) : (
+                              <span className="text-gray-500">-</span>
+                            )}
+                          </td>
+                          <td className="p-2 text-center">
+                            {result.Status === "SUFFICIENT" && (
+                              <span className="px-2 py-1 bg-green-900/30 text-green-400 rounded text-xs">✓ OK</span>
+                            )}
+                            {result.Status === "DEFICIT" && (
+                              <span className="px-2 py-1 bg-red-900/30 text-red-400 rounded text-xs">⚠ Falta</span>
+                            )}
+                            {result.Status === "NOT_FOUND" && (
+                              <span className="px-2 py-1 bg-yellow-900/30 text-yellow-400 rounded text-xs">? N/D</span>
+                            )}
+                            {result.Status === "ERROR" && (
+                              <span className="px-2 py-1 bg-gray-700 text-gray-400 rounded text-xs">Error</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Details breakdown */}
+                <div className="text-xs text-gray-400 mt-2 space-y-1">
+                  <p><strong>Disponible</strong> = Stock Actual + Compras Entrantes - Consumo Fabricación</p>
+                  <p className="text-gray-500">Análisis realizado: {new Date(csvAnalysis.summary.analysis_date).toLocaleString('es-ES')}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-12 text-center">
+                <FileText size={48} className="mx-auto text-gray-600 mb-4" />
+                <p className="text-gray-400 text-lg">Carga un archivo CSV</p>
+                <p className="text-gray-500 text-sm mt-2">Analizaremos la disponibilidad de materiales</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
