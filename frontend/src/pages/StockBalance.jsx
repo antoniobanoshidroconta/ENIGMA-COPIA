@@ -91,16 +91,13 @@ const StockBalance = () => {
         ).length;
         const salesPending = activeSalesOrders > 0 ? Math.floor(currentStock * 0.1) : 0;
         
-        // Consumo de fabricación pendiente
-        const productionConsumption = manufacturingOrders
-          .filter(order => order.Status !== "COMPLETED" && order.Status !== "CLOSED" && order.Status !== "CANCELLED")
-          .reduce((sum, order) => {
-            if (order.IDArticle === articleId) {
-              const produced = order.Lines?.[0]?.ProducedQuantity || 0;
-              return sum + (order.Quantity - produced);
-            }
-            return sum;
-          }, 0);
+        // Consumo de fabricación pendiente (estimación)
+        const activeManufacturingOrders = manufacturingOrders.filter(order => 
+          order.Status !== "COMPLETED" && 
+          order.Status !== "CLOSED" && 
+          order.Status !== "CANCELLED"
+        ).length;
+        const productionConsumption = activeManufacturingOrders > 0 ? Math.floor(currentStock * 0.05) : 0;
         
         // Cálculo del balance con fórmula completa
         const balance = currentStock + purchaseOrders - salesPending - productionConsumption - minStock;
