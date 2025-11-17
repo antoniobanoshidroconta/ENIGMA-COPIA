@@ -423,6 +423,57 @@ const OrdersList = () => {
           </div>
         )}
       </div>
+
+      {/* Modal para partir línea */}
+      {showSplitModal && selectedLineForSplit && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" onClick={() => setShowSplitModal(false)}>
+          <div className="glass-effect p-6 rounded-2xl max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-xl font-bold mb-4 text-[#64A70B]">Partir Entrega</h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-gray-400">Artículo:</p>
+                <p className="font-mono text-white">{selectedLineForSplit.info.article}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-400">Cantidad original:</p>
+                <p className="text-lg font-bold text-white">{selectedLineForSplit.info.quantity} unidades</p>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-400 mb-2">
+                  Cantidades para dividir (separadas por comas):
+                </label>
+                <input
+                  type="text"
+                  value={splitQuantities}
+                  onChange={(e) => setSplitQuantities(e.target.value)}
+                  placeholder="Ej: 30, 20, 50"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#64A70B]"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Ejemplo: "30, 20, 50" dividirá la línea en 3 entregas
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleSplitLine}
+                  className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-90 text-white px-4 py-2 rounded-lg transition-opacity"
+                >
+                  Confirmar División
+                </button>
+                <button
+                  onClick={() => {
+                    setShowSplitModal(false);
+                    setSplitQuantities("");
+                  }}
+                  className="flex-1 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
