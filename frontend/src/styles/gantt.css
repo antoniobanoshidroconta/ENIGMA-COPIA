@@ -133,26 +133,32 @@
   font-size: 12px !important;
 }
 
-/* Ocultar las columnas From y To que genera la librería automáticamente */
-/* La librería usa clases específicas para las celdas */
+/* Ocultar COMPLETAMENTE las columnas From y To */
+.gantt-container-dark table tbody tr > *:nth-child(2),
+.gantt-container-dark table tbody tr > *:nth-child(3),
+.gantt-container-dark table thead tr > *:nth-child(2),
+.gantt-container-dark table thead tr > *:nth-child(3),
 .gantt-container-dark [class*="_1GUEA"]:nth-of-type(2),
 .gantt-container-dark [class*="_1GUEA"]:nth-of-type(3),
 .gantt-container-dark [class*="_1b0IJ"]:nth-of-type(2),
-.gantt-container-dark [class*="_1b0IJ"]:nth-of-type(3),
-.gantt-container-dark table tbody tr td:nth-child(2),
-.gantt-container-dark table tbody tr td:nth-child(3),
-.gantt-container-dark table thead tr th:nth-child(2),
-.gantt-container-dark table thead tr th:nth-child(3) {
+.gantt-container-dark [class*="_1b0IJ"]:nth-of-type(3) {
   display: none !important;
-  visibility: hidden !important;
   width: 0 !important;
-  max-width: 0 !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
+  height: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
-  border: none !important;
+  border: 0 !important;
   opacity: 0 !important;
+  visibility: collapse !important;
+  position: absolute !important;
+  left: -9999px !important;
+}
+
+/* Ocultar también cualquier celda que contenga texto de fecha larga */
+.gantt-container-dark table td[title*="septiembre"],
+.gantt-container-dark table td[title*="octubre"],
+.gantt-container-dark table td[title*="agosto"] {
+  display: none !important;
 }
 
 /* Forzar texto blanco en todas las etiquetas */
