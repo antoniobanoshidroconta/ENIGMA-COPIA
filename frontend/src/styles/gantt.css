@@ -134,20 +134,25 @@
 }
 
 /* Ocultar las columnas From y To que genera la librería automáticamente */
-.gantt-container-dark table td:nth-child(2),
-.gantt-container-dark table th:nth-child(2),
-.gantt-container-dark table td:nth-child(3),
-.gantt-container-dark table th:nth-child(3),
-.gantt-container-dark ._1GUEA:nth-child(2),
-.gantt-container-dark ._1GUEA:nth-child(3),
-.gantt-container-dark ._1b0IJ:nth-child(2),
-.gantt-container-dark ._1b0IJ:nth-child(3) {
+/* La librería usa clases específicas para las celdas */
+.gantt-container-dark [class*="_1GUEA"]:nth-of-type(2),
+.gantt-container-dark [class*="_1GUEA"]:nth-of-type(3),
+.gantt-container-dark [class*="_1b0IJ"]:nth-of-type(2),
+.gantt-container-dark [class*="_1b0IJ"]:nth-of-type(3),
+.gantt-container-dark table tbody tr td:nth-child(2),
+.gantt-container-dark table tbody tr td:nth-child(3),
+.gantt-container-dark table thead tr th:nth-child(2),
+.gantt-container-dark table thead tr th:nth-child(3) {
   display: none !important;
+  visibility: hidden !important;
   width: 0 !important;
   max-width: 0 !important;
+  min-width: 0 !important;
   overflow: hidden !important;
   padding: 0 !important;
   margin: 0 !important;
+  border: none !important;
+  opacity: 0 !important;
 }
 
 /* Forzar texto blanco en todas las etiquetas */
