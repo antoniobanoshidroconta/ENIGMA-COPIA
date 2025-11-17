@@ -1,22 +1,18 @@
 /* Estilos personalizados para Gantt Chart - Tema Oscuro */
 
 .gantt-container-dark {
-  background: #1f2937 !important;
+  background: #1f2937;
   border-radius: 8px;
   overflow: hidden;
-}
-
-.gantt-container-dark * {
-  background-color: #1f2937 !important;
 }
 
 .gantt-container-dark svg {
   background-color: #1f2937 !important;
 }
 
-.gantt-container-dark rect[fill="white"],
-.gantt-container-dark rect[fill="#ffffff"],
-.gantt-container-dark rect[fill="rgb(255, 255, 255)"] {
+/* Solo forzar fondo oscuro en rectángulos blancos del fondo, NO en las barras de tareas */
+.gantt-container-dark svg > rect[fill="white"],
+.gantt-container-dark svg > rect[fill="#ffffff"] {
   fill: #1f2937 !important;
 }
 
