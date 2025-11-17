@@ -206,25 +206,28 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Nueva sesión iniciada - Implementación de mejoras pendientes:
+      Nueva sesión - Progreso de implementación:
       
       ✅ COMPLETADO:
-      1. Error crítico de sintaxis en order_tracking.py corregido
-      2. Calculadora CSV implementada:
-         - Backend: Endpoint POST /api/calculator/analyze_csv
-         - Frontend: Pestaña "Análisis CSV" en Calculadora con UI completa
-         - Funcionalidad: Carga CSV, analiza disponibilidad, muestra resultados detallados
+      1. Error crítico de sintaxis en order_tracking.py corregido ✓
+      2. Calculadora CSV implementada y probada ✓
+         - Backend: POST /api/calculator/analyze_csv (5/5 tests OK)
+         - Frontend: Pestaña "Análisis CSV" con UI completa
+      3. Filtros de Atributos implementados ✓
+         - Backend: Endpoints /attributes y parámetros de filtro en /purchase_lines y /stock
+         - Frontend: 3 filtros dropdown en Compras y Stock Balance
+         - Mock data actualizado con Attribute1/2/3
       
       🔄 PENDIENTE:
-      3. Filtros de Atributos 1/2/3 en páginas de Compras y Stock
       4. Admin Schema mejorado con React Flow
       5. Validación de Split/Unite Orders
       
-      Por favor probar el endpoint /api/calculator/analyze_csv con un CSV de prueba que contenga:
-      - Columnas: CodArticle, Quantity
-      - Ejemplo de datos: ART0001,100 / ART0002,50
-      - Validar cálculo correcto de disponibilidad
-      - Verificar manejo de artículos no encontrados
+      🧪 TESTING REQUERIDO:
+      - Probar endpoints de atributos: /api/purchase_lines/attributes, /api/stock/attributes
+      - Validar filtros en /api/purchase_lines?attribute1=X&attribute2=Y
+      - Validar filtros en /api/stock?attribute1=X&attribute2=Y&attribute3=Z
+      - Verificar combinaciones de filtros múltiples
+      - Confirmar que datos retornados coinciden con filtros aplicados
   - agent: "testing"
     message: |
       🎉 TESTING COMPLETADO - Endpoint CSV Analysis FUNCIONAL AL 100%
