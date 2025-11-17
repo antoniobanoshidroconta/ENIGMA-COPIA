@@ -221,6 +221,7 @@ const AdminNew = () => {
       </div>
 
       {/* Users Management */}
+      {activeTab === "users" && (
       <div className="glass-effect p-6 rounded-2xl">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Gestión de Usuarios</h2>
