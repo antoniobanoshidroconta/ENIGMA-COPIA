@@ -1,15 +1,21 @@
 """Endpoints para Calculadora de Factibilidad"""
 
-from fastapi import APIRouter, HTTPException, Query, Body
+from fastapi import APIRouter, HTTPException, Query, Body, UploadFile, File
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
 import logging
+import csv
+import io
+from datetime import datetime, timezone
 
 from ..utils.mock_data_comprehensive import (
     generate_calculator_simulation,
     generate_mock_articles,
     generate_mock_structures,
-    generate_mock_stock
+    generate_mock_stock,
+    generate_mock_purchase_orders,
+    generate_mock_manufacturing_orders,
+    generate_mock_warehouses
 )
 
 logger = logging.getLogger(__name__)
