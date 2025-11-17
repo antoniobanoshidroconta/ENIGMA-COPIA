@@ -160,7 +160,7 @@ const Planner = () => {
         {loading ? (
           <div className="text-center py-12 text-gray-400 animate-pulse">Cargando cronograma...</div>
         ) : ganttData && ganttData.tasks && ganttData.tasks.length > 0 ? (
-          <div className="gantt-wrapper bg-white rounded-lg p-4" data-testid="gantt-chart">
+          <div className="gantt-wrapper-dark bg-gray-800 rounded-lg p-4 border border-gray-700" data-testid="gantt-chart">
             <GanttChartComponent tasks={ganttData.tasks} viewMode={viewMode} />
           </div>
         ) : (
