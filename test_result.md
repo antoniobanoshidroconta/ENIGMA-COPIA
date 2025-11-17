@@ -144,7 +144,19 @@ backend:
         comment: "Implementado endpoint POST /api/calculator/analyze_csv que acepta archivo CSV con columnas CodArticle y Quantity. Calcula disponibilidad considerando: stock actual + compras entrantes - consumo por fabricación. Retorna resumen con artículos suficientes, con déficit y no encontrados."
       - working: true
         agent: "testing"
-        comment: "✅ ENDPOINT COMPLETAMENTE FUNCIONAL - Todas las pruebas pasaron exitosamente: 1) CSV válido básico con 5 artículos procesados correctamente, 2) Manejo correcto de artículos no encontrados (status NOT_FOUND), 3) Validación apropiada de formato CSV inválido (error 400), 4) Manejo de cantidades inválidas (status ERROR), 5) Rechazo correcto de archivos no-CSV. Cálculos de disponibilidad funcionan correctamente: stock actual + compras entrantes - consumo fabricación. Prueba comprehensiva con 10 artículos confirmó precisión de cálculos y lógica de negocio."
+        comment: "✅ ENDPOINT COMPLETAMENTE FUNCIONAL - Todas las pruebas pasaron exitosamente. 5/5 tests OK."
+
+  - task: "API Filtros de Atributos - Compras y Stock"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/api/v1/endpoints/purchases.py, /app/backend/api/v1/endpoints/stock.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implementados endpoints: GET /api/purchase_lines/attributes, GET /api/stock/attributes para obtener valores únicos de atributos. Añadidos parámetros attribute1, attribute2, attribute3 a GET /api/purchase_lines y GET /api/stock. Los datos mock de líneas de compra ahora incluyen Attribute1/2/3 del artículo."samente: 1) CSV válido básico con 5 artículos procesados correctamente, 2) Manejo correcto de artículos no encontrados (status NOT_FOUND), 3) Validación apropiada de formato CSV inválido (error 400), 4) Manejo de cantidades inválidas (status ERROR), 5) Rechazo correcto de archivos no-CSV. Cálculos de disponibilidad funcionan correctamente: stock actual + compras entrantes - consumo fabricación. Prueba comprehensiva con 10 artículos confirmó precisión de cálculos y lógica de negocio."
 
 frontend:
   - task: "Calculadora - Interfaz de Carga CSV"
