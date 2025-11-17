@@ -177,40 +177,24 @@ const StockBalance = () => {
       render: (value) => <span className="font-semibold">{value}</span>,
     },
     {
-      key: "purchaseOrders",
-      label: "+ Compras",
+      key: "reserved",
+      label: "Reservado",
       sortable: true,
       filterable: false,
-      render: (value) => (
-        <span className="flex items-center gap-1 text-green-400">
-          <TrendingUp size={14} />
-          {value}
-        </span>
-      ),
+      render: (value) => <span className="text-orange-400">{value}</span>,
     },
     {
-      key: "salesPending",
-      label: "- Ventas",
+      key: "warehouse",
+      label: "Almacén",
       sortable: true,
-      filterable: false,
-      render: (value) => (
-        <span className="flex items-center gap-1 text-orange-400">
-          <TrendingDown size={14} />
-          {value}
-        </span>
-      ),
+      filterable: true,
     },
     {
-      key: "productionConsumption",
-      label: "- Fabricación",
+      key: "value",
+      label: "Valor Total",
       sortable: true,
       filterable: false,
-      render: (value) => (
-        <span className="flex items-center gap-1 text-purple-400">
-          <Minus size={14} />
-          {value}
-        </span>
-      ),
+      render: (value) => <span className="text-green-400">${value.toFixed(2)}</span>,
     },
     {
       key: "minStock",
