@@ -179,12 +179,14 @@ const Dashboard = () => {
               const Icon = config.icon;
 
               return (
-                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-4 flex flex-col sm:flex-row items-start gap-3`}>
-                  <Icon className={`${config.color} flex-shrink-0 mt-0.5`} size={20} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-gray-200 text-sm leading-relaxed break-words">{alert.message}</p>
+                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-4`}>
+                  <div className="flex items-start gap-3">
+                    <Icon className={`${config.color} flex-shrink-0`} size={20} />
+                    <p className="flex-1 text-gray-200 text-sm leading-relaxed">{alert.message}</p>
                   </div>
-                  <span className="text-xs text-gray-500 uppercase tracking-wide flex-shrink-0 bg-gray-800/50 px-2 py-1 rounded">{alert.category}</span>
+                  <div className="mt-2 flex justify-end">
+                    <span className="text-xs text-gray-500 uppercase tracking-wide bg-gray-800/50 px-2 py-1 rounded inline-block">{alert.category}</span>
+                  </div>
                 </div>
               );
             })}
