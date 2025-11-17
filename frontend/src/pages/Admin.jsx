@@ -539,7 +539,21 @@ const AdminNew = () => {
             </tbody>
           </table>
         </div>
+        
+        {/* Guardar cambios */}
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={() => {
+              alert("Permisos guardados correctamente (mock - en producción se guardarían en BD)");
+            }}
+            className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3 rounded-lg transition-all"
+          >
+            <Save size={18} />
+            Guardar Cambios de Permisos
+          </button>
+        </div>
       </div>
+      )}
     </div>
   );
 };
