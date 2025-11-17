@@ -67,7 +67,7 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
   };
 
   return (
-    <div className="gantt-container-dark" style={{ maxWidth: "100%", overflowX: "auto", backgroundColor: "#1f2937" }}>
+    <div ref={ganttRef} className="gantt-container-dark" style={{ maxWidth: "100%", overflowX: "auto", backgroundColor: "#1f2937" }}>
       {ganttTasks.length > 0 ? (
         <div style={{ backgroundColor: "#1f2937", minHeight: "400px" }}>
           <Gantt
