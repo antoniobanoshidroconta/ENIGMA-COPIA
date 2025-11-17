@@ -41,12 +41,15 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
           locale="es"
           listCellWidth="200px"
           columnWidth={viewMode === ViewMode.Month ? 350 : 65}
-          barBackgroundColor="#003E51"
+          barBackgroundColor="#0891b2"
           barProgressColor="#64A70B"
-          barBackgroundSelectedColor="#002030"
+          barBackgroundSelectedColor="#0e7490"
           arrowColor="#64A70B"
           fontSize="14px"
           fontFamily="Inter, sans-serif"
+          barCornerRadius={4}
+          handleWidth={10}
+          todayColor="rgba(100, 167, 11, 0.3)"
         />
       ) : (
         <div className="text-center py-12 text-gray-400">
