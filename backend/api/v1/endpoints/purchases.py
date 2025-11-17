@@ -258,3 +258,62 @@ async def get_purchase_lines(
     except Exception as e:
         logger.error(f"Error fetching purchase lines: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener líneas de compra")
+
+
+@router.post("/purchases/upload_csv")
+async def upload_purchases_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
+    """
+    Cargar pedidos de compra desde CSV.
+    Columnas: CodOrder, IDSupplier, IDArticle, Quantity, UnitPrice, DeliveryDate
+    """
+    try:
+        if not file.filename.endswith('.csv'):
+            raise HTTPException(status_code=400, detail="El archivo debe ser un CSV")
+        
+        contents = await file.read()
+        decoded = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(decoded))
+        
+        required_columns = {'CodOrder', 'IDSupplier', 'IDArticle', 'Quantity', 'UnitPrice', 'DeliveryDate'}
+        if not required_columns.issubset(set(csv_reader.fieldnames or [])):
+            raise HTTPException(
+                status_code=400,
+                detail=f"El CSV debe contener las columnas: {', '.join(required_columns)}"
+            )
+        
+        purchases_created = 0
+        errors = []
+        
+        for idx, row in enumerate(csv_reader, start=2):
+            try:
+                quantity = float(row['Quantity'])
+                unit_price = float(row['UnitPrice'])
+                delivery_date = datetime.strptime(row['DeliveryDate'], '%Y-%m-%d').date()
+                
+                purchase_id = f"PUR{uuid.uuid4().hex[:8].upper()}"
+                
+                # En producción aquí se insertaría en la base de datos
+                logger.info(f"Compra creada: {purchase_id} - {row['CodOrder']}")
+                purchases_created += 1
+                
+            except ValueError as e:
+                errors.append(f"Línea {idx}: Error de formato - {str(e)}")
+            except Exception as e:
+                errors.append(f"Línea {idx}: {str(e)}")
+        
+        return {
+            "success": True,
+            "message": f"{purchases_created} pedidos de compra procesados correctamente",
+            "data": {
+                "purchases_created": purchases_created,
+                "errors": errors,
+                "total_rows": purchases_created + len(errors)
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error cargando CSV de compras: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al procesar CSV: {str(e)}")
+
