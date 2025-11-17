@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Package, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Minus, Sparkles } from "lucide-react";
+import { Package, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Minus, Sparkles, X } from "lucide-react";
 import SortableTable from "../components/SortableTable";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
