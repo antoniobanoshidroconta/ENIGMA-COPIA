@@ -40,11 +40,39 @@ def get_stock_cache():
     return _stock_cache
 
 
+@router.get("/stock/attributes")
+async def get_stock_attributes() -> Dict[str, Any]:
+    """
+    Obtener valores únicos de atributos para filtros
+    """
+    try:
+        articles = get_articles_cache()
+        
+        attribute1_values = sorted(set(a.get("Attribute1", "") for a in articles if a.get("Attribute1")))
+        attribute2_values = sorted(set(a.get("Attribute2", "") for a in articles if a.get("Attribute2")))
+        attribute3_values = sorted(set(a.get("Attribute3", "") for a in articles if a.get("Attribute3")))
+        
+        return {
+            "success": True,
+            "data": {
+                "attribute1": attribute1_values,
+                "attribute2": attribute2_values,
+                "attribute3": attribute3_values
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error fetching attributes: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener atributos")
+
+
 @router.get("/stock")
 async def get_stock(
     warehouse_id: Optional[str] = Query(None, description="Filtrar por almacén"),
     article_id: Optional[str] = Query(None, description="Filtrar por artículo"),
-    low_stock_only: bool = Query(False, description="Solo mostrar stock bajo")
+    low_stock_only: bool = Query(False, description="Solo mostrar stock bajo"),
+    attribute1: Optional[str] = Query(None, description="Filtrar por Atributo 1"),
+    attribute2: Optional[str] = Query(None, description="Filtrar por Atributo 2"),
+    attribute3: Optional[str] = Query(None, description="Filtrar por Atributo 3")
 ) -> Dict[str, Any]:
     """
     Obtener balance de stock con filtros
@@ -52,6 +80,9 @@ async def get_stock(
     try:
         stock = get_stock_cache()
         articles = get_articles_cache()
+        
+        # Crear dict de artículos para acceso rápido
+        articles_dict = {a["IDArticle"]: a for a in articles}
         
         # Aplicar filtros
         filtered_stock = stock
@@ -62,14 +93,26 @@ async def get_stock(
         if low_stock_only:
             filtered_stock = [s for s in filtered_stock if s["AvailableQuantity"] < s["MinimumStock"]]
         
+        # Filtrar por atributos
+        if attribute1 or attribute2 or attribute3:
+            filtered_stock = [
+                s for s in filtered_stock
+                if (not attribute1 or articles_dict.get(s["IDArticle"], {}).get("Attribute1") == attribute1) and
+                   (not attribute2 or articles_dict.get(s["IDArticle"], {}).get("Attribute2") == attribute2) and
+                   (not attribute3 or articles_dict.get(s["IDArticle"], {}).get("Attribute3") == attribute3)
+            ]
+        
         # Enriquecer con información del artículo
         enriched_stock = []
         for stock_entry in filtered_stock:
-            article = next((a for a in articles if a["IDArticle"] == stock_entry["IDArticle"]), None)
+            article = articles_dict.get(stock_entry["IDArticle"])
             enriched_stock.append({
                 **stock_entry,
                 "ArticleDescription": article["Description"] if article else "Desconocido",
-                "ArticleCode": article["CodArticle"] if article else "N/A"
+                "ArticleCode": article["CodArticle"] if article else "N/A",
+                "Attribute1": article.get("Attribute1", "") if article else "",
+                "Attribute2": article.get("Attribute2", "") if article else "",
+                "Attribute3": article.get("Attribute3", "") if article else ""
             })
         
         # Calcular métricas
