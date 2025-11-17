@@ -11,6 +11,9 @@ const OrdersList = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOrders, setExpandedOrders] = useState(new Set());
+  const [showSplitModal, setShowSplitModal] = useState(false);
+  const [selectedLineForSplit, setSelectedLineForSplit] = useState(null);
+  const [splitQuantities, setSplitQuantities] = useState("");
   const [filters, setFilters] = useState({
     status: "all",
     priority: "all",
