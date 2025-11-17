@@ -136,9 +136,11 @@ const Calculadora = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Input Section */}
-        <div className="space-y-4">
+      {/* Tab: Simulación */}
+      {activeTab === "simulation" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Input Section */}
+          <div className="space-y-4">
           <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
               <Search size={20} className="text-blue-400" />
