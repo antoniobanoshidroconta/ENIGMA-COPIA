@@ -156,12 +156,39 @@ const Compras = () => {
     }
   ];
 
-  const handleFileUpload = (event) => {
+  const handleFileUpload = async (event) => {
     const file = event.target.files[0];
-    if (file) {
-      console.log("Archivo seleccionado:", file.name);
-      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    if (!file) return;
+    
+    if (!file.name.endsWith('.csv')) {
+      alert("Por favor selecciona un archivo CSV");
+      return;
     }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/purchases/upload_csv`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      const { purchases_created, errors, total_rows } = response.data.data;
+      let message = `✅ ${purchases_created} de ${total_rows} pedidos de compra cargados correctamente`;
+      
+      if (errors.length > 0) {
+        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
+        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
+      }
+      
+      alert(message);
+      fetchPurchaseLines(); // Recargar datos
+    } catch (error) {
+      console.error("Error cargando CSV:", error);
+      alert(error.response?.data?.detail || "Error al cargar el archivo CSV");
+    }
+    
+    event.target.value = ''; // Reset input
   };
 
   if (loading) {
