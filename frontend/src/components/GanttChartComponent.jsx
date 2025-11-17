@@ -9,25 +9,54 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
     // Ocultar las columnas From y To después de que el componente se monte
     if (ganttRef.current) {
       const hideColumns = () => {
-        const table = ganttRef.current.querySelector('table');
-        if (table) {
+        // Buscar todas las tablas dentro del Gantt
+        const tables = ganttRef.current.querySelectorAll('table');
+        tables.forEach(table => {
           // Ocultar headers From y To (columnas 2 y 3)
-          const headers = table.querySelectorAll('thead th');
-          if (headers[1]) headers[1].style.display = 'none';
-          if (headers[2]) headers[2].style.display = 'none';
+          const headers = table.querySelectorAll('thead tr:first-child th, thead tr th');
+          if (headers.length > 0) {
+            if (headers[1]) {
+              headers[1].style.display = 'none';
+              headers[1].style.width = '0';
+              headers[1].style.visibility = 'hidden';
+            }
+            if (headers[2]) {
+              headers[2].style.display = 'none';
+              headers[2].style.width = '0';
+              headers[2].style.visibility = 'hidden';
+            }
+          }
           
-          // Ocultar celdas From y To
+          // Ocultar celdas From y To en el tbody
           const rows = table.querySelectorAll('tbody tr');
           rows.forEach(row => {
             const cells = row.querySelectorAll('td');
-            if (cells[1]) cells[1].style.display = 'none';
-            if (cells[2]) cells[2].style.display = 'none';
+            if (cells.length > 0) {
+              if (cells[1]) {
+                cells[1].style.display = 'none';
+                cells[1].style.width = '0';
+                cells[1].style.visibility = 'hidden';
+              }
+              if (cells[2]) {
+                cells[2].style.display = 'none';
+                cells[2].style.width = '0';
+                cells[2].style.visibility = 'hidden';
+              }
+            }
           });
-        }
+        });
       };
       
-      // Ejecutar después de un pequeño delay para asegurar que el DOM está listo
+      // Ejecutar múltiples veces para asegurar que se aplique
       setTimeout(hideColumns, 100);
+      setTimeout(hideColumns, 500);
+      setTimeout(hideColumns, 1000);
+      
+      // Observar cambios en el DOM para re-aplicar cuando sea necesario
+      const observer = new MutationObserver(hideColumns);
+      observer.observe(ganttRef.current, { childList: true, subtree: true });
+      
+      return () => observer.disconnect();
     }
   }, [tasks, viewMode]);
   // Función para formatear fechas a DD/MM/YYYY
