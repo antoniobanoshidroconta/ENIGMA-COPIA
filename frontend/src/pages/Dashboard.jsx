@@ -162,13 +162,13 @@ const Dashboard = () => {
 
       {/* Alertas */}
       {kpis.alerts && kpis.alerts.length > 0 && (
-        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5 overflow-hidden">
+        <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-5">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <AlertCircle className="text-yellow-400" size={24} />
             Alertas y Notificaciones
             <span className="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">{kpis.alerts.length}</span>
           </h2>
-          <div className="space-y-2 max-h-96 overflow-y-auto overflow-x-hidden">
+          <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
             {kpis.alerts.map((alert, index) => {
               const iconConfig = {
                 critical: { icon: XCircle, color: 'text-red-400', bg: 'bg-red-900/30', border: 'border-red-700' },
@@ -179,12 +179,12 @@ const Dashboard = () => {
               const Icon = config.icon;
 
               return (
-                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-3 flex items-start gap-3 w-full min-w-0`}>
-                  <Icon className={`${config.color} flex-shrink-0`} size={20} />
+                <div key={index} className={`${config.bg} border ${config.border} rounded-lg p-4 flex flex-col sm:flex-row items-start gap-3`}>
+                  <Icon className={`${config.color} flex-shrink-0 mt-0.5`} size={20} />
                   <div className="flex-1 min-w-0">
-                    <span className="text-gray-300 break-words block">{alert.message}</span>
+                    <p className="text-gray-200 text-sm leading-relaxed break-words">{alert.message}</p>
                   </div>
-                  <span className="text-xs text-gray-500 uppercase flex-shrink-0 whitespace-nowrap">{alert.category}</span>
+                  <span className="text-xs text-gray-500 uppercase tracking-wide flex-shrink-0 bg-gray-800/50 px-2 py-1 rounded">{alert.category}</span>
                 </div>
               );
             })}
