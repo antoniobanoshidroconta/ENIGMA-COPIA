@@ -174,6 +174,18 @@ frontend:
         agent: "main"
         comment: "Verificado con screenshots - UI funciona correctamente, pestañas se muestran bien, formulario de carga visible"
 
+  - task: "Filtros de Atributos - UI Compras y Stock"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Compras.jsx, /app/frontend/src/pages/StockBalance.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Añadidos 3 filtros dropdown para Attribute1/2/3 en páginas de Compras y Stock Balance. Los filtros se cargan dinámicamente desde el backend (/api/purchase_lines/attributes y /api/stock/attributes). Botón de limpiar filtros incluido. StockBalance refactorizado para usar datos reales del endpoint /api/stock en lugar de mock local."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
