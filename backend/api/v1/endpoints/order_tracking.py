@@ -704,7 +704,11 @@ async def merge_delivery_lines(
                 "merged_by": merged_by,
                 "merge_reason": merge_reason,
                 "merged_at": datetime.now(timezone.utc).isoformat()
-
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error uniendo líneas: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/order_tracking/{order_id}/split_lines")
