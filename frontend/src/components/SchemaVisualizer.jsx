@@ -159,28 +159,28 @@ const initialNodes = [
 
 const initialEdges = [
   // Relaciones Pedidos de Venta
-  { id: 'e1-2', source: 'FACOrder', target: 'FACOrderSL', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#3b82f6' } },
-  { id: 'e1-3', source: 'FACOrder', target: 'FACCustomer', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' } },
-  { id: 'e2-11', source: 'FACOrderSL', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+  { id: 'e1-2', source: 'FACOrder', target: 'FACOrderSL', type: 'custom', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#3b82f6' }, data: { relationship: 'IDOrder', sourceTable: 'FACOrder', targetTable: 'FACOrderSL' } },
+  { id: 'e1-3', source: 'FACOrder', target: 'FACCustomer', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' }, data: { relationship: 'IDCustomer', sourceTable: 'FACOrder', targetTable: 'FACCustomer' } },
+  { id: 'e2-11', source: 'FACOrderSL', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' }, data: { relationship: 'IDArticle', sourceTable: 'FACOrderSL', targetTable: 'GENArticle' } },
 
   // Relaciones Órdenes de Fabricación
-  { id: 'e4-5', source: 'CPRManufacturingOrder', target: 'CPRMOLine', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f59e0b' } },
-  { id: 'e4-11', source: 'CPRManufacturingOrder', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
-  { id: 'e4-2', source: 'CPRManufacturingOrder', target: 'FACOrderSL', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#60a5fa', strokeDasharray: '5,5' } },
+  { id: 'e4-5', source: 'CPRManufacturingOrder', target: 'CPRMOLine', type: 'custom', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f59e0b' }, data: { relationship: 'IDManufacturingOrder', sourceTable: 'CPRManufacturingOrder', targetTable: 'CPRMOLine' } },
+  { id: 'e4-11', source: 'CPRManufacturingOrder', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' }, data: { relationship: 'IDArticle', sourceTable: 'CPRManufacturingOrder', targetTable: 'GENArticle' } },
+  { id: 'e4-2', source: 'CPRManufacturingOrder', target: 'FACOrderSL', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#60a5fa', strokeDasharray: '5,5' }, data: { relationship: 'IDOrderLine', sourceTable: 'CPRManufacturingOrder', targetTable: 'FACOrderSL' } },
 
   // Relaciones Compras
-  { id: 'e6-7', source: 'PURPurchaseOrder', target: 'PURPurchaseLine', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#10b981' } },
-  { id: 'e6-8', source: 'PURPurchaseOrder', target: 'PURSupplier', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' } },
-  { id: 'e7-11', source: 'PURPurchaseLine', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+  { id: 'e6-7', source: 'PURPurchaseOrder', target: 'PURPurchaseLine', type: 'custom', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#10b981' }, data: { relationship: 'IDOrder', sourceTable: 'PURPurchaseOrder', targetTable: 'PURPurchaseLine' } },
+  { id: 'e6-8', source: 'PURPurchaseOrder', target: 'PURSupplier', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' }, data: { relationship: 'IDSupplier', sourceTable: 'PURPurchaseOrder', targetTable: 'PURSupplier' } },
+  { id: 'e7-11', source: 'PURPurchaseLine', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' }, data: { relationship: 'IDArticle', sourceTable: 'PURPurchaseLine', targetTable: 'GENArticle' } },
 
   // Relaciones Stock
-  { id: 'e9-10', source: 'STKStock', target: 'STKWarehouse', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#06b6d4' } },
-  { id: 'e9-11', source: 'STKStock', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+  { id: 'e9-10', source: 'STKStock', target: 'STKWarehouse', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#06b6d4' }, data: { relationship: 'IDWarehouse', sourceTable: 'STKStock', targetTable: 'STKWarehouse' } },
+  { id: 'e9-11', source: 'STKStock', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' }, data: { relationship: 'IDArticle', sourceTable: 'STKStock', targetTable: 'GENArticle' } },
 
   // Relaciones Estructuras
-  { id: 'e12-13', source: 'CPRStructure', target: 'CPRStructureComponent', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f97316' } },
-  { id: 'e12-11', source: 'CPRStructure', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
-  { id: 'e13-11', source: 'CPRStructureComponent', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899', strokeDasharray: '5,5' } },
+  { id: 'e12-13', source: 'CPRStructure', target: 'CPRStructureComponent', type: 'custom', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f97316' }, data: { relationship: 'IDStructure', sourceTable: 'CPRStructure', targetTable: 'CPRStructureComponent' } },
+  { id: 'e12-11', source: 'CPRStructure', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' }, data: { relationship: 'IDArticle', sourceTable: 'CPRStructure', targetTable: 'GENArticle' } },
+  { id: 'e13-11', source: 'CPRStructureComponent', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899', strokeDasharray: '5,5' }, data: { relationship: 'IDArticleComponent', sourceTable: 'CPRStructureComponent', targetTable: 'GENArticle' } },
 ];
 
 const SchemaVisualizer = () => {
