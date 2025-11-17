@@ -149,68 +149,76 @@ const Planner = () => {
         </div>
       </div>
 
-      {/* Gantt View */}
+      {/* Gantt Chart View */}
       <div className="glass-effect p-6 rounded-2xl" data-testid="gantt-view">
         <div className="flex items-center gap-3 mb-6">
           <CalendarIcon size={24} className="text-[#64A70B]" />
-          <h2 className="text-xl font-semibold">
-            Vista de Gantt - {viewType === "manufacturing" ? "Fabricación" : viewType === "sales" ? "Ventas" : "Compras"}
-          </h2>
+          <h2 className="text-xl font-semibold">Cronograma de Producción</h2>
         </div>
 
         {loading ? (
-          <div className="text-center py-12 text-gray-400 animate-pulse">Cargando datos...</div>
-        ) : ganttData && ganttData.tasks.length > 0 ? (
-          <div className="space-y-3 overflow-x-auto" data-testid="gantt-tasks">
-            <div className="min-w-[800px]">
-              {/* Header */}
-              <div className="grid grid-cols-12 gap-4 pb-3 border-b border-gray-700 text-sm text-gray-400 font-semibold">
-                <div className="col-span-4">Tarea</div>
-                <div className="col-span-2">Inicio</div>
-                <div className="col-span-2">Fin</div>
-                <div className="col-span-2">Progreso</div>
-                <div className="col-span-2">Estado</div>
-              </div>
-
-              {/* Tasks */}
-              {ganttData.tasks.slice(0, 20).map((task, index) => (
-                <div
-                  key={task.id}
-                  className={`grid grid-cols-12 gap-4 py-4 border-b border-gray-800 hover:bg-gray-800/50 transition-colors ${
-                    task.priority ? getPriorityColor(task.priority) : ""
-                  } border-l-4 pl-4`}
-                  data-testid={`task-${index}`}
-                >
-                  <div className="col-span-4">
-                    <p className="font-medium text-sm">{task.name}</p>
-                    <p className="text-xs text-gray-500 mt-1">{task.id}</p>
-                  </div>
-                  <div className="col-span-2 text-sm text-gray-400">{task.start}</div>
-                  <div className="col-span-2 text-sm text-gray-400">{task.end}</div>
-                  <div className="col-span-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 bg-gray-700 rounded-full h-2 overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-[#003E51] to-[#64A70B] transition-all"
-                          style={{ width: `${task.progress}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-xs text-gray-400">{task.progress}%</span>
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(task.status)}`}>
-                      {task.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="text-center py-12 text-gray-400 animate-pulse">Cargando cronograma...</div>
+        ) : ganttData && ganttData.tasks && ganttData.tasks.length > 0 ? (
+          <div className="gantt-wrapper bg-white rounded-lg p-4" data-testid="gantt-chart">
+            <GanttChartComponent tasks={ganttData.tasks} viewMode={viewMode} />
           </div>
         ) : (
-          <div className="text-center py-12 text-gray-400">No hay datos disponibles</div>
+          <div className="text-center py-12 text-gray-400">No hay órdenes de fabricación activas</div>
         )}
       </div>
+
+      {/* Checkpoints Details */}
+      {ganttData && ganttData.tasks && ganttData.tasks.length > 0 && (
+        <div className="glass-effect p-6 rounded-2xl">
+          <h3 className="text-xl font-semibold mb-4">Checkpoints de Órdenes</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-700">
+                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Orden</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Descripción</th>
+                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Material Listo</th>
+                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Listo Fabricar</th>
+                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Progreso</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ganttData.tasks.slice(0, 10).map((task, index) => (
+                  <tr key={task.id} className="border-b border-gray-800 hover:bg-gray-800/50">
+                    <td className="py-3 px-4 font-mono text-sm">{task.name}</td>
+                    <td className="py-3 px-4 text-sm text-gray-300">{task.description}</td>
+                    <td className="py-3 px-4 text-center">
+                      {task.checkpoints[0].is_ready ? (
+                        <CheckCircle2 className="inline text-green-500" size={20} />
+                      ) : (
+                        <Clock className="inline text-yellow-500" size={20} />
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      {task.checkpoints[1].is_ready ? (
+                        <CheckCircle2 className="inline text-blue-500" size={20} />
+                      ) : (
+                        <Clock className="inline text-gray-500" size={20} />
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <div className="w-20 bg-gray-700 rounded-full h-2">
+                          <div
+                            className="bg-gradient-to-r from-[#003E51] to-[#64A70B] h-2 rounded-full"
+                            style={{ width: `${task.progress}%` }}
+                          ></div>
+                        </div>
+                        <span className="text-sm">{task.progress}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
