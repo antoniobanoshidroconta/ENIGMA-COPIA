@@ -16,15 +16,16 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
   const ganttTasks = tasks.map((task) => {
     const startDate = new Date(task.start);
     const endDate = new Date(task.end);
+    const dateRange = `(${formatDate(task.start)} - ${formatDate(task.end)})`;
     
     return {
       id: task.id,
-      name: task.name,
+      name: `${task.name} ${dateRange}`,
       start: startDate,
       end: endDate,
       progress: task.progress,
       type: "task",
-      project: `${formatDate(task.start)} → ${formatDate(task.end)}`,
+      project: task.article_code || "",
       dependencies: task.dependencies || [],
       styles: getTaskStyles(task.status, task.priority)
     };
