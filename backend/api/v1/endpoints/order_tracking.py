@@ -645,6 +645,13 @@ async def split_delivery_line(
                 "created_at": datetime.now(timezone.utc).isoformat()
             })
         
+        # Guardar en caché temporal (en producción sería BD)
+        if order_id not in _split_lines_cache:
+            _split_lines_cache[order_id] = []
+        _split_lines_cache[order_id].extend(new_lines)
+        
+        logger.info(f"Líneas partidas guardadas en caché: {len(new_lines)} nuevas líneas para pedido {order_id}")
+        
         return {
             "success": True,
             "message": f"Línea dividida en {len(split_quantities)} partes",
