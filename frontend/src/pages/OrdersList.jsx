@@ -231,6 +231,12 @@ const OrdersList = () => {
                       {order.tipo_pedido === 'obra' ? 'OBRA' : 'DIA/DIA'}
                     </span>
                   </td>
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-2">
+                      <User size={16} className="text-gray-400" />
+                      <span className="text-sm text-gray-300">{order.responsible_manager || 'Sin asignar'}</span>
+                    </div>
+                  </td>
                   <td className="py-3 px-4 text-center">
                     <span className={`${getStatusColor(order.status)} text-white px-3 py-1 rounded-full text-xs font-medium`}>
                       {order.status_label}
