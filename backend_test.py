@@ -780,6 +780,659 @@ ART0002,50"""
             self.log_test("CSV Analysis - Non-CSV File", False, f"Exception: {str(e)}")
             return False
 
+    def test_purchase_lines_attributes(self) -> bool:
+        """Test GET /api/purchase_lines/attributes endpoint"""
+        try:
+            print(f"\n🔍 Testing purchase lines attributes endpoint...")
+            response = self.session.get(f"{API_BASE}/purchase_lines/attributes", timeout=30)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    attributes_data = data["data"]
+                    
+                    # Validate structure
+                    required_fields = ["attribute1", "attribute2", "attribute3"]
+                    missing_fields = [f for f in required_fields if f not in attributes_data]
+                    if missing_fields:
+                        self.log_test(
+                            "Purchase Lines Attributes", 
+                            False, 
+                            f"Missing fields: {missing_fields}",
+                            {"response": attributes_data}
+                        )
+                        return False
+                    
+                    # Validate expected values
+                    expected_attr1 = ["Material-A", "Material-B", "Material-C", "Material-D"]
+                    expected_attr2 = ["Familia-X", "Familia-Y", "Familia-Z"]
+                    expected_attr3 = ["Serie-1", "Serie-2", "Serie-3", "Serie-4"]
+                    
+                    attr1_values = attributes_data["attribute1"]
+                    attr2_values = attributes_data["attribute2"]
+                    attr3_values = attributes_data["attribute3"]
+                    
+                    # Check if arrays are sorted and contain expected values
+                    if not all(val in expected_attr1 for val in attr1_values):
+                        self.log_test(
+                            "Purchase Lines Attributes", 
+                            False, 
+                            f"Unexpected attribute1 values: {attr1_values}",
+                            {"expected": expected_attr1}
+                        )
+                        return False
+                    
+                    if not all(val in expected_attr2 for val in attr2_values):
+                        self.log_test(
+                            "Purchase Lines Attributes", 
+                            False, 
+                            f"Unexpected attribute2 values: {attr2_values}",
+                            {"expected": expected_attr2}
+                        )
+                        return False
+                    
+                    if not all(val in expected_attr3 for val in attr3_values):
+                        self.log_test(
+                            "Purchase Lines Attributes", 
+                            False, 
+                            f"Unexpected attribute3 values: {attr3_values}",
+                            {"expected": expected_attr3}
+                        )
+                        return False
+                    
+                    # Check if arrays are sorted
+                    if attr1_values != sorted(attr1_values):
+                        self.log_test(
+                            "Purchase Lines Attributes", 
+                            False, 
+                            f"attribute1 values not sorted: {attr1_values}"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Purchase Lines Attributes", 
+                        True, 
+                        f"Attributes OK - attr1: {len(attr1_values)}, attr2: {len(attr2_values)}, attr3: {len(attr3_values)} values"
+                    )
+                    return True
+                    
+                else:
+                    self.log_test("Purchase Lines Attributes", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Purchase Lines Attributes", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("Purchase Lines Attributes", False, f"Exception: {str(e)}")
+            return False
+
+    def test_stock_attributes(self) -> bool:
+        """Test GET /api/stock/attributes endpoint"""
+        try:
+            print(f"\n🔍 Testing stock attributes endpoint...")
+            response = self.session.get(f"{API_BASE}/stock/attributes", timeout=30)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    attributes_data = data["data"]
+                    
+                    # Validate structure
+                    required_fields = ["attribute1", "attribute2", "attribute3"]
+                    missing_fields = [f for f in required_fields if f not in attributes_data]
+                    if missing_fields:
+                        self.log_test(
+                            "Stock Attributes", 
+                            False, 
+                            f"Missing fields: {missing_fields}",
+                            {"response": attributes_data}
+                        )
+                        return False
+                    
+                    # Validate expected values
+                    expected_attr1 = ["Material-A", "Material-B", "Material-C", "Material-D"]
+                    expected_attr2 = ["Familia-X", "Familia-Y", "Familia-Z"]
+                    expected_attr3 = ["Serie-1", "Serie-2", "Serie-3", "Serie-4"]
+                    
+                    attr1_values = attributes_data["attribute1"]
+                    attr2_values = attributes_data["attribute2"]
+                    attr3_values = attributes_data["attribute3"]
+                    
+                    # Check if arrays contain expected values
+                    if not all(val in expected_attr1 for val in attr1_values):
+                        self.log_test(
+                            "Stock Attributes", 
+                            False, 
+                            f"Unexpected attribute1 values: {attr1_values}",
+                            {"expected": expected_attr1}
+                        )
+                        return False
+                    
+                    if not all(val in expected_attr2 for val in attr2_values):
+                        self.log_test(
+                            "Stock Attributes", 
+                            False, 
+                            f"Unexpected attribute2 values: {attr2_values}",
+                            {"expected": expected_attr2}
+                        )
+                        return False
+                    
+                    if not all(val in expected_attr3 for val in attr3_values):
+                        self.log_test(
+                            "Stock Attributes", 
+                            False, 
+                            f"Unexpected attribute3 values: {attr3_values}",
+                            {"expected": expected_attr3}
+                        )
+                        return False
+                    
+                    # Check if arrays are sorted
+                    if attr1_values != sorted(attr1_values):
+                        self.log_test(
+                            "Stock Attributes", 
+                            False, 
+                            f"attribute1 values not sorted: {attr1_values}"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Stock Attributes", 
+                        True, 
+                        f"Attributes OK - attr1: {len(attr1_values)}, attr2: {len(attr2_values)}, attr3: {len(attr3_values)} values"
+                    )
+                    return True
+                    
+                else:
+                    self.log_test("Stock Attributes", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Stock Attributes", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("Stock Attributes", False, f"Exception: {str(e)}")
+            return False
+
+    def test_purchase_lines_filters(self) -> bool:
+        """Test GET /api/purchase_lines with attribute filters"""
+        try:
+            print(f"\n🔍 Testing purchase lines with attribute filters...")
+            
+            # Test 1: No filters - should return all lines
+            response = self.session.get(f"{API_BASE}/purchase_lines", timeout=30)
+            if response.status_code != 200:
+                self.log_test(
+                    "Purchase Lines Filters - No Filter", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            data = response.json()
+            if not data.get("success") or "data" not in data:
+                self.log_test("Purchase Lines Filters - No Filter", False, "Invalid response format", data)
+                return False
+            
+            all_lines = data["data"]["lines"]
+            total_lines = len(all_lines)
+            
+            if total_lines == 0:
+                self.log_test("Purchase Lines Filters - No Filter", False, "No purchase lines found")
+                return False
+            
+            self.log_test(
+                "Purchase Lines Filters - No Filter", 
+                True, 
+                f"Retrieved {total_lines} purchase lines"
+            )
+            
+            # Test 2: Filter by attribute1=Material-A
+            response = self.session.get(f"{API_BASE}/purchase_lines?attribute1=Material-A", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_lines = data["data"]["lines"]
+                    
+                    # Verify all lines have attribute1=Material-A
+                    invalid_lines = [l for l in filtered_lines if l.get("Attribute1") != "Material-A"]
+                    if invalid_lines:
+                        self.log_test(
+                            "Purchase Lines Filters - Attribute1", 
+                            False, 
+                            f"Found {len(invalid_lines)} lines not matching attribute1=Material-A"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Purchase Lines Filters - Attribute1", 
+                        True, 
+                        f"Filter attribute1=Material-A returned {len(filtered_lines)} lines"
+                    )
+                else:
+                    self.log_test("Purchase Lines Filters - Attribute1", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Purchase Lines Filters - Attribute1", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 3: Filter by attribute2=Familia-X
+            response = self.session.get(f"{API_BASE}/purchase_lines?attribute2=Familia-X", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_lines = data["data"]["lines"]
+                    
+                    # Verify all lines have attribute2=Familia-X
+                    invalid_lines = [l for l in filtered_lines if l.get("Attribute2") != "Familia-X"]
+                    if invalid_lines:
+                        self.log_test(
+                            "Purchase Lines Filters - Attribute2", 
+                            False, 
+                            f"Found {len(invalid_lines)} lines not matching attribute2=Familia-X"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Purchase Lines Filters - Attribute2", 
+                        True, 
+                        f"Filter attribute2=Familia-X returned {len(filtered_lines)} lines"
+                    )
+                else:
+                    self.log_test("Purchase Lines Filters - Attribute2", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Purchase Lines Filters - Attribute2", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 4: Filter by attribute3=Serie-1
+            response = self.session.get(f"{API_BASE}/purchase_lines?attribute3=Serie-1", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_lines = data["data"]["lines"]
+                    
+                    # Verify all lines have attribute3=Serie-1
+                    invalid_lines = [l for l in filtered_lines if l.get("Attribute3") != "Serie-1"]
+                    if invalid_lines:
+                        self.log_test(
+                            "Purchase Lines Filters - Attribute3", 
+                            False, 
+                            f"Found {len(invalid_lines)} lines not matching attribute3=Serie-1"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Purchase Lines Filters - Attribute3", 
+                        True, 
+                        f"Filter attribute3=Serie-1 returned {len(filtered_lines)} lines"
+                    )
+                else:
+                    self.log_test("Purchase Lines Filters - Attribute3", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Purchase Lines Filters - Attribute3", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 5: Combined filters - attribute1=Material-B&attribute2=Familia-Y
+            response = self.session.get(f"{API_BASE}/purchase_lines?attribute1=Material-B&attribute2=Familia-Y", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_lines = data["data"]["lines"]
+                    
+                    # Verify all lines match both filters
+                    invalid_lines = [
+                        l for l in filtered_lines 
+                        if l.get("Attribute1") != "Material-B" or l.get("Attribute2") != "Familia-Y"
+                    ]
+                    if invalid_lines:
+                        self.log_test(
+                            "Purchase Lines Filters - Combined", 
+                            False, 
+                            f"Found {len(invalid_lines)} lines not matching combined filters"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Purchase Lines Filters - Combined", 
+                        True, 
+                        f"Combined filters returned {len(filtered_lines)} lines"
+                    )
+                else:
+                    self.log_test("Purchase Lines Filters - Combined", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Purchase Lines Filters - Combined", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            return True
+                
+        except Exception as e:
+            self.log_test("Purchase Lines Filters", False, f"Exception: {str(e)}")
+            return False
+
+    def test_stock_filters(self) -> bool:
+        """Test GET /api/stock with attribute filters"""
+        try:
+            print(f"\n🔍 Testing stock with attribute filters...")
+            
+            # Test 1: No filters - should return all stock
+            response = self.session.get(f"{API_BASE}/stock", timeout=30)
+            if response.status_code != 200:
+                self.log_test(
+                    "Stock Filters - No Filter", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            data = response.json()
+            if not data.get("success") or "data" not in data:
+                self.log_test("Stock Filters - No Filter", False, "Invalid response format", data)
+                return False
+            
+            all_stock = data["data"]["stock"]
+            total_stock = len(all_stock)
+            
+            if total_stock == 0:
+                self.log_test("Stock Filters - No Filter", False, "No stock items found")
+                return False
+            
+            self.log_test(
+                "Stock Filters - No Filter", 
+                True, 
+                f"Retrieved {total_stock} stock items"
+            )
+            
+            # Test 2: Filter by attribute1=Material-C
+            response = self.session.get(f"{API_BASE}/stock?attribute1=Material-C", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_stock = data["data"]["stock"]
+                    
+                    # Verify all items have attribute1=Material-C
+                    invalid_items = [s for s in filtered_stock if s.get("Attribute1") != "Material-C"]
+                    if invalid_items:
+                        self.log_test(
+                            "Stock Filters - Attribute1", 
+                            False, 
+                            f"Found {len(invalid_items)} items not matching attribute1=Material-C"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Stock Filters - Attribute1", 
+                        True, 
+                        f"Filter attribute1=Material-C returned {len(filtered_stock)} items"
+                    )
+                else:
+                    self.log_test("Stock Filters - Attribute1", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Stock Filters - Attribute1", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 3: Filter by attribute2=Familia-Z
+            response = self.session.get(f"{API_BASE}/stock?attribute2=Familia-Z", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_stock = data["data"]["stock"]
+                    
+                    # Verify all items have attribute2=Familia-Z
+                    invalid_items = [s for s in filtered_stock if s.get("Attribute2") != "Familia-Z"]
+                    if invalid_items:
+                        self.log_test(
+                            "Stock Filters - Attribute2", 
+                            False, 
+                            f"Found {len(invalid_items)} items not matching attribute2=Familia-Z"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Stock Filters - Attribute2", 
+                        True, 
+                        f"Filter attribute2=Familia-Z returned {len(filtered_stock)} items"
+                    )
+                else:
+                    self.log_test("Stock Filters - Attribute2", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Stock Filters - Attribute2", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 4: Filter by attribute3=Serie-2
+            response = self.session.get(f"{API_BASE}/stock?attribute3=Serie-2", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_stock = data["data"]["stock"]
+                    
+                    # Verify all items have attribute3=Serie-2
+                    invalid_items = [s for s in filtered_stock if s.get("Attribute3") != "Serie-2"]
+                    if invalid_items:
+                        self.log_test(
+                            "Stock Filters - Attribute3", 
+                            False, 
+                            f"Found {len(invalid_items)} items not matching attribute3=Serie-2"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Stock Filters - Attribute3", 
+                        True, 
+                        f"Filter attribute3=Serie-2 returned {len(filtered_stock)} items"
+                    )
+                else:
+                    self.log_test("Stock Filters - Attribute3", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Stock Filters - Attribute3", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test 5: Triple combined filters - attribute1=Material-A&attribute2=Familia-X&attribute3=Serie-1
+            response = self.session.get(f"{API_BASE}/stock?attribute1=Material-A&attribute2=Familia-X&attribute3=Serie-1", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    filtered_stock = data["data"]["stock"]
+                    
+                    # Verify all items match all three filters
+                    invalid_items = [
+                        s for s in filtered_stock 
+                        if (s.get("Attribute1") != "Material-A" or 
+                            s.get("Attribute2") != "Familia-X" or 
+                            s.get("Attribute3") != "Serie-1")
+                    ]
+                    if invalid_items:
+                        self.log_test(
+                            "Stock Filters - Triple Combined", 
+                            False, 
+                            f"Found {len(invalid_items)} items not matching all three filters"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "Stock Filters - Triple Combined", 
+                        True, 
+                        f"Triple combined filters returned {len(filtered_stock)} items"
+                    )
+                else:
+                    self.log_test("Stock Filters - Triple Combined", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Stock Filters - Triple Combined", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            return True
+                
+        except Exception as e:
+            self.log_test("Stock Filters", False, f"Exception: {str(e)}")
+            return False
+
+    def test_attribute_data_validation(self) -> bool:
+        """Test that purchase lines and stock items include attribute fields"""
+        try:
+            print(f"\n🔍 Testing attribute data validation...")
+            
+            # Test purchase lines include attributes
+            response = self.session.get(f"{API_BASE}/purchase_lines", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    lines = data["data"]["lines"]
+                    if lines:
+                        sample_line = lines[0]
+                        required_attrs = ["Attribute1", "Attribute2", "Attribute3"]
+                        missing_attrs = [attr for attr in required_attrs if attr not in sample_line]
+                        
+                        if missing_attrs:
+                            self.log_test(
+                                "Attribute Data Validation - Purchase Lines", 
+                                False, 
+                                f"Purchase lines missing attributes: {missing_attrs}",
+                                {"sample_line_keys": list(sample_line.keys())}
+                            )
+                            return False
+                        
+                        # Validate attribute values are from expected sets
+                        expected_values = {
+                            "Attribute1": ["Material-A", "Material-B", "Material-C", "Material-D"],
+                            "Attribute2": ["Familia-X", "Familia-Y", "Familia-Z"],
+                            "Attribute3": ["Serie-1", "Serie-2", "Serie-3", "Serie-4"]
+                        }
+                        
+                        for attr, expected in expected_values.items():
+                            if sample_line[attr] not in expected:
+                                self.log_test(
+                                    "Attribute Data Validation - Purchase Lines", 
+                                    False, 
+                                    f"Invalid {attr} value: {sample_line[attr]}, expected one of {expected}"
+                                )
+                                return False
+                        
+                        self.log_test(
+                            "Attribute Data Validation - Purchase Lines", 
+                            True, 
+                            f"Purchase lines include valid attributes: {sample_line['Attribute1']}, {sample_line['Attribute2']}, {sample_line['Attribute3']}"
+                        )
+                    else:
+                        self.log_test("Attribute Data Validation - Purchase Lines", False, "No purchase lines found")
+                        return False
+                else:
+                    self.log_test("Attribute Data Validation - Purchase Lines", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Attribute Data Validation - Purchase Lines", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            # Test stock items include attributes
+            response = self.session.get(f"{API_BASE}/stock", timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    stock_items = data["data"]["stock"]
+                    if stock_items:
+                        sample_item = stock_items[0]
+                        required_attrs = ["Attribute1", "Attribute2", "Attribute3"]
+                        missing_attrs = [attr for attr in required_attrs if attr not in sample_item]
+                        
+                        if missing_attrs:
+                            self.log_test(
+                                "Attribute Data Validation - Stock", 
+                                False, 
+                                f"Stock items missing attributes: {missing_attrs}",
+                                {"sample_item_keys": list(sample_item.keys())}
+                            )
+                            return False
+                        
+                        # Validate attribute values are from expected sets
+                        expected_values = {
+                            "Attribute1": ["Material-A", "Material-B", "Material-C", "Material-D"],
+                            "Attribute2": ["Familia-X", "Familia-Y", "Familia-Z"],
+                            "Attribute3": ["Serie-1", "Serie-2", "Serie-3", "Serie-4"]
+                        }
+                        
+                        for attr, expected in expected_values.items():
+                            if sample_item[attr] not in expected:
+                                self.log_test(
+                                    "Attribute Data Validation - Stock", 
+                                    False, 
+                                    f"Invalid {attr} value: {sample_item[attr]}, expected one of {expected}"
+                                )
+                                return False
+                        
+                        self.log_test(
+                            "Attribute Data Validation - Stock", 
+                            True, 
+                            f"Stock items include valid attributes: {sample_item['Attribute1']}, {sample_item['Attribute2']}, {sample_item['Attribute3']}"
+                        )
+                    else:
+                        self.log_test("Attribute Data Validation - Stock", False, "No stock items found")
+                        return False
+                else:
+                    self.log_test("Attribute Data Validation - Stock", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "Attribute Data Validation - Stock", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+            
+            return True
+                
+        except Exception as e:
+            self.log_test("Attribute Data Validation", False, f"Exception: {str(e)}")
+            return False
+
     def run_all_tests(self):
         """Run all backend tests"""
         print("=" * 60)
