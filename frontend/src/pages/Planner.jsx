@@ -33,28 +33,20 @@ const Planner = () => {
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "COMPLETED":
-      case "DELIVERED":
-      case "RECEIVED":
-        return "bg-green-500";
-      case "IN_PROGRESS":
-      case "SHIPPED":
-      case "CONFIRMED":
-        return "bg-blue-500";
-      case "PLANNED":
-      case "PENDING":
-        return "bg-yellow-500";
+  const handleViewModeChange = (mode) => {
+    switch (mode) {
+      case "day":
+        setViewMode(ViewMode.Day);
+        break;
+      case "week":
+        setViewMode(ViewMode.Week);
+        break;
+      case "month":
+        setViewMode(ViewMode.Month);
+        break;
       default:
-        return "bg-gray-500";
+        setViewMode(ViewMode.Month);
     }
-  };
-
-  const getPriorityColor = (priority) => {
-    if (priority === "HIGH") return "border-red-500";
-    if (priority === "LOW") return "border-green-500";
-    return "border-gray-500";
   };
 
   return (
