@@ -4,8 +4,11 @@ from fastapi import APIRouter, HTTPException, Query
 from typing import Dict, Any
 import logging
 import os
+from dotenv import load_dotenv
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from .kpis import get_mock_data
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
