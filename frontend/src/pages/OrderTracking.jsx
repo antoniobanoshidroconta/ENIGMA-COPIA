@@ -510,6 +510,49 @@ const OrderTracking = () => {
         </div>
       )}
 
+      {/* Comentarios */}
+      <div className="glass-effect p-6 rounded-2xl">
+        <div className="flex items-center gap-2 mb-4">
+          <MessageSquare className="text-blue-400" size={24} />
+          <h2 className="text-xl font-semibold">Comentarios del Pedido</h2>
+        </div>
+        
+        {/* Área de comentarios existentes */}
+        <div className="space-y-3 max-h-64 overflow-y-auto mb-4 p-4 bg-gray-900/50 rounded-lg">
+          {tracking.comments && tracking.comments.length > 0 ? (
+            tracking.comments.map((comment, index) => (
+              <div key={index} className="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-sm font-medium text-blue-400">{comment.author || 'Sistema'}</span>
+                  <span className="text-xs text-gray-500">{new Date(comment.date).toLocaleString('es-ES')}</span>
+                </div>
+                <p className="text-sm text-gray-300 whitespace-pre-wrap">{comment.text}</p>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-gray-500 text-center py-4">
+              No hay comentarios aún. Agrega el primero para documentar el estado del pedido.
+            </p>
+          )}
+        </div>
+
+        {/* Input para nuevo comentario */}
+        <div className="flex gap-2">
+          <textarea
+            placeholder="Escribe un comentario sobre el estado del pedido..."
+            className="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            rows="3"
+          />
+          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors self-end">
+            <Send size={18} />
+            Enviar
+          </button>
+        </div>
+        <p className="text-xs text-gray-500 mt-2">
+          💡 Los comentarios serán analizados por IA para determinar el estado real del pedido
+        </p>
+      </div>
+
       {/* History */}
       {tracking.history && tracking.history.length > 0 && (
         <div className="glass-effect p-6 rounded-2xl" data-testid="history-section">
