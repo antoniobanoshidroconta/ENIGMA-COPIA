@@ -137,9 +137,18 @@ const AdminNew = () => {
   return (
     <div className="space-y-8 fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2">Panel de Administración</h1>
-        <p className="text-gray-400">Gestión de usuarios, roles y permisos</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-bold mb-2">Panel de Administración</h1>
+          <p className="text-gray-400">Gestión de usuarios, roles y permisos</p>
+        </div>
+        <a
+          href="/admin/schema"
+          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all"
+        >
+          <Database size={18} />
+          Ver Esquema BD
+        </a>
       </div>
 
       {/* Stats */}
