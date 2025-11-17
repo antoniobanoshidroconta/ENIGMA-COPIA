@@ -1,0 +1,82 @@
+/* Estilos personalizados para Gantt Chart */
+
+.gantt-container {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.gantt-wrapper {
+  min-height: 400px;
+}
+
+/* Personalización de colores de gantt-task-react */
+._3diLp {
+  /* Grid background */
+  background-color: #f9fafb !important;
+}
+
+._1b0IJ {
+  /* Task list header */
+  background-color: #f3f4f6 !important;
+  color: #1f2937 !important;
+  font-weight: 600 !important;
+}
+
+._1GUEA {
+  /* Task list cell */
+  color: #374151 !important;
+  font-size: 13px !important;
+}
+
+/* Barra de tarea hover */
+._31ERP:hover {
+  opacity: 0.9 !important;
+  cursor: pointer !important;
+}
+
+/* Tooltip personalizado */
+._2rXNs {
+  background-color: #1f2937 !important;
+  color: white !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+}
+
+/* Grid lines */
+._1pEQo {
+  stroke: #e5e7eb !important;
+}
+
+/* Today line */
+._3TDDi {
+  stroke: #64A70B !important;
+  stroke-width: 2 !important;
+}
+
+/* Arrow dependencies */
+._2ik6A {
+  stroke: #64A70B !important;
+  stroke-width: 1.5 !important;
+}
+
+/* Scrollbar personalizado */
+.gantt-container::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.gantt-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.gantt-container::-webkit-scrollbar-thumb {
+  background: #64A70B;
+  border-radius: 4px;
+}
+
+.gantt-container::-webkit-scrollbar-thumb:hover {
+  background: #527908;
+}
