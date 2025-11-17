@@ -469,45 +469,69 @@ const AdminNew = () => {
             </thead>
             <tbody>
               {MODULES.map((module) => {
-                const perms = ROLES[selectedRole]?.permissions[module.key] || {};
+                const perms = rolePermissions[selectedRole]?.permissions[module.key] || {};
                 return (
-                  <tr key={module.key} className="border-b border-gray-800">
+                  <tr key={module.key} className="border-b border-gray-800 hover:bg-gray-800/30">
                     <td className="py-3 px-4 font-medium">{module.name}</td>
                     <td className="py-3 px-4 text-center">
-                      {perms.view ? (
-                        <span className="text-green-400">✓</span>
-                      ) : (
-                        <span className="text-red-400">✗</span>
-                      )}
+                      <input
+                        type="checkbox"
+                        checked={perms.view || false}
+                        onChange={(e) => {
+                          const newPermissions = JSON.parse(JSON.stringify(rolePermissions));
+                          if (!newPermissions[selectedRole].permissions[module.key]) {
+                            newPermissions[selectedRole].permissions[module.key] = {};
+                          }
+                          newPermissions[selectedRole].permissions[module.key].view = e.target.checked;
+                          setRolePermissions(newPermissions);
+                        }}
+                        className="w-4 h-4 cursor-pointer accent-green-500"
+                      />
                     </td>
                     <td className="py-3 px-4 text-center">
-                      {perms.edit ? (
-                        <span className="text-green-400">✓</span>
-                      ) : (
-                        <span className="text-red-400">✗</span>
-                      )}
+                      <input
+                        type="checkbox"
+                        checked={perms.edit || false}
+                        onChange={(e) => {
+                          const newPermissions = JSON.parse(JSON.stringify(rolePermissions));
+                          if (!newPermissions[selectedRole].permissions[module.key]) {
+                            newPermissions[selectedRole].permissions[module.key] = {};
+                          }
+                          newPermissions[selectedRole].permissions[module.key].edit = e.target.checked;
+                          setRolePermissions(newPermissions);
+                        }}
+                        className="w-4 h-4 cursor-pointer accent-green-500"
+                      />
                     </td>
                     <td className="py-3 px-4 text-center">
-                      {perms.create !== undefined ? (
-                        perms.create ? (
-                          <span className="text-green-400">✓</span>
-                        ) : (
-                          <span className="text-red-400">✗</span>
-                        )
-                      ) : (
-                        <span className="text-gray-600">-</span>
-                      )}
+                      <input
+                        type="checkbox"
+                        checked={perms.create || false}
+                        onChange={(e) => {
+                          const newPermissions = JSON.parse(JSON.stringify(rolePermissions));
+                          if (!newPermissions[selectedRole].permissions[module.key]) {
+                            newPermissions[selectedRole].permissions[module.key] = {};
+                          }
+                          newPermissions[selectedRole].permissions[module.key].create = e.target.checked;
+                          setRolePermissions(newPermissions);
+                        }}
+                        className="w-4 h-4 cursor-pointer accent-green-500"
+                      />
                     </td>
                     <td className="py-3 px-4 text-center">
-                      {perms.delete !== undefined ? (
-                        perms.delete ? (
-                          <span className="text-green-400">✓</span>
-                        ) : (
-                          <span className="text-red-400">✗</span>
-                        )
-                      ) : (
-                        <span className="text-gray-600">-</span>
-                      )}
+                      <input
+                        type="checkbox"
+                        checked={perms.delete || false}
+                        onChange={(e) => {
+                          const newPermissions = JSON.parse(JSON.stringify(rolePermissions));
+                          if (!newPermissions[selectedRole].permissions[module.key]) {
+                            newPermissions[selectedRole].permissions[module.key] = {};
+                          }
+                          newPermissions[selectedRole].permissions[module.key].delete = e.target.checked;
+                          setRolePermissions(newPermissions);
+                        }}
+                        className="w-4 h-4 cursor-pointer accent-green-500"
+                      />
                     </td>
                   </tr>
                 );
