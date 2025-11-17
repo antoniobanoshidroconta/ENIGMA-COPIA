@@ -148,15 +148,18 @@ backend:
 
   - task: "API Filtros de Atributos - Compras y Stock"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/api/v1/endpoints/purchases.py, /app/backend/api/v1/endpoints/stock.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implementados endpoints: GET /api/purchase_lines/attributes, GET /api/stock/attributes para obtener valores únicos de atributos. Añadidos parámetros attribute1, attribute2, attribute3 a GET /api/purchase_lines y GET /api/stock. Los datos mock de líneas de compra ahora incluyen Attribute1/2/3 del artículo."samente: 1) CSV válido básico con 5 artículos procesados correctamente, 2) Manejo correcto de artículos no encontrados (status NOT_FOUND), 3) Validación apropiada de formato CSV inválido (error 400), 4) Manejo de cantidades inválidas (status ERROR), 5) Rechazo correcto de archivos no-CSV. Cálculos de disponibilidad funcionan correctamente: stock actual + compras entrantes - consumo fabricación. Prueba comprehensiva con 10 artículos confirmó precisión de cálculos y lógica de negocio."
+        comment: "Implementados endpoints: GET /api/purchase_lines/attributes, GET /api/stock/attributes para obtener valores únicos de atributos. Añadidos parámetros attribute1, attribute2, attribute3 a GET /api/purchase_lines y GET /api/stock. Los datos mock de líneas de compra ahora incluyen Attribute1/2/3 del artículo."
+      - working: true
+        agent: "testing"
+        comment: "✅ TODOS LOS ENDPOINTS DE FILTROS FUNCIONAN PERFECTAMENTE - 12/12 pruebas pasaron exitosamente. Validados: 1) GET /api/purchase_lines/attributes retorna valores únicos ordenados alfabéticamente (Material-A/B/C/D, Familia-X/Y/Z, Serie-1/2/3/4), 2) GET /api/stock/attributes con misma estructura, 3) Filtros individuales en /api/purchase_lines (attribute1=Material-A: 21 líneas, attribute2=Familia-X: 13 líneas, attribute3=Serie-1: 20 líneas), 4) Filtros combinados funcionan con AND (Material-B&Familia-Y: 3 líneas), 5) Filtros en /api/stock (attribute1=Material-C: 42 items, attribute2=Familia-Z: 57 items, attribute3=Serie-2: 39 items), 6) Filtros triple combinados (Material-A&Familia-X&Serie-1: 3 items), 7) Validación de datos confirma que líneas de compra y stock incluyen campos Attribute1/2/3 con valores correctos del mock. Filtros son case-sensitive y funcionan correctamente con múltiples parámetros."
 
 frontend:
   - task: "Calculadora - Interfaz de Carga CSV"
