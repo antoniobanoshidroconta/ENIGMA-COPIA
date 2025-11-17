@@ -10,12 +10,23 @@ const OrdersList = () => {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [expandedOrders, setExpandedOrders] = useState(new Set());
   const [filters, setFilters] = useState({
     status: "all",
     priority: "all",
     requiresAttention: "all",
     searchTerm: ""
   });
+
+  const toggleOrderExpansion = (orderId) => {
+    const newExpanded = new Set(expandedOrders);
+    if (newExpanded.has(orderId)) {
+      newExpanded.delete(orderId);
+    } else {
+      newExpanded.add(orderId);
+    }
+    setExpandedOrders(newExpanded);
+  };
 
   useEffect(() => {
     fetchOrders();
