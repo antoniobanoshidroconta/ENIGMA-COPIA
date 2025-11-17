@@ -28,7 +28,7 @@ const StockBalance = () => {
       // Obtener datos de múltiples endpoints
       const [stockRes, ordersRes, kpisRes] = await Promise.all([
         axios.get(`${BACKEND_URL}/api/kpis`),
-        axios.get(`${BACKEND_URL}/api/orders`),
+        axios.get(`${BACKEND_URL}/api/orders_list`),
         axios.get(`${BACKEND_URL}/api/kpis`)
       ]);
 
