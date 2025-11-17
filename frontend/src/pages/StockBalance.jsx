@@ -273,6 +273,78 @@ const StockBalance = () => {
         </div>
       </div>
 
+      {/* Filters */}
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
+        <div className="flex flex-wrap gap-4 items-end">
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Package className="inline mr-1" size={14} />
+              Atributo 1
+            </label>
+            <select
+              value={attribute1Filter}
+              onChange={(e) => setAttribute1Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute1.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Package className="inline mr-1" size={14} />
+              Atributo 2
+            </label>
+            <select
+              value={attribute2Filter}
+              onChange={(e) => setAttribute2Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute2.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Package className="inline mr-1" size={14} />
+              Atributo 3
+            </label>
+            <select
+              value={attribute3Filter}
+              onChange={(e) => setAttribute3Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute3.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          {(attribute1Filter || attribute2Filter || attribute3Filter) && (
+            <div>
+              <button
+                onClick={() => {
+                  setAttribute1Filter("");
+                  setAttribute2Filter("");
+                  setAttribute3Filter("");
+                }}
+                className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+              >
+                <X size={18} />
+                Limpiar Filtros
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Formula Card */}
       <div className="glass-effect p-6 rounded-2xl border-l-4 border-[#64A70B]">
         <h3 className="text-lg font-semibold mb-3">Fórmula de Cálculo</h3>
