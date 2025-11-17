@@ -113,11 +113,8 @@
 
 /* Calendar header */
 .gantt-container-dark ._1xH3A,
-.gantt-container-dark rect[fill="#ffffff"],
-.gantt-wrapper-dark ._1xH3A,
-.gantt-wrapper-dark rect {
+.gantt-wrapper-dark ._1xH3A {
   background-color: #1f2937 !important;
-  fill: #1f2937 !important;
 }
 
 /* Task bar labels */
