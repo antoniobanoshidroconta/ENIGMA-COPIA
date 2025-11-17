@@ -170,6 +170,31 @@ async def get_supplier_detail(supplier_id: str) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail="Error al obtener detalle de proveedor")
 
 
+@router.get("/purchase_lines/attributes")
+async def get_purchase_attributes() -> Dict[str, Any]:
+    """
+    Obtener valores únicos de atributos para filtros
+    """
+    try:
+        articles = get_articles_cache()
+        
+        attribute1_values = sorted(set(a.get("Attribute1", "") for a in articles if a.get("Attribute1")))
+        attribute2_values = sorted(set(a.get("Attribute2", "") for a in articles if a.get("Attribute2")))
+        attribute3_values = sorted(set(a.get("Attribute3", "") for a in articles if a.get("Attribute3")))
+        
+        return {
+            "success": True,
+            "data": {
+                "attribute1": attribute1_values,
+                "attribute2": attribute2_values,
+                "attribute3": attribute3_values
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error fetching attributes: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener atributos")
+
+
 @router.get("/purchase_lines")
 async def get_purchase_lines(
     status: Optional[str] = Query(None, description="Filtrar por estado"),
