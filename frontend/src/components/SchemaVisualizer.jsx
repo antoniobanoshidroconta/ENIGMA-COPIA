@@ -1,0 +1,232 @@
+import React, { useCallback, useState } from 'react';
+import ReactFlow, {
+  MiniMap,
+  Controls,
+  Background,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  MarkerType,
+} from 'reactflow';
+import 'reactflow/dist/style.css';
+import { Database, Table2 } from 'lucide-react';
+
+// Nodos y relaciones del esquema BD basado en el sistema ENIGMA
+const initialNodes = [
+  // Módulo CPR - Pedidos de Venta
+  {
+    id: 'FACOrder',
+    type: 'default',
+    data: { label: '📋 FACOrder\n(Pedidos Venta)' },
+    position: { x: 50, y: 50 },
+    style: { background: '#3b82f6', color: 'white', border: '2px solid #1d4ed8', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'FACOrderSL',
+    type: 'default',
+    data: { label: '📦 FACOrderSL\n(Líneas Pedido)' },
+    position: { x: 50, y: 180 },
+    style: { background: '#60a5fa', color: 'white', border: '2px solid #3b82f6', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'FACCustomer',
+    type: 'default',
+    data: { label: '👤 FACCustomer\n(Clientes)' },
+    position: { x: 300, y: 50 },
+    style: { background: '#8b5cf6', color: 'white', border: '2px solid #7c3aed', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+
+  // Módulo CPR - Órdenes de Fabricación
+  {
+    id: 'CPRManufacturingOrder',
+    type: 'default',
+    data: { label: '🏭 CPRManufacturingOrder\n(Órdenes Fabricación)' },
+    position: { x: 50, y: 350 },
+    style: { background: '#f59e0b', color: 'white', border: '2px solid #d97706', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'CPRMOLine',
+    type: 'default',
+    data: { label: '📄 CPRMOLine\n(Líneas OF)' },
+    position: { x: 50, y: 480 },
+    style: { background: '#fbbf24', color: 'white', border: '2px solid #f59e0b', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+
+  // Módulo PUR - Compras
+  {
+    id: 'PURPurchaseOrder',
+    type: 'default',
+    data: { label: '🛒 PURPurchaseOrder\n(Órdenes Compra)' },
+    position: { x: 550, y: 50 },
+    style: { background: '#10b981', color: 'white', border: '2px solid #059669', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'PURPurchaseLine',
+    type: 'default',
+    data: { label: '📋 PURPurchaseLine\n(Líneas Compra)' },
+    position: { x: 550, y: 180 },
+    style: { background: '#34d399', color: 'white', border: '2px solid #10b981', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'PURSupplier',
+    type: 'default',
+    data: { label: '🏢 PURSupplier\n(Proveedores)' },
+    position: { x: 800, y: 50 },
+    style: { background: '#8b5cf6', color: 'white', border: '2px solid #7c3aed', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+
+  // Módulo STK - Stock e Inventario
+  {
+    id: 'STKStock',
+    type: 'default',
+    data: { label: '📊 STKStock\n(Stock)' },
+    position: { x: 300, y: 350 },
+    style: { background: '#06b6d4', color: 'white', border: '2px solid #0891b2', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'STKWarehouse',
+    type: 'default',
+    data: { label: '🏭 STKWarehouse\n(Almacenes)' },
+    position: { x: 300, y: 480 },
+    style: { background: '#22d3ee', color: 'white', border: '2px solid #06b6d4', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+
+  // Módulo GEN - General (Artículos)
+  {
+    id: 'GENArticle',
+    type: 'default',
+    data: { label: '📦 GENArticle\n(Artículos)' },
+    position: { x: 300, y: 220 },
+    style: { background: '#ec4899', color: 'white', border: '2px solid #db2777', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+
+  // Estructuras de Producto (BOM)
+  {
+    id: 'CPRStructure',
+    type: 'default',
+    data: { label: '🔧 CPRStructure\n(Estructuras/BOM)' },
+    position: { x: 550, y: 350 },
+    style: { background: '#f97316', color: 'white', border: '2px solid #ea580c', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+  {
+    id: 'CPRStructureComponent',
+    type: 'default',
+    data: { label: '⚙️ CPRStructureComponent\n(Componentes BOM)' },
+    position: { x: 550, y: 480 },
+    style: { background: '#fb923c', color: 'white', border: '2px solid #f97316', padding: 10, borderRadius: 8, fontSize: 12 }
+  },
+];
+
+const initialEdges = [
+  // Relaciones Pedidos de Venta
+  { id: 'e1-2', source: 'FACOrder', target: 'FACOrderSL', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#3b82f6' } },
+  { id: 'e1-3', source: 'FACOrder', target: 'FACCustomer', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' } },
+  { id: 'e2-11', source: 'FACOrderSL', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+
+  // Relaciones Órdenes de Fabricación
+  { id: 'e4-5', source: 'CPRManufacturingOrder', target: 'CPRMOLine', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f59e0b' } },
+  { id: 'e4-11', source: 'CPRManufacturingOrder', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+  { id: 'e4-2', source: 'CPRManufacturingOrder', target: 'FACOrderSL', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#60a5fa', strokeDasharray: '5,5' } },
+
+  // Relaciones Compras
+  { id: 'e6-7', source: 'PURPurchaseOrder', target: 'PURPurchaseLine', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#10b981' } },
+  { id: 'e6-8', source: 'PURPurchaseOrder', target: 'PURSupplier', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#8b5cf6' } },
+  { id: 'e7-11', source: 'PURPurchaseLine', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+
+  // Relaciones Stock
+  { id: 'e9-10', source: 'STKStock', target: 'STKWarehouse', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#06b6d4' } },
+  { id: 'e9-11', source: 'STKStock', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+
+  // Relaciones Estructuras
+  { id: 'e12-13', source: 'CPRStructure', target: 'CPRStructureComponent', label: '1:N', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#f97316' } },
+  { id: 'e12-11', source: 'CPRStructure', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899' } },
+  { id: 'e13-11', source: 'CPRStructureComponent', target: 'GENArticle', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899', strokeDasharray: '5,5' } },
+];
+
+const SchemaVisualizer = () => {
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [selectedNode, setSelectedNode] = useState(null);
+
+  const onConnect = useCallback(
+    (params) => setEdges((eds) => addEdge({ ...params, markerEnd: { type: MarkerType.ArrowClosed } }, eds)),
+    [setEdges],
+  );
+
+  const onNodeClick = useCallback((event, node) => {
+    setSelectedNode(node);
+  }, []);
+
+  return (
+    <div className="h-[calc(100vh-200px)] w-full bg-gray-900 rounded-2xl overflow-hidden border border-gray-700">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        onNodeClick={onNodeClick}
+        fitView
+        attributionPosition="bottom-left"
+      >
+        <Controls />
+        <MiniMap 
+          style={{ background: '#1f2937' }}
+          nodeColor={(node) => node.style?.background || '#64A70B'}
+        />
+        <Background variant="dots" gap={12} size={1} color="#374151" />
+      </ReactFlow>
+
+      {selectedNode && (
+        <div className="absolute top-4 right-4 glass-effect p-4 rounded-xl max-w-xs border border-gray-700">
+          <div className="flex items-center gap-2 mb-2">
+            <Table2 className="text-[#64A70B]" size={20} />
+            <h4 className="font-bold text-white">Tabla Seleccionada</h4>
+          </div>
+          <p className="text-sm text-gray-300 mb-2">{selectedNode.data.label}</p>
+          <button
+            onClick={() => setSelectedNode(null)}
+            className="text-xs text-gray-400 hover:text-white transition-colors"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
+
+      <div className="absolute bottom-4 left-4 glass-effect p-4 rounded-xl border border-gray-700">
+        <div className="flex items-center gap-2 mb-3">
+          <Database className="text-[#64A70B]" size={20} />
+          <h4 className="font-bold text-white">Leyenda</h4>
+        </div>
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-blue-500 rounded"></div>
+            <span className="text-gray-300">Pedidos Venta</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-orange-500 rounded"></div>
+            <span className="text-gray-300">Fabricación</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-green-500 rounded"></div>
+            <span className="text-gray-300">Compras</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-cyan-500 rounded"></div>
+            <span className="text-gray-300">Stock</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-pink-500 rounded"></div>
+            <span className="text-gray-300">Artículos</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-purple-500 rounded"></div>
+            <span className="text-gray-300">Clientes/Proveedores</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SchemaVisualizer;
