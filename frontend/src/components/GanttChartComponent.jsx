@@ -3,6 +3,15 @@ import { Gantt, Task, ViewMode } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
 
 const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
+  // Función para formatear fechas a DD/MM/YYYY
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
   // Convertir datos del backend al formato de gantt-task-react
   const ganttTasks = tasks.map((task) => {
     const startDate = new Date(task.start);
@@ -10,7 +19,7 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
     
     return {
       id: task.id,
-      name: task.name,
+      name: `${task.name} (${formatDate(task.start)} - ${formatDate(task.end)})`,
       start: startDate,
       end: endDate,
       progress: task.progress,
