@@ -58,30 +58,33 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
 };
 
 const getTaskStyles = (status, priority) => {
-  let backgroundColor = "#003E51";
-  let progressColor = "#64A70B";
+  let backgroundColor = "#0891b2"; // Cyan brillante
+  let progressColor = "#64A70B"; // Verde marca
 
-  // Colores según estado
+  // Colores brillantes según estado para mejor contraste en fondo oscuro
   if (status === "COMPLETED") {
-    backgroundColor = "#22c55e";
+    backgroundColor = "#22c55e"; // Verde brillante
     progressColor = "#16a34a";
   } else if (status === "IN_PROGRESS") {
-    backgroundColor = "#3b82f6";
+    backgroundColor = "#3b82f6"; // Azul brillante
     progressColor = "#2563eb";
   } else if (status === "PAUSED") {
-    backgroundColor = "#f59e0b";
+    backgroundColor = "#f59e0b"; // Naranja brillante
     progressColor = "#d97706";
   } else if (status === "PLANNED") {
-    backgroundColor = "#6366f1";
-    progressColor = "#4f46e5";
+    backgroundColor = "#8b5cf6"; // Púrpura brillante
+    progressColor = "#7c3aed";
+  } else if (status === "LAUNCHED") {
+    backgroundColor = "#06b6d4"; // Cyan para lanzadas
+    progressColor = "#0891b2";
   }
 
-  // Borde según prioridad
+  // Borde según prioridad - más brillante
   let borderColor = "#64A70B";
-  if (priority === "HIGH") {
-    borderColor = "#ef4444";
-  } else if (priority === "LOW") {
-    borderColor = "#10b981";
+  if (priority === "HIGH" || priority > 7) {
+    borderColor = "#ef4444"; // Rojo brillante
+  } else if (priority === "LOW" || priority < 4) {
+    borderColor = "#10b981"; // Verde brillante
   }
 
   return {
