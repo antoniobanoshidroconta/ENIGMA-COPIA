@@ -181,18 +181,30 @@ const Compras = () => {
           <p className="text-gray-400">Gestión de líneas individuales de pedidos</p>
         </div>
         
-        <label className="cursor-pointer">
-          <input
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={handleFileUpload}
-            className="hidden"
+        <div>
+          <label className="cursor-pointer">
+            <input
+              type="file"
+              accept=".csv,.xlsx"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+              <Upload size={18} />
+              <span className="font-medium">Cargar CSV/Excel</span>
+            </div>
+          </label>
+          <FileUploadInfo 
+            expectedColumns={[
+              { name: "CodOrder", description: "Código del pedido de compra" },
+              { name: "IDSupplier", description: "ID del proveedor" },
+              { name: "IDArticle", description: "ID del artículo" },
+              { name: "Quantity", description: "Cantidad pedida" },
+              { name: "UnitPrice", description: "Precio unitario" },
+              { name: "DeliveryDate", description: "Fecha entrega (YYYY-MM-DD)" }
+            ]}
           />
-          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
-            <Upload size={18} />
-            <span className="font-medium">Cargar CSV/Excel</span>
-          </div>
-        </label>
+        </div>
       </div>
 
       {/* Stats Cards */}
