@@ -325,6 +325,9 @@ def generate_mock_purchase_orders(suppliers: List[Dict[str, Any]] = None, count:
     if not suppliers:
         suppliers = generate_mock_suppliers()
     
+    # Get articles for lines
+    articles = generate_mock_articles(50)
+    
     orders = []
     for i in range(count):
         order_id = f"PC{str(i+1).zfill(5)}"
@@ -333,6 +336,10 @@ def generate_mock_purchase_orders(suppliers: List[Dict[str, Any]] = None, count:
         delivery_date = order_date + timedelta(days=random.randint(7, 45))
         status = random.choice(PURCHASE_STATUS)
         total = round(random.uniform(500, 15000), 2)
+        
+        # Generate lines for this order
+        line_count = random.randint(1, 5)
+        lines = generate_mock_purchase_order_lines(order_id, articles, line_count)
         
         orders.append({
             "IDOrder": order_id,
@@ -347,7 +354,8 @@ def generate_mock_purchase_orders(suppliers: List[Dict[str, Any]] = None, count:
             "TotalAmount": total,
             "Currency": "EUR",
             "Notes": f"Pedido a {supplier['Name']}",
-            "LineCount": random.randint(1, 10),
+            "LineCount": len(lines),
+            "Lines": lines,
             "CreatedAt": order_date.isoformat(),
             "UpdatedAt": datetime.now().isoformat()
         })
