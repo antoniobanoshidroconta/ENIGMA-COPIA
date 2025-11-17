@@ -1,8 +1,35 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Gantt, Task, ViewMode } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
 
 const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
+  const ganttRef = useRef(null);
+  
+  useEffect(() => {
+    // Ocultar las columnas From y To después de que el componente se monte
+    if (ganttRef.current) {
+      const hideColumns = () => {
+        const table = ganttRef.current.querySelector('table');
+        if (table) {
+          // Ocultar headers From y To (columnas 2 y 3)
+          const headers = table.querySelectorAll('thead th');
+          if (headers[1]) headers[1].style.display = 'none';
+          if (headers[2]) headers[2].style.display = 'none';
+          
+          // Ocultar celdas From y To
+          const rows = table.querySelectorAll('tbody tr');
+          rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells[1]) cells[1].style.display = 'none';
+            if (cells[2]) cells[2].style.display = 'none';
+          });
+        }
+      };
+      
+      // Ejecutar después de un pequeño delay para asegurar que el DOM está listo
+      setTimeout(hideColumns, 100);
+    }
+  }, [tasks, viewMode]);
   // Función para formatear fechas a DD/MM/YYYY
   const formatDate = (dateString) => {
     const date = new Date(dateString);
