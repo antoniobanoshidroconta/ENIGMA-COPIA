@@ -203,6 +203,7 @@ const OrdersList = () => {
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Pedido</th>
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Cliente</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Tipo</th>
+                <th className="text-left py-3 px-4 text-gray-400 font-medium">Responsable</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Estado</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Prioridad</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Líneas</th>
