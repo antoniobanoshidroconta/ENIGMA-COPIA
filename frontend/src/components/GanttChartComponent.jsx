@@ -6,55 +6,65 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
   const ganttRef = useRef(null);
   
   useEffect(() => {
-    // Ocultar las columnas From y To después de que el componente se monte
+    // Ocultar las columnas From y To COMPLETAMENTE
     if (ganttRef.current) {
-      const hideColumns = () => {
-        // Buscar todas las tablas dentro del Gantt
+      const hideColumnsAndFixBackgrounds = () => {
+        // 1. Ocultar columnas From y To
         const tables = ganttRef.current.querySelectorAll('table');
         tables.forEach(table => {
-          // Ocultar headers From y To (columnas 2 y 3)
-          const headers = table.querySelectorAll('thead tr:first-child th, thead tr th');
-          if (headers.length > 0) {
-            if (headers[1]) {
-              headers[1].style.display = 'none';
-              headers[1].style.width = '0';
-              headers[1].style.visibility = 'hidden';
-            }
-            if (headers[2]) {
-              headers[2].style.display = 'none';
-              headers[2].style.width = '0';
-              headers[2].style.visibility = 'hidden';
-            }
+          // Ocultar headers (columnas 2 y 3)
+          const allHeaders = table.querySelectorAll('thead th');
+          if (allHeaders.length >= 3) {
+            [allHeaders[1], allHeaders[2]].forEach(header => {
+              if (header) {
+                header.style.cssText = 'display:none!important;width:0!important;padding:0!important;margin:0!important;opacity:0!important;visibility:collapse!important;position:absolute!important;left:-9999px!important;';
+              }
+            });
           }
           
-          // Ocultar celdas From y To en el tbody
-          const rows = table.querySelectorAll('tbody tr');
-          rows.forEach(row => {
+          // Ocultar celdas (columnas 2 y 3)
+          const allRows = table.querySelectorAll('tbody tr');
+          allRows.forEach(row => {
             const cells = row.querySelectorAll('td');
-            if (cells.length > 0) {
-              if (cells[1]) {
-                cells[1].style.display = 'none';
-                cells[1].style.width = '0';
-                cells[1].style.visibility = 'hidden';
-              }
-              if (cells[2]) {
-                cells[2].style.display = 'none';
-                cells[2].style.width = '0';
-                cells[2].style.visibility = 'hidden';
-              }
+            if (cells.length >= 3) {
+              [cells[1], cells[2]].forEach(cell => {
+                if (cell) {
+                  cell.style.cssText = 'display:none!important;width:0!important;padding:0!important;margin:0!important;opacity:0!important;visibility:collapse!important;position:absolute!important;left:-9999px!important;';
+                }
+              });
+            }
+            // Forzar fondo oscuro en la fila
+            row.style.backgroundColor = '#1f2937';
+          });
+        });
+        
+        // 2. Forzar fondos oscuros en elementos SVG blancos
+        const svgs = ganttRef.current.querySelectorAll('svg');
+        svgs.forEach(svg => {
+          svg.style.backgroundColor = '#1f2937';
+          
+          const whiteRects = svg.querySelectorAll('rect[fill="white"], rect[fill="#ffffff"], rect[fill="rgb(255, 255, 255)"]');
+          whiteRects.forEach(rect => {
+            // Solo cambiar rectángulos de fondo, no las barras de tareas
+            if (!rect.hasAttribute('data-task-id') && !rect.closest('[class*="bar"]')) {
+              rect.setAttribute('fill', '#1f2937');
             }
           });
         });
       };
       
-      // Ejecutar múltiples veces para asegurar que se aplique
-      setTimeout(hideColumns, 100);
-      setTimeout(hideColumns, 500);
-      setTimeout(hideColumns, 1000);
+      // Ejecutar múltiples veces
+      const timeouts = [0, 100, 300, 600, 1000, 1500];
+      timeouts.forEach(delay => setTimeout(hideColumnsAndFixBackgrounds, delay));
       
-      // Observar cambios en el DOM para re-aplicar cuando sea necesario
-      const observer = new MutationObserver(hideColumns);
-      observer.observe(ganttRef.current, { childList: true, subtree: true });
+      // MutationObserver para cambios dinámicos
+      const observer = new MutationObserver(hideColumnsAndFixBackgrounds);
+      observer.observe(ganttRef.current, { 
+        childList: true, 
+        subtree: true, 
+        attributes: true,
+        attributeFilter: ['style', 'class']
+      });
       
       return () => observer.disconnect();
     }
