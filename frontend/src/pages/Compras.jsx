@@ -257,12 +257,66 @@ const Compras = () => {
             </select>
           </div>
 
-          {(statusFilter || shipmentFilter) && (
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Filter className="inline mr-1" size={14} />
+              Atributo 1
+            </label>
+            <select
+              value={attribute1Filter}
+              onChange={(e) => setAttribute1Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute1.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Filter className="inline mr-1" size={14} />
+              Atributo 2
+            </label>
+            <select
+              value={attribute2Filter}
+              onChange={(e) => setAttribute2Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute2.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-[200px]">
+            <label className="block text-sm font-semibold text-purple-400 mb-2">
+              <Filter className="inline mr-1" size={14} />
+              Atributo 3
+            </label>
+            <select
+              value={attribute3Filter}
+              onChange={(e) => setAttribute3Filter(e.target.value)}
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="">Todos</option>
+              {attributes.attribute3.map((attr) => (
+                <option key={attr} value={attr}>{attr}</option>
+              ))}
+            </select>
+          </div>
+
+          {(statusFilter || shipmentFilter || attribute1Filter || attribute2Filter || attribute3Filter) && (
             <div>
               <button
                 onClick={() => {
                   setStatusFilter("");
                   setShipmentFilter("");
+                  setAttribute1Filter("");
+                  setAttribute2Filter("");
+                  setAttribute3Filter("");
                 }}
                 className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
               >
