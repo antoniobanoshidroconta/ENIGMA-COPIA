@@ -164,3 +164,153 @@ async def get_stock_balance() -> Dict[str, Any]:
     except Exception as e:
         logger.error(f"Error fetching stock balance: {str(e)}")
         raise HTTPException(status_code=500, detail="Error al obtener balance de stock")
+
+
+@router.post("/calculator/analyze_csv")
+async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[str, Any]:
+    """
+    Analizar disponibilidad de materiales desde un archivo CSV.
+    
+    El CSV debe tener las columnas: CodArticle, Quantity
+    Compara con stock actual, compras entrantes y necesidades de fabricación.
+    """
+    try:
+        # Validar que sea un CSV
+        if not file.filename.endswith('.csv'):
+            raise HTTPException(status_code=400, detail="El archivo debe ser un CSV")
+        
+        # Leer contenido del archivo
+        contents = await file.read()
+        decoded = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(decoded))
+        
+        # Validar columnas requeridas
+        required_columns = {'CodArticle', 'Quantity'}
+        if not required_columns.issubset(set(csv_reader.fieldnames or [])):
+            raise HTTPException(
+                status_code=400, 
+                detail=f"El CSV debe contener las columnas: {', '.join(required_columns)}"
+            )
+        
+        # Obtener datos del sistema
+        articles = get_articles_cache()
+        stock = get_stock_cache()
+        warehouses = generate_mock_warehouses()
+        purchases = generate_mock_purchase_orders(articles, warehouses)
+        manufacturing = generate_mock_manufacturing_orders(articles)
+        
+        # Crear diccionarios de búsqueda rápida
+        articles_by_code = {a["CodArticle"]: a for a in articles}
+        
+        # Agrupar stock por artículo
+        stock_by_article = {}
+        for s in stock:
+            article_id = s["IDArticle"]
+            if article_id not in stock_by_article:
+                stock_by_article[article_id] = 0
+            stock_by_article[article_id] += s["AvailableQuantity"]
+        
+        # Calcular compras entrantes por artículo
+        purchases_by_article = {}
+        for po in purchases:
+            if po["Status"] in ["CONFIRMED", "IN_TRANSIT"]:
+                for line in po.get("Lines", []):
+                    article_id = line["IDArticle"]
+                    pending_qty = line["Quantity"] - line.get("ReceivedQuantity", 0)
+                    if article_id not in purchases_by_article:
+                        purchases_by_article[article_id] = 0
+                    purchases_by_article[article_id] += pending_qty
+        
+        # Calcular consumo por fabricación pendiente por artículo
+        manufacturing_needs_by_article = {}
+        for mo in manufacturing:
+            if mo["Status"] in ["PENDING", "IN_PROGRESS"]:
+                for line in mo.get("Lines", []):
+                    article_id = line["IDArticle"]
+                    pending_qty = line["Quantity"] - line.get("ProducedQuantity", 0)
+                    if article_id not in manufacturing_needs_by_article:
+                        manufacturing_needs_by_article[article_id] = 0
+                    manufacturing_needs_by_article[article_id] += pending_qty
+        
+        # Procesar cada línea del CSV
+        analysis_results = []
+        total_items = 0
+        items_with_deficit = 0
+        items_sufficient = 0
+        items_not_found = 0
+        
+        for row in csv_reader:
+            total_items += 1
+            cod_article = row['CodArticle'].strip()
+            try:
+                requested_qty = float(row['Quantity'])
+            except ValueError:
+                analysis_results.append({
+                    "CodArticle": cod_article,
+                    "Error": "Cantidad inválida",
+                    "Status": "ERROR"
+                })
+                continue
+            
+            # Buscar artículo
+            article = articles_by_code.get(cod_article)
+            if not article:
+                items_not_found += 1
+                analysis_results.append({
+                    "CodArticle": cod_article,
+                    "RequestedQuantity": requested_qty,
+                    "Error": "Artículo no encontrado",
+                    "Status": "NOT_FOUND"
+                })
+                continue
+            
+            article_id = article["IDArticle"]
+            
+            # Obtener cantidades
+            current_stock = stock_by_article.get(article_id, 0)
+            incoming_purchases = purchases_by_article.get(article_id, 0)
+            manufacturing_consumption = manufacturing_needs_by_article.get(article_id, 0)
+            
+            # Calcular disponibilidad total
+            total_available = current_stock + incoming_purchases - manufacturing_consumption
+            deficit = max(0, requested_qty - total_available)
+            surplus = max(0, total_available - requested_qty)
+            
+            status = "SUFFICIENT" if deficit == 0 else "DEFICIT"
+            if status == "SUFFICIENT":
+                items_sufficient += 1
+            else:
+                items_with_deficit += 1
+            
+            analysis_results.append({
+                "CodArticle": cod_article,
+                "Description": article["Description"],
+                "RequestedQuantity": requested_qty,
+                "CurrentStock": current_stock,
+                "IncomingPurchases": incoming_purchases,
+                "ManufacturingConsumption": manufacturing_consumption,
+                "TotalAvailable": total_available,
+                "Deficit": deficit,
+                "Surplus": surplus,
+                "Status": status
+            })
+        
+        return {
+            "success": True,
+            "data": {
+                "summary": {
+                    "total_items": total_items,
+                    "items_sufficient": items_sufficient,
+                    "items_with_deficit": items_with_deficit,
+                    "items_not_found": items_not_found,
+                    "analysis_date": datetime.now(timezone.utc).isoformat()
+                },
+                "results": analysis_results
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error analyzing CSV: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al analizar CSV: {str(e)}")
