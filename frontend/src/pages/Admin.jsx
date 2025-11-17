@@ -83,8 +83,10 @@ const AdminNew = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [newUser, setNewUser] = useState({ username: "", email: "", password: "", role: "OPERATOR" });
   const [showNewUserForm, setShowNewUserForm] = useState(false);
+  const [activeTab, setActiveTab] = useState("users"); // "users" o "permissions"
   const [selectedRole, setSelectedRole] = useState("ADMIN");
   const [showPassword, setShowPassword] = useState(false);
+  const [rolePermissions, setRolePermissions] = useState(JSON.parse(JSON.stringify(ROLES))); // Copia editable
 
   const handleCreateUser = () => {
     if (!newUser.username || !newUser.email || !newUser.password) {
