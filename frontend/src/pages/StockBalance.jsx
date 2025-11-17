@@ -319,18 +319,29 @@ const StockBalance = () => {
             <span className="font-medium">{loadingAi ? "Generando..." : "Propuesta IA"}</span>
           </button>
           
-          <label className="cursor-pointer">
-            <input
-              type="file"
-              accept=".csv,.xlsx"
-              onChange={handleFileUpload}
-              className="hidden"
+          <div>
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept=".csv,.xlsx"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+                <Upload size={18} />
+                <span className="font-medium">Cargar CSV/Excel</span>
+              </div>
+            </label>
+            <FileUploadInfo 
+              expectedColumns={[
+                { name: "IDArticle", description: "ID del artículo" },
+                { name: "IDWarehouse", description: "ID del almacén" },
+                { name: "Quantity", description: "Cantidad en stock" },
+                { name: "MinimumStock", description: "Stock mínimo" },
+                { name: "Location", description: "Ubicación en almacén" }
+              ]}
             />
-            <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
-              <Package size={18} />
-              <span className="font-medium">Cargar CSV/Excel</span>
-            </div>
-          </label>
+          </div>
         </div>
       </div>
 
