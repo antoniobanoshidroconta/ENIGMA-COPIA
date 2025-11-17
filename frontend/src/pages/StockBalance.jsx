@@ -59,7 +59,7 @@ const StockBalance = () => {
       ]);
       
       const stockData = stockRes.data.data.stock || [];
-      const salesOrders = salesRes.data.data || [];
+      const salesOrders = salesRes.data.data.orders || [];
       const purchaseLines = purchasesRes.data.data.lines || [];
       const manufacturingOrders = manufacturingRes.data.data.orders || [];
 
