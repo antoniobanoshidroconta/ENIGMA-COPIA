@@ -194,6 +194,19 @@ def generate_mock_manufacturing_orders(count: int = 30, articles: List[Dict[str,
         start_date = random_date(60, 30)
         end_date = start_date + timedelta(days=random.randint(5, 30))
         
+        # Create a simple line for the manufacturing order
+        produced_qty = 0
+        if situation == "COMPLETED":
+            produced_qty = quantity
+        elif situation == "IN_PROGRESS":
+            produced_qty = random.randint(0, quantity)
+        
+        lines = [{
+            "IDArticle": article["IDArticle"],
+            "Quantity": quantity,
+            "ProducedQuantity": produced_qty
+        }]
+        
         orders.append({
             "IDManufacturingOrder": order_id,
             "CodCompany": "HIDROCONTA",
@@ -210,10 +223,12 @@ def generate_mock_manufacturing_orders(count: int = 30, articles: List[Dict[str,
             "Priority": random.randint(1, 10),
             "IDMOSituation": situation,
             "SituationDescription": MO_SITUATIONS[situation],
+            "Status": situation,
             "Notes": f"Observaciones para {order_id}",
             "Historic": situation in ["COMPLETED", "CLOSED", "CANCELLED"],
             "Progress": random.randint(0, 100) if situation in ["IN_PROGRESS", "PAUSED"] else (100 if situation == "COMPLETED" else 0),
             "EstimatedCost": round(article["StandardCost"] * quantity, 2),
+            "Lines": lines,
             "CreatedAt": (start_date - timedelta(days=random.randint(5, 15))).isoformat(),
             "UpdatedAt": datetime.now().isoformat()
         })
