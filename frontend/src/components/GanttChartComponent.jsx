@@ -84,28 +84,27 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
           });
         });
         
-        // 2. Forzar fondos oscuros en TODOS los elementos SVG blancos
+        // 2. Forzar fondos oscuros en TODOS los elementos SVG (incluidas las franjas del grid)
         const svgs = ganttRef.current.querySelectorAll('svg');
         svgs.forEach(svg => {
           svg.style.backgroundColor = '#1f2937';
           
-          // Cambiar todos los rectángulos blancos a fondo oscuro
-          const whiteRects = svg.querySelectorAll('rect');
-          whiteRects.forEach(rect => {
+          // Cambiar TODOS los rectángulos a fondo oscuro EXCEPTO las barras de tareas
+          const allRects = svg.querySelectorAll('rect');
+          allRects.forEach(rect => {
             const fill = rect.getAttribute('fill');
-            // Cambiar solo rectángulos blancos de fondo (no las barras de tareas con colores)
-            if (fill === 'white' || fill === '#ffffff' || fill === '#fff' || fill === 'rgb(255, 255, 255)' || fill === 'rgb(255,255,255)') {
+            const fillStyle = rect.style.fill;
+            
+            // Lista de colores que son de barras de tareas (no cambiar estos)
+            const taskColors = ['#0891b2', '#3b82f6', '#8b5cf6', '#f59e0b', '#22c55e', '#06b6d4', '#64A70B', 'rgb(8, 145, 178)', 'rgb(59, 130, 246)', 'rgb(139, 92, 246)', 'rgb(245, 158, 11)', 'rgb(34, 197, 94)'];
+            const isTaskBar = taskColors.some(color => fill?.includes(color) || fillStyle?.includes(color));
+            
+            // Si NO es una barra de tarea, cambiar a fondo oscuro
+            if (!isTaskBar) {
               rect.setAttribute('fill', '#1f2937');
               rect.style.fill = '#1f2937';
             }
           });
-          
-          // Cambiar también el primer rectángulo grande de fondo
-          const firstRect = svg.querySelector('rect:first-of-type');
-          if (firstRect) {
-            firstRect.setAttribute('fill', '#1f2937');
-            firstRect.style.fill = '#1f2937';
-          }
         });
       };
       
