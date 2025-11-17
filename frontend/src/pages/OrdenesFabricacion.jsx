@@ -90,6 +90,28 @@ const OrdenesFabricacion = () => {
       render: (value) => <span className="font-semibold text-white">{value}</span>
     },
     {
+      key: "ProducedQuantity",
+      label: "Fabricada",
+      sortable: true,
+      filterable: false,
+      render: (value, row) => {
+        const produced = row.Lines?.[0]?.ProducedQuantity || 0;
+        return <span className="text-green-400 font-semibold">{produced}</span>;
+      }
+    },
+    {
+      key: "PendingQuantity",
+      label: "Pendiente",
+      sortable: true,
+      filterable: false,
+      render: (value, row) => {
+        const quantity = row.Quantity || 0;
+        const produced = row.Lines?.[0]?.ProducedQuantity || 0;
+        const pending = quantity - produced;
+        return <span className="text-orange-400 font-semibold">{pending}</span>;
+      }
+    },
+    {
       key: "Progress",
       label: "Progreso",
       sortable: true,
