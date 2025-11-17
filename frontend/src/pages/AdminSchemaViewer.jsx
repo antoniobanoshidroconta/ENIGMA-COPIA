@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Database, Table, Link, Search, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Database, Table, Link, Search, X, ArrowLeft, Maximize2 } from "lucide-react";
+import SchemaVisualizer from "../components/SchemaVisualizer";
 
 const AdminSchemaViewer = () => {
   const [selectedTable, setSelectedTable] = useState(null);
