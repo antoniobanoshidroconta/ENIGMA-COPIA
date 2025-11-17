@@ -8,11 +8,22 @@
 
 .gantt-wrapper-dark {
   min-height: 400px;
+  background-color: #1f2937 !important;
+}
+
+/* Forzar fondo oscuro en TODOS los elementos del Gantt */
+.gantt-wrapper-dark * {
+  color: #e5e7eb !important;
+}
+
+.gantt-wrapper-dark svg {
+  background-color: #1f2937 !important;
 }
 
 /* Personalización de colores de gantt-task-react - Tema Oscuro */
-.gantt-wrapper-dark ._3diLp {
-  /* Grid background */
+.gantt-wrapper-dark ._3diLp,
+.gantt-wrapper-dark [class*="gantt"] {
+  /* Grid background - forzar */
   background-color: #1f2937 !important;
 }
 
@@ -36,6 +47,13 @@
   background-color: #111827 !important;
 }
 
+/* Header de calendario */
+.gantt-wrapper-dark text,
+.gantt-wrapper-dark tspan {
+  fill: #f3f4f6 !important;
+  color: #f3f4f6 !important;
+}
+
 /* Barra de tarea hover */
 .gantt-wrapper-dark ._31ERP:hover {
   opacity: 0.9 !important;
@@ -55,7 +73,8 @@
 }
 
 /* Grid lines - más visibles en tema oscuro */
-.gantt-wrapper-dark ._1pEQo {
+.gantt-wrapper-dark ._1pEQo,
+.gantt-wrapper-dark line {
   stroke: #4b5563 !important;
   stroke-width: 1 !important;
 }
@@ -78,10 +97,10 @@
 }
 
 /* Calendar header */
-.gantt-wrapper-dark ._1xH3A {
-  background-color: #374151 !important;
-  color: #f3f4f6 !important;
-  border-bottom: 1px solid #4b5563 !important;
+.gantt-wrapper-dark ._1xH3A,
+.gantt-wrapper-dark rect {
+  background-color: #1f2937 !important;
+  fill: #1f2937 !important;
 }
 
 /* Task bar labels */
@@ -89,6 +108,16 @@
   fill: #ffffff !important;
   font-weight: 600 !important;
   font-size: 12px !important;
+}
+
+/* Forzar texto blanco en todas las etiquetas */
+.gantt-wrapper-dark text {
+  fill: #f3f4f6 !important;
+}
+
+/* Excepto los textos dentro de las barras de tareas */
+.gantt-wrapper-dark g[class*="barLabel"] text {
+  fill: #ffffff !important;
 }
 
 /* Scrollbar personalizado */
@@ -109,4 +138,22 @@
 
 .gantt-wrapper-dark::-webkit-scrollbar-thumb:hover {
   background: #7BC90D;
+}
+
+/* Fondo de las celdas de la tabla izquierda */
+.gantt-wrapper-dark table,
+.gantt-wrapper-dark tbody,
+.gantt-wrapper-dark tr,
+.gantt-wrapper-dark td {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+}
+
+/* Área del gráfico */
+.gantt-wrapper-dark svg > rect:first-child {
+  fill: #1f2937 !important;
+}
+
+.gantt-wrapper-dark foreignObject {
+  background-color: #1f2937 !important;
 }
