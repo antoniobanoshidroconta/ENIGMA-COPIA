@@ -135,8 +135,12 @@ const AdminSchemaViewer = () => {
         <SchemaVisualizer />
       </div>
 
-      {/* Search */}
+      {/* Detailed Table View */}
       <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-4">
+        <div className="flex items-center gap-3 mb-4">
+          <Table size={24} className="text-blue-400" />
+          <h2 className="text-xl font-bold text-white">Vista Detallada de Tablas</h2>
+        </div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
           <input
