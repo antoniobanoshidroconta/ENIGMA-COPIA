@@ -277,11 +277,14 @@ const StockBalance = () => {
       <div className="glass-effect p-6 rounded-2xl border-l-4 border-[#64A70B]">
         <h3 className="text-lg font-semibold mb-3">Fórmula de Cálculo</h3>
         <div className="text-gray-300 font-mono text-sm bg-gray-900 p-4 rounded-lg">
-          Balance = <span className="text-blue-400">Stock Actual</span> +{" "}
-          <span className="text-green-400">Pedidos Compra Pendientes</span> -{" "}
-          <span className="text-orange-400">Pedidos Venta Pendientes</span> -{" "}
-          <span className="text-purple-400">Consumos Fabricación</span> -{" "}
+          Balance = <span className="text-blue-400">Stock Disponible</span> -{" "}
           <span className="text-gray-400">Stock Mínimo</span>
+          <br />
+          <span className="text-xs text-gray-500 mt-2 block">
+            • Crítico: Stock disponible &lt; Stock mínimo<br />
+            • Advertencia: Stock disponible &lt; Stock mínimo × 1.5<br />
+            • Suficiente: Stock disponible ≥ Stock mínimo × 1.5
+          </span>
         </div>
       </div>
 
