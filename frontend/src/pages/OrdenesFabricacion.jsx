@@ -188,18 +188,30 @@ const OrdenesFabricacion = () => {
           <p className="text-gray-400">Gestión y seguimiento de producción</p>
         </div>
         
-        <label className="cursor-pointer">
-          <input
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={handleFileUpload}
-            className="hidden"
+        <div>
+          <label className="cursor-pointer">
+            <input
+              type="file"
+              accept=".csv,.xlsx"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+              <Upload size={18} />
+              <span className="font-medium">Cargar CSV/Excel</span>
+            </div>
+          </label>
+          <FileUploadInfo 
+            expectedColumns={[
+              { name: "CodManufacturingOrder", description: "Código de OF" },
+              { name: "IDArticle", description: "ID del artículo a fabricar" },
+              { name: "Quantity", description: "Cantidad a producir" },
+              { name: "PlannedStartDate", description: "Inicio planificado (YYYY-MM-DD)" },
+              { name: "PlannedEndDate", description: "Fin planificado (YYYY-MM-DD)" },
+              { name: "Priority", description: "Prioridad (1-10)" }
+            ]}
           />
-          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
-            <Upload size={18} />
-            <span className="font-medium">Cargar CSV/Excel</span>
-          </div>
-        </label>
+        </div>
       </div>
 
       {/* Stats Cards */}
