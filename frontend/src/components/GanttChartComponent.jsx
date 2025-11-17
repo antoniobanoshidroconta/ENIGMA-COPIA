@@ -19,12 +19,12 @@ const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
     
     return {
       id: task.id,
-      name: `${task.name} (${formatDate(task.start)} - ${formatDate(task.end)})`,
+      name: task.name,
       start: startDate,
       end: endDate,
       progress: task.progress,
       type: "task",
-      project: task.article_code || "",
+      project: `${formatDate(task.start)} → ${formatDate(task.end)}`,
       dependencies: task.dependencies || [],
       styles: getTaskStyles(task.status, task.priority)
     };
