@@ -269,18 +269,29 @@ const StockBalance = () => {
           </p>
         </div>
         
-        <label className="cursor-pointer">
-          <input
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={handleFileUpload}
-            className="hidden"
-          />
-          <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
-            <Package size={18} />
-            <span className="font-medium">Cargar Inventario</span>
-          </div>
-        </label>
+        <div className="flex gap-3">
+          <button
+            onClick={fetchAiProposal}
+            disabled={loadingAi}
+            className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-lg transition-all disabled:opacity-50"
+          >
+            <Sparkles size={18} />
+            <span className="font-medium">{loadingAi ? "Generando..." : "Propuesta IA"}</span>
+          </button>
+          
+          <label className="cursor-pointer">
+            <input
+              type="file"
+              accept=".csv,.xlsx"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <div className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+              <Package size={18} />
+              <span className="font-medium">Cargar CSV/Excel</span>
+            </div>
+          </label>
+        </div>
       </div>
 
       {/* Formula Card */}
