@@ -31,6 +31,44 @@ const OrdersList = () => {
     setExpandedOrders(newExpanded);
   };
 
+  const handleSplitLine = async () => {
+    if (!selectedLineForSplit || !splitQuantities) return;
+    
+    try {
+      const quantities = splitQuantities.split(",").map(q => parseInt(q.trim())).filter(q => !isNaN(q));
+      
+      if (quantities.length < 2) {
+        alert("Debes especificar al menos 2 cantidades separadas por comas");
+        return;
+      }
+      
+      const response = await axios.post(
+        `${BACKEND_URL}/api/order_tracking/${selectedLineForSplit.orderId}/line/${selectedLineForSplit.lineId}/split`,
+        {
+          split_quantities: quantities,
+          reason: "División manual de entrega",
+          split_by: "Usuario"
+        }
+      );
+      
+      if (response.data.success) {
+        alert(`Línea dividida exitosamente en ${quantities.length} partes`);
+        setShowSplitModal(false);
+        setSplitQuantities("");
+        setSelectedLineForSplit(null);
+        fetchOrders();
+      }
+    } catch (error) {
+      console.error("Error dividiendo línea:", error);
+      alert("Error al dividir la línea");
+    }
+  };
+
+  const openSplitModal = (orderId, lineId, lineInfo) => {
+    setSelectedLineForSplit({ orderId, lineId, info: lineInfo });
+    setShowSplitModal(true);
+  };
+
   useEffect(() => {
     fetchOrders();
   }, []);
