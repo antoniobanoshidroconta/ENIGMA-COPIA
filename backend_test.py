@@ -387,6 +387,399 @@ class HidrocontaBackendTester:
             self.log_test("Mock Data Generation", False, f"Exception: {str(e)}")
             return False
     
+    def test_csv_analysis_valid_basic(self) -> bool:
+        """Test CSV analysis with valid basic data"""
+        try:
+            print(f"\n📊 Testing CSV analysis with valid basic data...")
+            
+            # Create valid CSV content with existing articles
+            csv_content = """CodArticle,Quantity
+ART0001,100
+ART0002,50
+ART0003,75
+ART0004,200
+ART0005,25"""
+            
+            # Prepare multipart form data
+            files = {
+                'file': ('test_materials.csv', csv_content, 'text/csv')
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/calculator/analyze_csv",
+                files=files,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    analysis_data = data["data"]
+                    
+                    # Validate summary structure
+                    if "summary" not in analysis_data:
+                        self.log_test("CSV Analysis - Valid Basic", False, "Missing summary in response")
+                        return False
+                    
+                    summary = analysis_data["summary"]
+                    required_summary_fields = [
+                        "total_items", "items_sufficient", "items_with_deficit", 
+                        "items_not_found", "analysis_date"
+                    ]
+                    
+                    missing_summary_fields = [f for f in required_summary_fields if f not in summary]
+                    if missing_summary_fields:
+                        self.log_test(
+                            "CSV Analysis - Valid Basic", 
+                            False, 
+                            f"Missing summary fields: {missing_summary_fields}",
+                            {"summary": summary}
+                        )
+                        return False
+                    
+                    # Validate results structure
+                    if "results" not in analysis_data:
+                        self.log_test("CSV Analysis - Valid Basic", False, "Missing results in response")
+                        return False
+                    
+                    results = analysis_data["results"]
+                    if len(results) != 5:
+                        self.log_test(
+                            "CSV Analysis - Valid Basic", 
+                            False, 
+                            f"Expected 5 results, got {len(results)}"
+                        )
+                        return False
+                    
+                    # Validate individual result structure
+                    required_result_fields = [
+                        "CodArticle", "Description", "RequestedQuantity", "CurrentStock",
+                        "IncomingPurchases", "ManufacturingConsumption", "TotalAvailable",
+                        "Deficit", "Surplus", "Status"
+                    ]
+                    
+                    for result in results:
+                        missing_fields = [f for f in required_result_fields if f not in result]
+                        if missing_fields:
+                            self.log_test(
+                                "CSV Analysis - Valid Basic", 
+                                False, 
+                                f"Missing result fields in {result.get('CodArticle', 'unknown')}: {missing_fields}",
+                                {"result": result}
+                            )
+                            return False
+                        
+                        # Validate status values
+                        if result["Status"] not in ["SUFFICIENT", "DEFICIT"]:
+                            self.log_test(
+                                "CSV Analysis - Valid Basic", 
+                                False, 
+                                f"Invalid status '{result['Status']}' for {result['CodArticle']}"
+                            )
+                            return False
+                        
+                        # Validate numeric fields are non-negative
+                        numeric_fields = ["RequestedQuantity", "CurrentStock", "IncomingPurchases", 
+                                        "ManufacturingConsumption", "TotalAvailable", "Deficit", "Surplus"]
+                        for field in numeric_fields:
+                            if result[field] < 0:
+                                self.log_test(
+                                    "CSV Analysis - Valid Basic", 
+                                    False, 
+                                    f"Negative value for {field} in {result['CodArticle']}: {result[field]}"
+                                )
+                                return False
+                    
+                    # Validate summary totals match results
+                    total_items = summary["total_items"]
+                    items_sufficient = len([r for r in results if r["Status"] == "SUFFICIENT"])
+                    items_with_deficit = len([r for r in results if r["Status"] == "DEFICIT"])
+                    
+                    if total_items != 5:
+                        self.log_test(
+                            "CSV Analysis - Valid Basic", 
+                            False, 
+                            f"Summary total_items ({total_items}) doesn't match expected (5)"
+                        )
+                        return False
+                    
+                    if summary["items_sufficient"] != items_sufficient:
+                        self.log_test(
+                            "CSV Analysis - Valid Basic", 
+                            False, 
+                            f"Summary items_sufficient ({summary['items_sufficient']}) doesn't match actual ({items_sufficient})"
+                        )
+                        return False
+                    
+                    if summary["items_with_deficit"] != items_with_deficit:
+                        self.log_test(
+                            "CSV Analysis - Valid Basic", 
+                            False, 
+                            f"Summary items_with_deficit ({summary['items_with_deficit']}) doesn't match actual ({items_with_deficit})"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "CSV Analysis - Valid Basic", 
+                        True, 
+                        f"Analysis successful - {total_items} items processed, {items_sufficient} sufficient, {items_with_deficit} with deficit"
+                    )
+                    return True
+                    
+                else:
+                    self.log_test("CSV Analysis - Valid Basic", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "CSV Analysis - Valid Basic", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("CSV Analysis - Valid Basic", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_csv_analysis_article_not_found(self) -> bool:
+        """Test CSV analysis with non-existent article"""
+        try:
+            print(f"\n📊 Testing CSV analysis with non-existent article...")
+            
+            # Create CSV with non-existent article
+            csv_content = """CodArticle,Quantity
+NOEXISTE123,100
+ART0001,50"""
+            
+            files = {
+                'file': ('test_not_found.csv', csv_content, 'text/csv')
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/calculator/analyze_csv",
+                files=files,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    analysis_data = data["data"]
+                    summary = analysis_data["summary"]
+                    results = analysis_data["results"]
+                    
+                    # Should have items_not_found > 0
+                    if summary["items_not_found"] == 0:
+                        self.log_test(
+                            "CSV Analysis - Article Not Found", 
+                            False, 
+                            "Expected items_not_found > 0 but got 0"
+                        )
+                        return False
+                    
+                    # Find the not found result
+                    not_found_results = [r for r in results if r.get("Status") == "NOT_FOUND"]
+                    if len(not_found_results) == 0:
+                        self.log_test(
+                            "CSV Analysis - Article Not Found", 
+                            False, 
+                            "No results with Status='NOT_FOUND' found"
+                        )
+                        return False
+                    
+                    not_found_result = not_found_results[0]
+                    if not_found_result["CodArticle"] != "NOEXISTE123":
+                        self.log_test(
+                            "CSV Analysis - Article Not Found", 
+                            False, 
+                            f"Expected NOEXISTE123 to be not found, but got {not_found_result['CodArticle']}"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "CSV Analysis - Article Not Found", 
+                        True, 
+                        f"Correctly identified {summary['items_not_found']} non-existent articles"
+                    )
+                    return True
+                    
+                else:
+                    self.log_test("CSV Analysis - Article Not Found", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "CSV Analysis - Article Not Found", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("CSV Analysis - Article Not Found", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_csv_analysis_invalid_format(self) -> bool:
+        """Test CSV analysis with invalid format (missing columns)"""
+        try:
+            print(f"\n📊 Testing CSV analysis with invalid format...")
+            
+            # Create CSV with wrong columns
+            csv_content = """ArticleCode,Amount
+ART0001,100
+ART0002,50"""
+            
+            files = {
+                'file': ('test_invalid.csv', csv_content, 'text/csv')
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/calculator/analyze_csv",
+                files=files,
+                timeout=30
+            )
+            
+            # Should return 400 error
+            if response.status_code == 400:
+                data = response.json()
+                if "detail" in data and "columnas" in data["detail"].lower():
+                    self.log_test(
+                        "CSV Analysis - Invalid Format", 
+                        True, 
+                        f"Correctly rejected invalid CSV format: {data['detail']}"
+                    )
+                    return True
+                else:
+                    self.log_test(
+                        "CSV Analysis - Invalid Format", 
+                        False, 
+                        f"Got 400 but wrong error message: {data.get('detail', 'No detail')}"
+                    )
+                    return False
+            else:
+                self.log_test(
+                    "CSV Analysis - Invalid Format", 
+                    False, 
+                    f"Expected HTTP 400, got {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("CSV Analysis - Invalid Format", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_csv_analysis_invalid_quantity(self) -> bool:
+        """Test CSV analysis with invalid quantity values"""
+        try:
+            print(f"\n📊 Testing CSV analysis with invalid quantity...")
+            
+            # Create CSV with invalid quantity
+            csv_content = """CodArticle,Quantity
+ART0001,abc
+ART0002,50"""
+            
+            files = {
+                'file': ('test_invalid_qty.csv', csv_content, 'text/csv')
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/calculator/analyze_csv",
+                files=files,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    results = data["data"]["results"]
+                    
+                    # Find the error result
+                    error_results = [r for r in results if r.get("Status") == "ERROR"]
+                    if len(error_results) == 0:
+                        self.log_test(
+                            "CSV Analysis - Invalid Quantity", 
+                            False, 
+                            "No results with Status='ERROR' found for invalid quantity"
+                        )
+                        return False
+                    
+                    error_result = error_results[0]
+                    if "inválida" not in error_result.get("Error", "").lower():
+                        self.log_test(
+                            "CSV Analysis - Invalid Quantity", 
+                            False, 
+                            f"Expected 'cantidad inválida' error, got: {error_result.get('Error', 'No error')}"
+                        )
+                        return False
+                    
+                    self.log_test(
+                        "CSV Analysis - Invalid Quantity", 
+                        True, 
+                        "Correctly handled invalid quantity with ERROR status"
+                    )
+                    return True
+                    
+                else:
+                    self.log_test("CSV Analysis - Invalid Quantity", False, "Invalid response format", data)
+                    return False
+            else:
+                self.log_test(
+                    "CSV Analysis - Invalid Quantity", 
+                    False, 
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("CSV Analysis - Invalid Quantity", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_csv_analysis_non_csv_file(self) -> bool:
+        """Test CSV analysis with non-CSV file"""
+        try:
+            print(f"\n📊 Testing CSV analysis with non-CSV file...")
+            
+            # Create text file content
+            text_content = "This is not a CSV file"
+            
+            files = {
+                'file': ('test_file.txt', text_content, 'text/plain')
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/calculator/analyze_csv",
+                files=files,
+                timeout=30
+            )
+            
+            # Should return 400 error
+            if response.status_code == 400:
+                data = response.json()
+                if "detail" in data and "csv" in data["detail"].lower():
+                    self.log_test(
+                        "CSV Analysis - Non-CSV File", 
+                        True, 
+                        f"Correctly rejected non-CSV file: {data['detail']}"
+                    )
+                    return True
+                else:
+                    self.log_test(
+                        "CSV Analysis - Non-CSV File", 
+                        False, 
+                        f"Got 400 but wrong error message: {data.get('detail', 'No detail')}"
+                    )
+                    return False
+            else:
+                self.log_test(
+                    "CSV Analysis - Non-CSV File", 
+                    False, 
+                    f"Expected HTTP 400, got {response.status_code}: {response.text}"
+                )
+                return False
+                
+        except Exception as e:
+            self.log_test("CSV Analysis - Non-CSV File", False, f"Exception: {str(e)}")
+            return False
+
     def run_all_tests(self):
         """Run all backend tests"""
         print("=" * 60)
@@ -398,13 +791,34 @@ class HidrocontaBackendTester:
             print("\n❌ Authentication failed - cannot continue with tests")
             return False
         
-        # Step 2: Test KPIs endpoint (baseline functionality)
+        # Step 2: Test CSV Analysis endpoints (HIGH PRIORITY)
+        print("\n" + "=" * 40)
+        print("📊 CSV ANALYSIS TESTS (HIGH PRIORITY)")
+        print("=" * 40)
+        
+        csv_tests_passed = 0
+        csv_tests_total = 5
+        
+        csv_test_methods = [
+            self.test_csv_analysis_valid_basic,
+            self.test_csv_analysis_article_not_found,
+            self.test_csv_analysis_invalid_format,
+            self.test_csv_analysis_invalid_quantity,
+            self.test_csv_analysis_non_csv_file
+        ]
+        
+        for test_method in csv_test_methods:
+            if test_method():
+                csv_tests_passed += 1
+            time.sleep(0.5)  # Small delay between requests
+        
+        # Step 3: Test KPIs endpoint (baseline functionality)
         kpis_ok = self.test_kpis_endpoint()
         
-        # Step 3: Test mock data generation
+        # Step 4: Test mock data generation
         mock_data_ok = self.test_mock_data_generation()
         
-        # Step 4: Test order tracking with multiple orders
+        # Step 5: Test order tracking with multiple orders
         sample_orders = self.get_sample_orders()
         if not sample_orders:
             print("\n❌ Could not get sample orders for testing")
@@ -433,6 +847,7 @@ class HidrocontaBackendTester:
         
         print(f"\nKey Results:")
         print(f"  🔐 Authentication: {'✅' if self.auth_token else '❌'}")
+        print(f"  📊 CSV Analysis: {csv_tests_passed}/{csv_tests_total} tests")
         print(f"  📊 KPIs Endpoint: {'✅' if kpis_ok else '❌'}")
         print(f"  🏭 Mock Data: {'✅' if mock_data_ok else '❌'}")
         print(f"  🔍 Order Tracking: {tracking_tests_passed}/{tracking_tests_total} orders")
