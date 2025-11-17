@@ -127,13 +127,13 @@ async def get_gantt_planner_data() -> Dict[str, Any]:
                 "id": order["IDManufacturingOrder"],
                 "name": order["CodManufacturingOrder"],
                 "description": order["Description"],
-                "start": order["RequiredStartDate"],
-                "end": order["RequiredEndDate"],
+                "start": start_date.strftime("%Y-%m-%d"),
+                "end": end_date.strftime("%Y-%m-%d"),
                 "progress": progress,
                 "status": order["IDMOSituation"],
                 "priority": order.get("Priority", "NORMAL"),
-                "article_code": order["CodArticle"],
-                "quantity_pending": order["QuantityPending"],
+                "article_code": order.get("IDArticle", "N/A"),
+                "quantity_pending": order.get("Quantity", 0),
                 "checkpoints": [
                     material_checkpoint,
                     fab_checkpoint
