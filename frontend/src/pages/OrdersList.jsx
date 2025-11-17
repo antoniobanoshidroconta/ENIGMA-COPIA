@@ -376,10 +376,12 @@ const OrdersList = () => {
                     <td colSpan="12" className="py-4 px-6">
                       <div className="space-y-2">
                         <h4 className="text-sm font-semibold text-blue-400 mb-3">Líneas del Pedido #{order.order_number}</h4>
-                        <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
+                        <div className="grid grid-cols-8 gap-3 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
                           <div>Artículo</div>
                           <div>Descripción</div>
                           <div className="text-center">Cantidad</div>
+                          <div className="text-center">Entregada</div>
+                          <div className="text-center">Pendiente</div>
                           <div className="text-center">Estado</div>
                           <div className="text-center">Progreso</div>
                           <div className="text-center">Acciones</div>
@@ -387,32 +389,45 @@ const OrdersList = () => {
                         {/* Simulación de líneas - en producción vendría del backend */}
                         {[1, 2, 3].map((lineNum) => {
                           const lineId = `LINE-${order.order_id}-${lineNum}`;
-                          const quantity = Math.floor(Math.random() * 100) + 10;
+                          const quantity = Math.floor(Math.random() * 100) + 50;
+                          const delivered = Math.floor(quantity * (Math.random() * 0.7));
+                          const pending = quantity - delivered;
+                          const progress = Math.round((delivered / quantity) * 100);
+                          
                           return (
-                            <div key={lineNum} className="grid grid-cols-6 gap-4 text-sm py-2 border-b border-gray-800/50 items-center">
-                              <div className="font-mono text-blue-400">ART-{order.order_id}-{lineNum}</div>
-                              <div className="text-gray-300">Producto {lineNum}</div>
-                              <div className="text-center text-white">{quantity}</div>
+                            <div key={lineNum} className="grid grid-cols-8 gap-3 text-sm py-2 border-b border-gray-800/50 items-center">
+                              <div className="font-mono text-blue-400 text-xs">ART-{order.order_id}-{lineNum}</div>
+                              <div className="text-gray-300 text-xs">Producto {lineNum}</div>
+                              <div className="text-center text-white font-semibold">{quantity}</div>
+                              <div className="text-center text-green-400 font-semibold">{delivered}</div>
+                              <div className="text-center text-orange-400 font-semibold">{pending}</div>
                               <div className="text-center">
-                                <span className="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">
-                                  En Proceso
+                                <span className={`px-2 py-1 rounded-full text-xs ${
+                                  progress === 100 ? 'bg-green-500/20 text-green-400' :
+                                  progress > 50 ? 'bg-blue-500/20 text-blue-400' :
+                                  'bg-orange-500/20 text-orange-400'
+                                }`}>
+                                  {progress === 100 ? 'Completado' : progress > 0 ? 'Parcial' : 'Pendiente'}
                                 </span>
                               </div>
                               <div className="text-center">
-                                <div className="w-full bg-gray-700 rounded-full h-2">
-                                  <div
-                                    className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full"
-                                    style={{ width: `${Math.floor(Math.random() * 100)}%` }}
-                                  ></div>
+                                <div className="flex items-center gap-2">
+                                  <div className="flex-1 bg-gray-700 rounded-full h-2">
+                                    <div
+                                      className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full"
+                                      style={{ width: `${progress}%` }}
+                                    ></div>
+                                  </div>
+                                  <span className="text-xs text-gray-400 w-8">{progress}%</span>
                                 </div>
                               </div>
-                              <div className="text-center flex gap-2 justify-center">
+                              <div className="text-center flex gap-1 justify-center">
                                 <button
                                   onClick={() => openSplitModal(order.order_id, lineId, { article: `ART-${order.order_id}-${lineNum}`, quantity })}
                                   className="flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded text-xs transition-colors"
                                   title="Partir entrega"
                                 >
-                                  <Split size={14} />
+                                  <Split size={12} />
                                   Partir
                                 </button>
                               </div>
