@@ -364,34 +364,49 @@ const OrdersList = () => {
                     <td colSpan="12" className="py-4 px-6">
                       <div className="space-y-2">
                         <h4 className="text-sm font-semibold text-blue-400 mb-3">Líneas del Pedido #{order.order_number}</h4>
-                        <div className="grid grid-cols-5 gap-4 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
+                        <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
                           <div>Artículo</div>
                           <div>Descripción</div>
                           <div className="text-center">Cantidad</div>
                           <div className="text-center">Estado</div>
                           <div className="text-center">Progreso</div>
+                          <div className="text-center">Acciones</div>
                         </div>
                         {/* Simulación de líneas - en producción vendría del backend */}
-                        {[1, 2, 3].map((lineNum) => (
-                          <div key={lineNum} className="grid grid-cols-5 gap-4 text-sm py-2 border-b border-gray-800/50">
-                            <div className="font-mono text-blue-400">ART-{order.order_id}-{lineNum}</div>
-                            <div className="text-gray-300">Producto {lineNum}</div>
-                            <div className="text-center text-white">{Math.floor(Math.random() * 100) + 10}</div>
-                            <div className="text-center">
-                              <span className="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">
-                                En Proceso
-                              </span>
-                            </div>
-                            <div className="text-center">
-                              <div className="w-full bg-gray-700 rounded-full h-2">
-                                <div
-                                  className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full"
-                                  style={{ width: `${Math.floor(Math.random() * 100)}%` }}
-                                ></div>
+                        {[1, 2, 3].map((lineNum) => {
+                          const lineId = `LINE-${order.order_id}-${lineNum}`;
+                          const quantity = Math.floor(Math.random() * 100) + 10;
+                          return (
+                            <div key={lineNum} className="grid grid-cols-6 gap-4 text-sm py-2 border-b border-gray-800/50 items-center">
+                              <div className="font-mono text-blue-400">ART-{order.order_id}-{lineNum}</div>
+                              <div className="text-gray-300">Producto {lineNum}</div>
+                              <div className="text-center text-white">{quantity}</div>
+                              <div className="text-center">
+                                <span className="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">
+                                  En Proceso
+                                </span>
+                              </div>
+                              <div className="text-center">
+                                <div className="w-full bg-gray-700 rounded-full h-2">
+                                  <div
+                                    className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full"
+                                    style={{ width: `${Math.floor(Math.random() * 100)}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                              <div className="text-center flex gap-2 justify-center">
+                                <button
+                                  onClick={() => openSplitModal(order.order_id, lineId, { article: `ART-${order.order_id}-${lineNum}`, quantity })}
+                                  className="flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded text-xs transition-colors"
+                                  title="Partir entrega"
+                                >
+                                  <Split size={14} />
+                                  Partir
+                                </button>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </td>
                   </tr>
