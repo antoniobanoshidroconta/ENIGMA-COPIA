@@ -23,8 +23,6 @@ const Layout = () => {
     { path: "/stock-balance", icon: TrendingUp, label: "Balance Stock" },
     { path: "/ordenes-fabricacion", icon: Wrench, label: "OF" },
     { path: "/compras", icon: ShoppingCart, label: "Compras" },
-    { path: "/analysis", icon: BarChart3, label: "Analytics" },
-    { path: "/analytics-plus", icon: TrendingUp, label: "Analytics+" },
     { path: "/estructuras", icon: GitBranch, label: "Estructuras" },
     { path: "/calculadora", icon: Calculator, label: "Calculadora" },
     { path: "/admin", icon: Settings, label: "Admin" },
