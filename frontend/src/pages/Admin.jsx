@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Users, UserPlus, Shield, Key, Edit2, Trash2, Save, X, Eye, EyeOff, Copy } from "lucide-react";
+import { Users, UserPlus, Shield, Key, Edit2, Trash2, Save, X, Eye, EyeOff, Copy, Database } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
