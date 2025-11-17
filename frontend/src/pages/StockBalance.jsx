@@ -30,15 +30,28 @@ const StockBalance = () => {
     fetchBalanceData();
   }, [attribute1Filter, attribute2Filter, attribute3Filter]);
 
+  const fetchAttributes = async () => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/stock/attributes`);
+      setAttributes(response.data.data);
+    } catch (error) {
+      console.error("Error fetching attributes:", error);
+    }
+  };
+
   const fetchBalanceData = async () => {
     setLoading(true);
     try {
-      // Obtener datos de múltiples endpoints
-      const [stockRes, ordersRes, kpisRes] = await Promise.all([
-        axios.get(`${BACKEND_URL}/api/kpis`),
-        axios.get(`${BACKEND_URL}/api/orders_list`),
-        axios.get(`${BACKEND_URL}/api/kpis`)
-      ]);
+      // Construir URL con filtros
+      let url = `${BACKEND_URL}/api/stock`;
+      const params = new URLSearchParams();
+      if (attribute1Filter) params.append('attribute1', attribute1Filter);
+      if (attribute2Filter) params.append('attribute2', attribute2Filter);
+      if (attribute3Filter) params.append('attribute3', attribute3Filter);
+      if (params.toString()) url += `?${params.toString()}`;
+      
+      const stockRes = await axios.get(url);
+      const stockData = stockRes.data.data.stock || [];
 
       // Generar datos mock temporales
       const stockLevels = Array.from({ length: 20 }, (_, i) => ({
