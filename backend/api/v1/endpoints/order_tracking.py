@@ -607,3 +607,97 @@ async def unblock_line(
             "resolved_at": datetime.now(timezone.utc).isoformat()
         }
     }
+
+
+
+@router.post("/order_tracking/{order_id}/line/{line_id}/split")
+async def split_delivery_line(
+    order_id: str,
+    line_id: str,
+    split_quantities: List[int] = Body(..., description="Lista de cantidades para cada nueva línea"),
+    reason: Optional[str] = Body(None, description="Razón para dividir la línea"),
+    split_by: str = Body("Sistema", embed=True)
+) -> Dict[str, Any]:
+    """
+    Partir una línea de pedido en múltiples líneas con cantidades específicas.
+    Útil para entregas parciales o diferentes fechas de entrega.
+    
+    Ejemplo de split_quantities: [50, 30, 20] dividirá una línea de 100 unidades en 3 líneas
+    """
+    try:
+        logger.info(f"Dividiendo línea {line_id} del pedido {order_id} en {len(split_quantities)} partes")
+        
+        # En producción, validar que la suma de split_quantities = cantidad original
+        total_split = sum(split_quantities)
+        
+        # Generar nuevas líneas
+        new_lines = []
+        for i, quantity in enumerate(split_quantities, start=1):
+            new_line_id = f"{line_id}-SPLIT{i}"
+            new_lines.append({
+                "line_id": new_line_id,
+                "original_line_id": line_id,
+                "quantity": quantity,
+                "split_index": i,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            })
+        
+        return {
+            "success": True,
+            "message": f"Línea dividida en {len(split_quantities)} partes",
+            "data": {
+                "order_id": order_id,
+                "original_line_id": line_id,
+                "total_quantity": total_split,
+                "new_lines": new_lines,
+                "reason": reason,
+                "split_by": split_by,
+                "split_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error dividiendo línea: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al dividir la línea")
+
+
+@router.post("/order_tracking/{order_id}/merge_lines")
+async def merge_delivery_lines(
+    order_id: str,
+    line_ids: List[str] = Body(..., description="Lista de IDs de líneas a unir"),
+    merge_reason: Optional[str] = Body(None, description="Razón para unir las líneas"),
+    merged_by: str = Body("Sistema", embed=True)
+) -> Dict[str, Any]:
+    """
+    Unir múltiples líneas de pedido en una sola línea consolidada.
+    Las líneas deben ser del mismo artículo para poder unirse.
+    
+    Ejemplo: Unir líneas SPLIT para consolidar entregas
+    """
+    try:
+        logger.info(f"Uniendo {len(line_ids)} líneas del pedido {order_id}")
+        
+        if len(line_ids) < 2:
+            raise HTTPException(status_code=400, detail="Se necesitan al menos 2 líneas para unir")
+        
+        # En producción, validar que todas las líneas sean del mismo artículo
+        # y calcular cantidad total
+        
+        new_line_id = f"{line_ids[0]}-MERGED"
+        
+        return {
+            "success": True,
+            "message": f"{len(line_ids)} líneas unidas correctamente",
+            "data": {
+                "order_id": order_id,
+                "original_line_ids": line_ids,
+                "new_line_id": new_line_id,
+                "merged_by": merged_by,
+                "merge_reason": merge_reason,
+                "merged_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error uniendo líneas: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al unir las líneas")
