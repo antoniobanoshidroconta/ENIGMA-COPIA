@@ -10,6 +10,9 @@ const Estructuras = () => {
   const [metrics, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
   const [activeOnlyFilter, setActiveOnlyFilter] = useState(false);
+  const [selectedStructure, setSelectedStructure] = useState(null);
+  const [structureComponents, setStructureComponents] = useState([]);
+  const [loadingComponents, setLoadingComponents] = useState(false);
 
   useEffect(() => {
     fetchStructures();
@@ -28,6 +31,20 @@ const Estructuras = () => {
       console.error("Error fetching structures:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchStructureComponents = async (structureId, articleCode) => {
+    setLoadingComponents(true);
+    setSelectedStructure({ id: structureId, code: articleCode });
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/structures/${structureId}/components`);
+      setStructureComponents(response.data.data.components || []);
+    } catch (error) {
+      console.error("Error fetching structure components:", error);
+      setStructureComponents([]);
+    } finally {
+      setLoadingComponents(false);
     }
   };
 
