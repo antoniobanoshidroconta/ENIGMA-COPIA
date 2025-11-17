@@ -66,6 +66,8 @@ function AppRoutes() {
         <Route path="compras" element={<Compras />} />
         <Route path="estructuras" element={<Estructuras />} />
         <Route path="calculadora" element={<Calculadora />} />
+        <Route path="analysis" element={<Analysis />} />
+        <Route path="advanced-analytics" element={<AdvancedAnalytics />} />
         <Route path="admin" element={<Admin />} />
         <Route path="admin/schema" element={<AdminSchemaViewer />} />
         <Route path="search" element={<Search />} />
