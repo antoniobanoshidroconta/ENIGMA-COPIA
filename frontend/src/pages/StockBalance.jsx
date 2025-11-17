@@ -53,62 +53,36 @@ const StockBalance = () => {
       const stockRes = await axios.get(url);
       const stockData = stockRes.data.data.stock || [];
 
-      // Generar datos mock temporales
-      const stockLevels = Array.from({ length: 20 }, (_, i) => ({
-        article_id: `ART${String(i + 1).padStart(4, '0')}`,
-        article_code: `PRD-${String(i + 1).padStart(4, '0')}`,
-        description: `Producto ${i + 1}`,
-        current_stock: Math.floor(Math.random() * 200),
-        safety_stock: 50 + Math.floor(Math.random() * 50)
-      }));
-      const salesOrders = ordersRes.data.data || [];
-      const manufacturingOrders = kpisRes.data.data.manufacturing_orders || [];
-
-      // Calcular balance para cada artículo
-      const balances = stockLevels.map((stock) => {
-        // Stock actual
-        const currentStock = stock.current_stock || 0;
-
-        // Pedidos de compra pendientes (simular - en producción vendría de API)
-        const purchaseOrders = Math.floor(Math.random() * 50);
-
-        // Pedidos de venta pendientes (sumar cantidades de líneas pendientes)
-        const salesPending = salesOrders
-          .filter(order => order.status !== "DELIVERED" && order.status !== "CANCELLED")
-          .reduce((sum, order) => {
-            const orderLines = order.lines || [];
-            const articleLines = orderLines.filter(line => line.article_id === stock.article_id);
-            return sum + articleLines.reduce((lineSum, line) => lineSum + (line.quantity - (line.shipped_qty || 0)), 0);
-          }, 0);
-
-        // Consumo de fabricación (de órdenes de fabricación)
-        const productionConsumption = manufacturingOrders
-          .filter(order => order.article_id === stock.article_id && order.status !== "COMPLETED")
-          .reduce((sum, order) => sum + (order.quantity - (order.produced_qty || 0)), 0);
-
-        // Stock mínimo
-        const minStock = stock.safety_stock || 0;
-
-        // Cálculo del balance
-        const balance = currentStock + purchaseOrders - salesPending - productionConsumption - minStock;
-
-        // Determinar estado
+      // Calcular balance para cada artículo con datos reales del API
+      const balances = stockData.map((stockItem) => {
+        const currentStock = stockItem.AvailableQuantity || 0;
+        const minStock = stockItem.MinimumStock || 0;
+        const balance = currentStock - minStock;
+        
+        // Determinar estado basado en disponibilidad vs mínimo
         let status = "sufficient";
-        if (balance < 0) {
+        if (currentStock < minStock) {
           status = "critical";
-        } else if (balance < minStock * 0.2) {
+        } else if (currentStock < minStock * 1.5) {
           status = "warning";
         }
 
         return {
-          ...stock,
-          purchaseOrders,
-          salesPending,
-          productionConsumption,
-          minStock,
-          balance,
-          status,
-          id: stock.article_id
+          article_id: stockItem.IDArticle,
+          article_code: stockItem.ArticleCode,
+          description: stockItem.ArticleDescription,
+          current_stock: currentStock,
+          reserved: stockItem.ReservedQuantity || 0,
+          total_quantity: stockItem.Quantity || 0,
+          minStock: minStock,
+          balance: balance,
+          status: status,
+          warehouse: stockItem.WarehouseName || 'N/A',
+          value: stockItem.TotalValue || 0,
+          attribute1: stockItem.Attribute1 || '',
+          attribute2: stockItem.Attribute2 || '',
+          attribute3: stockItem.Attribute3 || '',
+          id: stockItem.IDArticle
         };
       });
 
