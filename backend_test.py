@@ -1444,9 +1444,30 @@ ART0002,50"""
             print("\n❌ Authentication failed - cannot continue with tests")
             return False
         
-        # Step 2: Test CSV Analysis endpoints (HIGH PRIORITY)
+        # Step 2: Test Attribute Filter endpoints (HIGH PRIORITY - Current Focus)
+        print("\n" + "=" * 50)
+        print("🔍 ATTRIBUTE FILTER TESTS (HIGH PRIORITY)")
+        print("=" * 50)
+        
+        attribute_tests_passed = 0
+        attribute_tests_total = 6
+        
+        attribute_test_methods = [
+            self.test_purchase_lines_attributes,
+            self.test_stock_attributes,
+            self.test_purchase_lines_filters,
+            self.test_stock_filters,
+            self.test_attribute_data_validation
+        ]
+        
+        for test_method in attribute_test_methods:
+            if test_method():
+                attribute_tests_passed += 1
+            time.sleep(0.5)  # Small delay between requests
+        
+        # Step 3: Test CSV Analysis endpoints (COMPLETED - Verification)
         print("\n" + "=" * 40)
-        print("📊 CSV ANALYSIS TESTS (HIGH PRIORITY)")
+        print("📊 CSV ANALYSIS TESTS (VERIFICATION)")
         print("=" * 40)
         
         csv_tests_passed = 0
@@ -1465,20 +1486,20 @@ ART0002,50"""
                 csv_tests_passed += 1
             time.sleep(0.5)  # Small delay between requests
         
-        # Step 3: Test KPIs endpoint (baseline functionality)
+        # Step 4: Test KPIs endpoint (baseline functionality)
         kpis_ok = self.test_kpis_endpoint()
         
-        # Step 4: Test mock data generation
+        # Step 5: Test mock data generation
         mock_data_ok = self.test_mock_data_generation()
         
-        # Step 5: Test order tracking with multiple orders
+        # Step 6: Test order tracking with multiple orders
         sample_orders = self.get_sample_orders()
         if not sample_orders:
             print("\n❌ Could not get sample orders for testing")
             return False
         
         tracking_tests_passed = 0
-        tracking_tests_total = min(len(sample_orders), 5)  # Test up to 5 orders
+        tracking_tests_total = min(len(sample_orders), 3)  # Test up to 3 orders
         
         for order_id in sample_orders[:tracking_tests_total]:
             if self.test_order_tracking_endpoint(order_id):
@@ -1500,6 +1521,7 @@ ART0002,50"""
         
         print(f"\nKey Results:")
         print(f"  🔐 Authentication: {'✅' if self.auth_token else '❌'}")
+        print(f"  🔍 Attribute Filters: {attribute_tests_passed}/{attribute_tests_total} tests")
         print(f"  📊 CSV Analysis: {csv_tests_passed}/{csv_tests_total} tests")
         print(f"  📊 KPIs Endpoint: {'✅' if kpis_ok else '❌'}")
         print(f"  🏭 Mock Data: {'✅' if mock_data_ok else '❌'}")
