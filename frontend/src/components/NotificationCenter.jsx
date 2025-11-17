@@ -96,7 +96,7 @@ const NotificationCenter = () => {
 
       {/* Notification Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-12 w-96 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl z-50" data-testid="notification-panel">
+        <div className="absolute right-0 top-12 w-80 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl z-50" data-testid="notification-panel">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-800">
             <h3 className="font-semibold text-lg">Notificaciones</h3>
