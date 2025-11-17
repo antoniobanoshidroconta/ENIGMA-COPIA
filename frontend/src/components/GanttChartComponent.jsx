@@ -1,6 +1,52 @@
 import React, { useEffect, useRef } from "react";
-import { Gantt, Task, ViewMode } from "gantt-task-react";
+import { Gantt, Task, ViewMode, TaskListTable, TaskListTableDefault } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
+
+// Custom TaskListHeader sin columnas From y To
+const TaskListHeader = ({ headerHeight }) => {
+  return (
+    <div style={{ 
+      height: headerHeight,
+      backgroundColor: '#374151',
+      display: 'flex',
+      alignItems: 'center',
+      padding: '0 10px',
+      color: '#f3f4f6',
+      fontWeight: 600,
+      borderBottom: '2px solid #4b5563'
+    }}>
+      <div style={{ width: '100%' }}>Orden de Producción</div>
+    </div>
+  );
+};
+
+// Custom TaskListTable sin columnas From y To
+const TaskListTableComponent = (props) => {
+  const { tasks, rowHeight, rowWidth, locale, headerHeight } = props;
+  
+  return (
+    <div style={{ backgroundColor: '#1f2937' }}>
+      <TaskListHeader headerHeight={headerHeight} />
+      {tasks.map((task, index) => (
+        <div
+          key={task.id}
+          style={{
+            height: rowHeight,
+            display: 'flex',
+            alignItems: 'center',
+            padding: '0 10px',
+            backgroundColor: index % 2 === 0 ? '#1f2937' : '#111827',
+            color: '#e5e7eb',
+            fontSize: '13px',
+            borderBottom: '1px solid #374151'
+          }}
+        >
+          {task.name}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const GanttChartComponent = ({ tasks, viewMode = ViewMode.Month }) => {
   const ganttRef = useRef(null);
