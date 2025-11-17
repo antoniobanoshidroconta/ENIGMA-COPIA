@@ -313,7 +313,6 @@ const Calculadora = () => {
           )}
         </div>
       </div>
-      )}
 
       {/* Tab: CSV Analysis */}
       {activeTab === "csv" && (
