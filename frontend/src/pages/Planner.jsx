@@ -5,6 +5,7 @@ import { Calendar as CalendarIcon, Filter, RefreshCw, CheckCircle2, Clock, Alert
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import GanttChartComponent from "../components/GanttChartComponent";
 import { ViewMode } from "gantt-task-react";
+import "../styles/gantt.css";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
