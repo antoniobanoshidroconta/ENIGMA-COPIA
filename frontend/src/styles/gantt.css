@@ -1,82 +1,112 @@
-/* Estilos personalizados para Gantt Chart */
+/* Estilos personalizados para Gantt Chart - Tema Oscuro */
 
 .gantt-container {
-  background: white;
+  background: #1f2937;
   border-radius: 8px;
   overflow: hidden;
 }
 
-.gantt-wrapper {
+.gantt-wrapper-dark {
   min-height: 400px;
 }
 
-/* Personalización de colores de gantt-task-react */
-._3diLp {
+/* Personalización de colores de gantt-task-react - Tema Oscuro */
+.gantt-wrapper-dark ._3diLp {
   /* Grid background */
-  background-color: #f9fafb !important;
+  background-color: #1f2937 !important;
 }
 
-._1b0IJ {
+.gantt-wrapper-dark ._1b0IJ {
   /* Task list header */
-  background-color: #f3f4f6 !important;
-  color: #1f2937 !important;
+  background-color: #374151 !important;
+  color: #f3f4f6 !important;
   font-weight: 600 !important;
+  border-bottom: 2px solid #4b5563 !important;
 }
 
-._1GUEA {
+.gantt-wrapper-dark ._1GUEA {
   /* Task list cell */
-  color: #374151 !important;
+  color: #e5e7eb !important;
   font-size: 13px !important;
+  background-color: #1f2937 !important;
+}
+
+/* Filas alternadas para mejor legibilidad */
+.gantt-wrapper-dark ._1GUEA:nth-child(even) {
+  background-color: #111827 !important;
 }
 
 /* Barra de tarea hover */
-._31ERP:hover {
+.gantt-wrapper-dark ._31ERP:hover {
   opacity: 0.9 !important;
   cursor: pointer !important;
+  filter: brightness(1.2) !important;
 }
 
 /* Tooltip personalizado */
-._2rXNs {
-  background-color: #1f2937 !important;
-  color: white !important;
+.gantt-wrapper-dark ._2rXNs {
+  background-color: #111827 !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #374151 !important;
   border-radius: 8px !important;
   padding: 8px 12px !important;
   font-size: 12px !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Grid lines */
-._1pEQo {
-  stroke: #e5e7eb !important;
+/* Grid lines - más visibles en tema oscuro */
+.gantt-wrapper-dark ._1pEQo {
+  stroke: #4b5563 !important;
+  stroke-width: 1 !important;
+}
+
+/* Grid vertical principal */
+.gantt-wrapper-dark ._3Jk8C {
+  stroke: #374151 !important;
 }
 
 /* Today line */
-._3TDDi {
+.gantt-wrapper-dark ._3TDDi {
   stroke: #64A70B !important;
   stroke-width: 2 !important;
 }
 
 /* Arrow dependencies */
-._2ik6A {
+.gantt-wrapper-dark ._2ik6A {
   stroke: #64A70B !important;
   stroke-width: 1.5 !important;
 }
 
+/* Calendar header */
+.gantt-wrapper-dark ._1xH3A {
+  background-color: #374151 !important;
+  color: #f3f4f6 !important;
+  border-bottom: 1px solid #4b5563 !important;
+}
+
+/* Task bar labels */
+.gantt-wrapper-dark ._2WHnG {
+  fill: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+}
+
 /* Scrollbar personalizado */
-.gantt-container::-webkit-scrollbar {
+.gantt-wrapper-dark::-webkit-scrollbar {
   height: 8px;
   width: 8px;
 }
 
-.gantt-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
+.gantt-wrapper-dark::-webkit-scrollbar-track {
+  background: #111827;
   border-radius: 4px;
 }
 
-.gantt-container::-webkit-scrollbar-thumb {
+.gantt-wrapper-dark::-webkit-scrollbar-thumb {
   background: #64A70B;
   border-radius: 4px;
 }
 
-.gantt-container::-webkit-scrollbar-thumb:hover {
-  background: #527908;
+.gantt-wrapper-dark::-webkit-scrollbar-thumb:hover {
+  background: #7BC90D;
 }
