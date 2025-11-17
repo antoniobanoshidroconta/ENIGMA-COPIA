@@ -211,6 +211,7 @@ const OrdersList = () => {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-700">
+                <th className="text-center py-3 px-4 text-gray-400 font-medium w-12"></th>
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Pedido</th>
                 <th className="text-left py-3 px-4 text-gray-400 font-medium">Cliente</th>
                 <th className="text-center py-3 px-4 text-gray-400 font-medium">Tipo</th>
