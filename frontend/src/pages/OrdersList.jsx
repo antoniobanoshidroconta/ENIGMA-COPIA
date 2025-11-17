@@ -272,9 +272,14 @@ const OrdersList = () => {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-center">
-                    {order.requires_attention && (
-                      <AlertCircle className="text-red-500 mx-auto" size={20} />
-                    )}
+                    <div className="flex items-center justify-center gap-2">
+                      {order.requires_attention && (
+                        <AlertCircle className="text-red-500" size={20} />
+                      )}
+                      {order.has_comments && (
+                        <MessageSquare className="text-blue-400" size={18} title="Tiene comentarios" />
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-center">
                     <button
