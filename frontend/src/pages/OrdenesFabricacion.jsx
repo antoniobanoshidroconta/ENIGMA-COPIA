@@ -159,12 +159,39 @@ const OrdenesFabricacion = () => {
     }
   ];
 
-  const handleFileUpload = (event) => {
+  const handleFileUpload = async (event) => {
     const file = event.target.files[0];
-    if (file) {
-      console.log("Archivo seleccionado:", file.name);
-      alert("Funcionalidad de carga CSV pendiente de implementación. Preparado para SQL.");
+    if (!file) return;
+    
+    if (!file.name.endsWith('.csv')) {
+      alert("Por favor selecciona un archivo CSV");
+      return;
     }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/manufacturing_orders/upload_csv`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      const { orders_created, errors, total_rows } = response.data.data;
+      let message = `✅ ${orders_created} de ${total_rows} órdenes de fabricación cargadas correctamente`;
+      
+      if (errors.length > 0) {
+        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
+        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
+      }
+      
+      alert(message);
+      fetchOrders(); // Recargar datos
+    } catch (error) {
+      console.error("Error cargando CSV:", error);
+      alert(error.response?.data?.detail || "Error al cargar el archivo CSV");
+    }
+    
+    event.target.value = ''; // Reset input
   };
 
   const handleSearch = () => {
