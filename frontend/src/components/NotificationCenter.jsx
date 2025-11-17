@@ -137,11 +137,11 @@ const NotificationCenter = () => {
                   } border-l-2 ${getPriorityColor(notif.priority)}`}
                   data-testid={`notification-${index}`}
                 >
-                  <div className="flex gap-3">
+                  <div className="flex gap-3 items-start">
                     <div className="flex-shrink-0 mt-1">{getIcon(notif.type)}</div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 overflow-hidden">
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-semibold text-sm">{notif.title}</h4>
+                        <h4 className="font-semibold text-sm break-words flex-1">{notif.title}</h4>
                         {!notif.read && (
                           <button
                             onClick={() => markAsRead(notif.notification_id)}
@@ -152,15 +152,15 @@ const NotificationCenter = () => {
                           </button>
                         )}
                       </div>
-                      <p className="text-sm text-gray-400 mt-1">{notif.message}</p>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="text-xs text-gray-500">
+                      <p className="text-sm text-gray-400 mt-1 break-words">{notif.message}</p>
+                      <div className="flex items-center justify-between mt-2 gap-2">
+                        <span className="text-xs text-gray-500 truncate">
                           {new Date(notif.created_at).toLocaleString()}
                         </span>
                         {notif.action_url && (
                           <a
                             href={notif.action_url}
-                            className="text-xs text-[#64A70B] hover:underline"
+                            className="text-xs text-[#64A70B] hover:underline whitespace-nowrap flex-shrink-0"
                           >
                             Ver detalles →
                           </a>
