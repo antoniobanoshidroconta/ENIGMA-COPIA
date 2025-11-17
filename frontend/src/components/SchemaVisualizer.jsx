@@ -183,13 +183,17 @@ const initialEdges = [
   { id: 'e13-11', source: 'CPRStructureComponent', target: 'GENArticle', type: 'custom', label: 'N:1', markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: '#ec4899', strokeDasharray: '5,5' }, data: { relationship: 'IDArticleComponent', sourceTable: 'CPRStructureComponent', targetTable: 'GENArticle' } },
 ];
 
+const edgeTypes = {
+  custom: CustomEdge,
+};
+
 const SchemaVisualizer = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState(null);
 
   const onConnect = useCallback(
-    (params) => setEdges((eds) => addEdge({ ...params, markerEnd: { type: MarkerType.ArrowClosed } }, eds)),
+    (params) => setEdges((eds) => addEdge({ ...params, type: 'custom', markerEnd: { type: MarkerType.ArrowClosed } }, eds)),
     [setEdges],
   );
 
@@ -202,6 +206,7 @@ const SchemaVisualizer = () => {
       <ReactFlow
         nodes={nodes}
         edges={edges}
+        edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
