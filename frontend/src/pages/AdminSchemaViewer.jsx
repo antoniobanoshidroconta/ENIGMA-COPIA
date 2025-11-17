@@ -104,13 +104,26 @@ const AdminSchemaViewer = () => {
   return (
     <div className="space-y-6 fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
-          <Database size={36} className="text-blue-400" />
-          Esquema de Base de Datos
-        </h1>
-        <p className="text-gray-400">Vista de relaciones entre tablas del sistema RPS</p>
-        <p className="text-xs text-yellow-400 mt-2">🔒 Solo visible para rol ADMIN</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate("/admin")}
+            className="text-gray-400 hover:text-white transition-colors"
+          >
+            <ArrowLeft size={24} />
+          </button>
+          <div>
+            <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+              <Database className="text-[#64A70B]" size={36} />
+              Esquema de Base de Datos
+            </h1>
+            <p className="text-gray-400">Visualización interactiva de tablas y relaciones - Arrastrable y ampliable</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-gray-400">
+          <Maximize2 size={16} />
+          <span>Usa la rueda del ratón para zoom</span>
+        </div>
       </div>
 
       {/* Search */}
