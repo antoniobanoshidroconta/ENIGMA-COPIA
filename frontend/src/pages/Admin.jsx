@@ -195,12 +195,26 @@ const AdminNew = () => {
 
       {/* Tabs */}
       <div className="flex gap-4 border-b border-gray-700">
-        <button className="px-4 py-2 border-b-2 border-[#64A70B] text-[#64A70B] font-semibold">
+        <button 
+          onClick={() => setActiveTab("users")}
+          className={`px-4 py-2 border-b-2 font-semibold transition-colors ${
+            activeTab === "users"
+              ? "border-[#64A70B] text-[#64A70B]"
+              : "border-transparent text-gray-400 hover:text-white"
+          }`}
+        >
           Usuarios
         </button>
         <button 
-          onClick={() => setSelectedRole("ADMIN")}
-          className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
+          onClick={() => {
+            setActiveTab("permissions");
+            setSelectedRole("ADMIN");
+          }}
+          className={`px-4 py-2 border-b-2 font-semibold transition-colors ${
+            activeTab === "permissions"
+              ? "border-[#64A70B] text-[#64A70B]"
+              : "border-transparent text-gray-400 hover:text-white"
+          }`}
         >
           Permisos por Rol
         </button>
