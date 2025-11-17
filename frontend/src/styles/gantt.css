@@ -125,6 +125,14 @@
   font-size: 12px !important;
 }
 
+/* Ocultar las columnas From y To que genera la librería automáticamente */
+.gantt-container-dark td:nth-child(2),
+.gantt-container-dark th:nth-child(2),
+.gantt-container-dark td:nth-child(3),
+.gantt-container-dark th:nth-child(3) {
+  display: none !important;
+}
+
 /* Forzar texto blanco en todas las etiquetas */
 .gantt-container-dark text,
 .gantt-wrapper-dark text {
