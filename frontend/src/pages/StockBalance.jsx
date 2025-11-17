@@ -411,15 +411,14 @@ const StockBalance = () => {
         <div className="text-gray-300 font-mono text-sm bg-gray-900 p-4 rounded-lg">
           Balance = <span className="text-blue-400">Stock Actual</span> +{" "}
           <span className="text-blue-400">Compras Pendientes</span> -{" "}
-          <span className="text-orange-400">Ventas Pendientes*</span> -{" "}
+          <span className="text-orange-400">Ventas Pendientes</span> -{" "}
           <span className="text-purple-400">Consumo Fabricación</span> -{" "}
           <span className="text-gray-400">Stock Mínimo</span>
           <br />
           <span className="text-xs text-gray-500 mt-2 block">
             • Crítico: Balance &lt; 0<br />
             • Advertencia: Balance &lt; Stock mínimo × 0.2<br />
-            • Suficiente: Balance ≥ Stock mínimo × 0.2<br />
-            * Ventas pendientes: estimación basada en órdenes activas
+            • Suficiente: Balance ≥ Stock mínimo × 0.2
           </span>
         </div>
       </div>
