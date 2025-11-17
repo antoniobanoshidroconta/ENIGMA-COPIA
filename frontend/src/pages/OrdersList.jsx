@@ -234,6 +234,16 @@ const OrdersList = () => {
               <SelectItem value="LOW">Baja</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={filters.type} onValueChange={(value) => setFilters({ ...filters, type: value })}>
+            <SelectTrigger className="bg-gray-800 border-gray-700">
+              <SelectValue placeholder="Tipo Pedido" />
+            </SelectTrigger>
+            <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectItem value="all">Todos los tipos</SelectItem>
+              <SelectItem value="DIA">DIA</SelectItem>
+              <SelectItem value="OBRA">OBRA</SelectItem>
+            </SelectContent>
+          </Select>
           <Select value={filters.requiresAttention} onValueChange={(value) => setFilters({ ...filters, requiresAttention: value })}>
             <SelectTrigger className="bg-gray-800 border-gray-700">
               <SelectValue placeholder="Atención" />
