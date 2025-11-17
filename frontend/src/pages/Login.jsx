@@ -58,7 +58,17 @@ const Login = () => {
       <div className="w-full max-w-md">
         {/* Logo y Branding */}
         <div className="text-center mb-8">
-          <div className="mx-auto mb-6" style={{ width: '280px' }}>
+          {/* Imagen de portada */}
+          <div className="mx-auto mb-6 rounded-2xl overflow-hidden border-2 border-gray-700 shadow-2xl">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_production-hub-39/artifacts/2w1epn02_unnamed%20%288%29.jpg" 
+              alt="HIDROCONTA ENIGMA" 
+              className="w-full h-auto object-cover"
+              style={{ maxHeight: '280px' }}
+            />
+          </div>
+          
+          <div className="mx-auto" style={{ width: '280px' }}>
             <h1 className="text-4xl font-bold text-white mb-2 tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.05em' }}>
               ENIGMA
             </h1>
