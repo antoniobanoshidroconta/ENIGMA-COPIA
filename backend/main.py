@@ -148,6 +148,7 @@ app.include_router(purchases.router, prefix="/api", tags=["Purchases"])
 app.include_router(structures.router, prefix="/api", tags=["Structures"])
 app.include_router(calculator.router, prefix="/api", tags=["Calculator"])
 app.include_router(stock.router, prefix="/api", tags=["Stock"])
+app.include_router(gantt_planner.router, prefix="/api", tags=["Gantt Planner"])
 
 
 @app.on_event("startup")
