@@ -362,3 +362,61 @@ Formato de respuesta:
     except Exception as e:
         logger.error(f"Error generating AI purchase proposal: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error al generar propuesta: {str(e)}")
+
+
+@router.post("/stock/upload_csv")
+async def upload_stock_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
+    """
+    Cargar datos de stock desde CSV.
+    Columnas: IDArticle, IDWarehouse, Quantity, MinimumStock, Location
+    """
+    try:
+        if not file.filename.endswith('.csv'):
+            raise HTTPException(status_code=400, detail="El archivo debe ser un CSV")
+        
+        contents = await file.read()
+        decoded = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(decoded))
+        
+        required_columns = {'IDArticle', 'IDWarehouse', 'Quantity', 'MinimumStock', 'Location'}
+        if not required_columns.issubset(set(csv_reader.fieldnames or [])):
+            raise HTTPException(
+                status_code=400,
+                detail=f"El CSV debe contener las columnas: {', '.join(required_columns)}"
+            )
+        
+        stocks_created = 0
+        errors = []
+        
+        for idx, row in enumerate(csv_reader, start=2):
+            try:
+                quantity = float(row['Quantity'])
+                min_stock = float(row['MinimumStock'])
+                
+                stock_id = f"STK{uuid.uuid4().hex[:8].upper()}"
+                
+                # En producción aquí se insertaría en la base de datos
+                logger.info(f"Stock creado: {stock_id} - Artículo: {row['IDArticle']}, Almacén: {row['IDWarehouse']}")
+                stocks_created += 1
+                
+            except ValueError as e:
+                errors.append(f"Línea {idx}: Error de formato - {str(e)}")
+            except Exception as e:
+                errors.append(f"Línea {idx}: {str(e)}")
+        
+        return {
+            "success": True,
+            "message": f"{stocks_created} registros de stock procesados correctamente",
+            "data": {
+                "stocks_created": stocks_created,
+                "errors": errors,
+                "total_rows": stocks_created + len(errors)
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error cargando CSV de stock: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al procesar CSV: {str(e)}")
+
