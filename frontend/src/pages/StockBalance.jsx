@@ -83,7 +83,8 @@ const StockBalance = () => {
         const purchaseOrders = purchasesByArticle[articleId] || 0;
         
         // Pedidos de venta pendientes (estimación basada en órdenes activas)
-        // Nota: Sin acceso a líneas detalladas, usamos una estimación
+        // Nota: El endpoint actual no proporciona líneas detalladas por artículo
+        // Se usa una estimación conservadora basada en órdenes activas
         const activeSalesOrders = salesOrders.filter(order => 
           order.status !== "COMPLETED" && 
           order.status !== "CANCELLED" && 
