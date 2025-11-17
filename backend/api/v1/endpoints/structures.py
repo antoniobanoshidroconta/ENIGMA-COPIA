@@ -70,6 +70,59 @@ async def get_structures(
         raise HTTPException(status_code=500, detail="Error al obtener estructuras")
 
 
+
+@router.get("/structures/{structure_id}/components")
+async def get_structure_components(structure_id: str) -> Dict[str, Any]:
+    """
+    Obtener los componentes/materiales de una estructura específica (BOM desglosado)
+    """
+    try:
+        import random
+        
+        structures = get_structures_cache()
+        articles = get_articles_cache()
+        
+        # Buscar la estructura
+        structure = next((s for s in structures if s["IDStructure"] == structure_id), None)
+        if not structure:
+            raise HTTPException(status_code=404, detail="Estructura no encontrada")
+        
+        # Generar componentes de ejemplo (en producción vendría de la tabla de componentes)
+        num_components = random.randint(3, 8)
+        components = []
+        
+        for i in range(num_components):
+            component_article = random.choice(articles)
+            components.append({
+                "id_component": f"COMP-{structure_id}-{i+1}",
+                "id_article_component": component_article["IDArticle"],
+                "code_article": component_article["CodArticle"],
+                "description": component_article["Description"],
+                "quantity": round(random.uniform(0.5, 10), 2),
+                "unit": random.choice(["UND", "KG", "M", "L", "M2"]),
+                "is_critical": random.choice([True, False]),
+                "lead_time_days": random.randint(1, 30),
+                "stock_available": random.randint(0, 500)
+            })
+        
+        return {
+            "success": True,
+            "data": {
+                "structure_id": structure_id,
+                "article_code": structure["IDArticle"],
+                "structure_description": structure["Description"],
+                "total_components": len(components),
+                "components": components
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching structure components: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error al obtener componentes de la estructura")
+
+
+
 @router.get("/structures/{structure_id}")
 async def get_structure_detail(structure_id: str) -> Dict[str, Any]:
     """
