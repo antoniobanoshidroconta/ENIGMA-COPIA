@@ -216,7 +216,7 @@ async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[st
             if po["Status"] in ["CONFIRMED", "IN_TRANSIT"]:
                 for line in po.get("Lines", []):
                     article_id = line["IDArticle"]
-                    pending_qty = line["Quantity"] - line.get("ReceivedQuantity", 0)
+                    pending_qty = line["Quantity"] - line.get("QuantityReceived", 0)
                     if article_id not in purchases_by_article:
                         purchases_by_article[article_id] = 0
                     purchases_by_article[article_id] += pending_qty
