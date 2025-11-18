@@ -195,7 +195,16 @@ async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[st
         if decoded is None:
             raise HTTPException(status_code=400, detail="No se pudo decodificar el archivo CSV. Intenta guardarlo como UTF-8")
         
-        csv_reader = csv.DictReader(io.StringIO(decoded))
+        # Detectar delimitador automáticamente (coma o punto y coma)
+        sniffer = csv.Sniffer()
+        sample = decoded[:1024]
+        try:
+            delimiter = sniffer.sniff(sample).delimiter
+            logger.info(f"Delimitador detectado: '{delimiter}'")
+        except:
+            delimiter = ','
+        
+        csv_reader = csv.DictReader(io.StringIO(decoded), delimiter=delimiter)
         
         # Validar columnas requeridas
         required_columns = {'CodArticle', 'Quantity'}
