@@ -181,7 +181,20 @@ async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[st
         
         # Leer contenido del archivo
         contents = await file.read()
-        decoded = contents.decode('utf-8')
+        
+        # Intentar múltiples codificaciones comunes
+        decoded = None
+        for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'cp1252', 'utf-8-sig']:
+            try:
+                decoded = contents.decode(encoding)
+                logger.info(f"CSV decodificado exitosamente con {encoding}")
+                break
+            except UnicodeDecodeError:
+                continue
+        
+        if decoded is None:
+            raise HTTPException(status_code=400, detail="No se pudo decodificar el archivo CSV. Intenta guardarlo como UTF-8")
+        
         csv_reader = csv.DictReader(io.StringIO(decoded))
         
         # Validar columnas requeridas
