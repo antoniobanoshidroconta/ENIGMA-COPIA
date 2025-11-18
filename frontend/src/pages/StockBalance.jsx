@@ -319,7 +319,8 @@ const StockBalance = () => {
       fetchBalanceData(); // Recargar datos
     } catch (error) {
       console.error("Error cargando CSV:", error);
-      alert(error.response?.data?.detail || "Error al cargar el archivo CSV");
+      const errorMsg = error.response?.data?.detail || "Error al cargar el archivo CSV";
+      alert(`❌ Error: ${errorMsg}\n\nAsegúrate de que:\n- El archivo sea un CSV válido\n- Contenga todas las columnas requeridas\n- Los datos sean del formato correcto`);
     }
     
     event.target.value = ''; // Reset input
