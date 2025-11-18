@@ -285,7 +285,16 @@ async def upload_purchases_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
         if decoded is None:
             raise HTTPException(status_code=400, detail="No se pudo decodificar el archivo CSV. Intenta guardarlo como UTF-8")
         
-        csv_reader = csv.DictReader(io.StringIO(decoded))
+        # Detectar delimitador automáticamente (coma o punto y coma)
+        sniffer = csv.Sniffer()
+        sample = decoded[:1024]
+        try:
+            delimiter = sniffer.sniff(sample).delimiter
+            logger.info(f"Delimitador detectado: '{delimiter}'")
+        except:
+            delimiter = ','
+        
+        csv_reader = csv.DictReader(io.StringIO(decoded), delimiter=delimiter)
         
         required_columns = {'CodOrder', 'IDSupplier', 'IDArticle', 'Quantity', 'UnitPrice', 'DeliveryDate'}
         if not required_columns.issubset(set(csv_reader.fieldnames or [])):
