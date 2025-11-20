@@ -43,26 +43,9 @@ const StockBalance = () => {
   const fetchBalanceData = async () => {
     setLoading(true);
     try {
-      // Construir URL con filtros
-      let url = `${BACKEND_URL}/api/stock`;
-      const params = new URLSearchParams();
-      if (attribute1Filter) params.append('attribute1', attribute1Filter);
-      if (attribute2Filter) params.append('attribute2', attribute2Filter);
-      if (attribute3Filter) params.append('attribute3', attribute3Filter);
-      if (params.toString()) url += `?${params.toString()}`;
-      
-      // Obtener datos de stock, pedidos de venta, compras y fabricación
-      const [stockRes, salesRes, purchasesRes, manufacturingRes] = await Promise.all([
-        axios.get(url),
-        axios.get(`${BACKEND_URL}/api/orders_list`),
-        axios.get(`${BACKEND_URL}/api/purchase_lines`),
-        axios.get(`${BACKEND_URL}/api/manufacturing_orders`)
-      ]);
-      
-      const stockData = stockRes.data.data.stock || [];
-      const salesOrders = salesRes.data.data.orders || [];
-      const purchaseLines = purchasesRes.data.data.lines || [];
-      const manufacturingOrders = manufacturingRes.data.data.orders || [];
+      // Obtener datos reales de MongoDB
+      const stockRes = await axios.get(`${BACKEND_URL}/api/get_data?collection=stock`);
+      const stockData = stockRes.data.data || [];
 
       // Agrupar compras pendientes por artículo
       const purchasesByArticle = {};
