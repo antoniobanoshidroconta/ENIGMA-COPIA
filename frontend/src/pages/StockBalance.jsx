@@ -301,21 +301,16 @@ const StockBalance = () => {
     
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('target_collection', 'stock');
     
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/stock/upload_csv`, formData, {
+      const response = await axios.post(`${BACKEND_URL}/api/upload_csv?target_collection=stock`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      const { stocks_created, errors, total_rows } = response.data.data;
-      let message = `✅ ${stocks_created} de ${total_rows} registros de stock cargados correctamente`;
+      const { inserted, collection } = response.data;
+      alert(`✅ CSV cargado correctamente.\n${inserted} registros insertados en ${collection}.`);
       
-      if (errors.length > 0) {
-        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
-        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
-      }
-      
-      alert(message);
       fetchBalanceData(); // Recargar datos
     } catch (error) {
       console.error("Error cargando CSV:", error);
