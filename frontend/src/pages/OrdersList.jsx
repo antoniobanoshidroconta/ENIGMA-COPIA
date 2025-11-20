@@ -78,10 +78,33 @@ const OrdersList = () => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/orders_list`);
-      setOrders(response.data.data.orders);
+      const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=sales_orders`);
+      const salesData = response.data.data || [];
+      
+      // Mapear datos de MongoDB a formato esperado por la UI
+      const mappedOrders = salesData.map(item => ({
+        order_id: item.idSOLine || item._id,
+        customer_name: item.customerName || "Cliente",
+        order_date: item.orderDate || item.deliveryDate || new Date().toISOString(),
+        delivery_date: item.deliveryDate || new Date().toISOString(),
+        status: item.status || "PENDING",
+        priority: item.priority || "NORMAL",
+        completion_percentage: item.completionPercentage || 0,
+        lines: [{
+          line_id: item.idSOLine || item._id,
+          article_id: item.IDArticle || item.idArticle,
+          article_code: item.IDArticle || item.idArticle,
+          description: item.description || `Artículo ${item.IDArticle || item.idArticle}`,
+          quantity: parseFloat(item.Quantity || item.quantity || 0),
+          delivered_qty: parseFloat(item.deliveredQuantity || 0),
+          pending_qty: parseFloat(item.Quantity || item.quantity || 0) - parseFloat(item.deliveredQuantity || 0)
+        }]
+      }));
+      
+      setOrders(mappedOrders);
     } catch (error) {
       console.error("Error fetching orders:", error);
+      setOrders([]);
     } finally {
       setLoading(false);
     }
