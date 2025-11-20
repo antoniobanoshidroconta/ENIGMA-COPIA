@@ -476,7 +476,7 @@ const OrdersList = () => {
                     <td colSpan="12" className="py-4 px-6">
                       <div className="space-y-2">
                         <h4 className="text-sm font-semibold text-blue-400 mb-3">Líneas del Pedido #{order.order_number}</h4>
-                        <div className="grid grid-cols-8 gap-3 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
+                        <div className="grid grid-cols-9 gap-3 text-xs font-medium text-gray-400 border-b border-gray-700 pb-2">
                           <div>Artículo</div>
                           <div>Descripción</div>
                           <div className="text-center">Cantidad</div>
@@ -484,23 +484,20 @@ const OrdersList = () => {
                           <div className="text-center">Pendiente</div>
                           <div className="text-center">Estado</div>
                           <div className="text-center">Progreso</div>
+                          <div className="text-center">Resumen IA</div>
                           <div className="text-center">Acciones</div>
                         </div>
-                        {/* Simulación de líneas - en producción vendría del backend */}
-                        {[1, 2, 3].map((lineNum) => {
-                          const lineId = `LINE-${order.order_id}-${lineNum}`;
-                          const quantity = Math.floor(Math.random() * 100) + 50;
-                          const delivered = Math.floor(quantity * (Math.random() * 0.7));
-                          const pending = quantity - delivered;
-                          const progress = Math.round((delivered / quantity) * 100);
+                        {/* Líneas reales del pedido */}
+                        {order.lines && order.lines.map((line, lineIdx) => {
+                          const progress = line.quantity > 0 ? Math.round((line.delivered_qty / line.quantity) * 100) : 0;
                           
                           return (
-                            <div key={lineNum} className="grid grid-cols-8 gap-3 text-sm py-2 border-b border-gray-800/50 items-center">
-                              <div className="font-mono text-blue-400 text-xs">ART-{order.order_id}-{lineNum}</div>
-                              <div className="text-gray-300 text-xs">Producto {lineNum}</div>
-                              <div className="text-center text-white font-semibold">{quantity}</div>
-                              <div className="text-center text-green-400 font-semibold">{delivered}</div>
-                              <div className="text-center text-orange-400 font-semibold">{pending}</div>
+                            <div key={lineIdx} className="grid grid-cols-9 gap-3 text-sm py-2 border-b border-gray-800/50 items-center">
+                              <div className="font-mono text-blue-400 text-xs">{line.article_code}</div>
+                              <div className="text-gray-300 text-xs">{line.description}</div>
+                              <div className="text-center text-white font-semibold">{line.quantity}</div>
+                              <div className="text-center text-green-400 font-semibold">{line.delivered_qty}</div>
+                              <div className="text-center text-orange-400 font-semibold">{line.pending_qty}</div>
                               <div className="text-center">
                                 <span className={`px-2 py-1 rounded-full text-xs ${
                                   progress === 100 ? 'bg-green-500/20 text-green-400' :
