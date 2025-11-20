@@ -4,26 +4,11 @@ from fastapi import APIRouter, HTTPException
 from typing import Dict, Any, List
 from datetime import datetime, timedelta
 import logging
-import random
 
-from ..utils.mock_data_comprehensive import (
-    generate_mock_manufacturing_orders,
-    generate_mock_articles
-)
+from ..database import get_database
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-# Cache
-_gantt_cache = None
-_articles_cache = None
-
-
-def get_articles():
-    global _articles_cache
-    if _articles_cache is None:
-        _articles_cache = generate_mock_articles(50)
-    return _articles_cache
 
 
 def calculate_material_checkpoint(order_data: Dict) -> Dict:
