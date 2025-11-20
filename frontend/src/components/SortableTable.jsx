@@ -11,6 +11,7 @@ const SortableTable = ({
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [searchTerm, setSearchTerm] = useState("");
   const [columnFilters, setColumnFilters] = useState({});
+  const [columnOperators, setColumnOperators] = useState({}); // Operadores por columna
 
   // Sorting logic
   const sortedData = useMemo(() => {
