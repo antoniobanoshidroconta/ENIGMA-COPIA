@@ -137,6 +137,13 @@ const SortableTable = ({
     }));
   };
 
+  const handleOperatorChange = (columnKey, operator) => {
+    setColumnOperators(prev => ({
+      ...prev,
+      [columnKey]: operator
+    }));
+  };
+
   return (
     <div className="space-y-4">
       {/* Global Search */}
