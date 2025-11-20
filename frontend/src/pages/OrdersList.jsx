@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Search, Filter, Eye, AlertCircle, Package, TrendingUp, Upload, MessageSquare, User, ChevronDown, ChevronUp, Split, Merge } from "lucide-react";
+import { Search, Filter, Eye, AlertCircle, Package, TrendingUp, Upload, MessageSquare, User, ChevronDown, ChevronUp, Split, Merge, Bot } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import FileUploadInfo from "../components/FileUploadInfo";
 import SalesChatbot from "../components/SalesChatbot";
