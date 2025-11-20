@@ -308,8 +308,12 @@ async def upload_purchases_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
         
         for idx, row in enumerate(csv_reader, start=2):
             try:
-                quantity = float(row['Quantity'])
-                unit_price = float(row['UnitPrice'])
+                # Manejar formato español (coma decimal)
+                quantity_str = row['Quantity'].replace('.', '').replace(',', '.')
+                price_str = row['UnitPrice'].replace('.', '').replace(',', '.')
+                
+                quantity = float(quantity_str)
+                unit_price = float(price_str)
                 delivery_date = datetime.strptime(row['DeliveryDate'], '%Y-%m-%d').date()
                 
                 purchase_id = f"PUR{uuid.uuid4().hex[:8].upper()}"
