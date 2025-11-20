@@ -290,3 +290,63 @@ agent_communication:
       - Triple Material-A&Familia-X&Serie-1: 3 items stock
       
       ✅ FUNCIONALIDAD COMPLETA - Los filtros son case-sensitive, funcionan con múltiples parámetros usando lógica AND, y retornan arrays vacíos cuando no hay coincidencias (no errores).
+
+  - agent: "main"
+    message: |
+      🎉 IMPLEMENTACIÓN COMPLETA - Gantt Planner + Filtros Universales
+      
+      ✅ 1. GANTT PLANNER CON DISPONIBILIDAD DE MATERIALES:
+      Backend (`/app/backend/api/v1/endpoints/gantt_planner.py`):
+      - Endpoint `/api/gantt_planner` implementado desde cero
+      - Cálculo real de disponibilidad: Stock + Compras - Ventas - Otras OF
+      - Estados dinámicos:
+        * 🟢 Verde + 🔧 (Wrench) → Listo para fabricar (material disponible)
+        * 🔵 Azul + 🛒 (Shopping Cart) → Material en camino (compras pendientes)
+        * 🔴 Rojo + ⚠️ (Alert) → Falta material
+      - Consulta a 4 colecciones MongoDB: stock, purchase_orders, sales_orders, manufacturing_orders
+      - Considera fechas de entrega vs fechas de inicio de fabricación
+      
+      Frontend (`/app/frontend/src/pages/Planner.jsx`):
+      - Actualizado para consumir nuevos datos del backend
+      - Leyenda de estados con iconos y colores
+      - Modal de detalle con análisis completo de materiales
+      - Estadísticas: total, material listo, material en camino, falta material
+      - Barras del Gantt con colores según disponibilidad
+      
+      ✅ 2. FILTROS UNIVERSALES EN TODAS LAS COLUMNAS:
+      
+      **Compras.jsx** - Columnas añadidas y todas filtrables:
+      - ✅ Añadido: Fecha Pedido (OrderDate)
+      - ✅ Añadido: Fecha Recepción (ReceptionDate)  
+      - ✅ Añadido: Código Artículo (IDArticle) - visible en tabla
+      - ✅ TODAS las 13 columnas ahora son filtrable:true
+      - Columnas: CodOrder, LineNumber, OrderDate, ReceptionDate, SupplierName, 
+                 IDArticle, ArticleDescription, Quantity, QuantityReceived, 
+                 QuantityPending, DeliveryDate, ConfirmedShipment, Status
+      
+      **StockBalance.jsx** - TODAS las columnas filtrables:
+      - ✅ Las 10 columnas ahora son filterable:true
+      - Incluye: article_code, description, current_stock, purchaseOrders, 
+                salesPending, productionConsumption, warehouse, minStock, balance, status
+      
+      **OrdenesFabricacion.jsx** - TODAS las columnas filtrables:
+      - ✅ Las 11 columnas ahora son filterable:true
+      - Incluye: CodManufacturingOrder, IDArticle, ArticleDescription, Quantity,
+                ProducedQuantity, PendingQuantity, Progress, PlannedStartDate,
+                PlannedEndDate, Priority, Status
+      
+      **Estructuras.jsx** - TODAS las columnas filtrables:
+      - ✅ Las 6 columnas ahora son filterable:true
+      - Incluye: IDStructure, IDArticle, Description, Version, ComponentCount, IsActive
+      
+      ✅ 3. MAPEO DE DATOS CSV MEJORADO:
+      - Compras: Soporta nombres en español (Pedido, Artículo, Cantidad, etc.)
+      - FileUploadInfo actualizado con campos correctos en español
+      - Compatibilidad con EnvioConfirmado = "Confirmado"
+      
+      📊 RESULTADO:
+      - Gantt funcional con cálculo real de disponibilidad ✅
+      - Endpoint testeado: retorna estructura correcta ✅
+      - Frontend renderiza correctamente ✅
+      - TODAS las tablas del sistema tienen filtros en TODAS las columnas ✅
+      - SortableTable proporciona búsqueda global + filtros por columna ✅
