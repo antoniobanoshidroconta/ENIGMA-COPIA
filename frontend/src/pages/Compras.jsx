@@ -273,12 +273,15 @@ const Compras = () => {
           </label>
           <FileUploadInfo 
             expectedColumns={[
-              { name: "CodOrder", description: "Código del pedido de compra" },
-              { name: "IDSupplier", description: "ID del proveedor" },
-              { name: "IDArticle", description: "ID del artículo" },
-              { name: "Quantity", description: "Cantidad pedida" },
-              { name: "UnitPrice", description: "Precio unitario" },
-              { name: "DeliveryDate", description: "Fecha entrega (YYYY-MM-DD)" }
+              { name: "Pedido (o CodOrder)", description: "Código del pedido" },
+              { name: "Fecha Pedido (OrderDate)", description: "Fecha del pedido" },
+              { name: "Fecha de Recepción (ReceptionDate)", description: "Fecha recepción" },
+              { name: "Artículo (IDArticle)", description: "Código artículo" },
+              { name: "Descripción Artículo", description: "Descripción" },
+              { name: "Cantidad", description: "Cantidad pedida" },
+              { name: "Cantidad Recibida", description: "Cantidad ya recibida" },
+              { name: "Descripción del Proveedor (SupplierName)", description: "Nombre proveedor" },
+              { name: "Envío Confirmado (ConfirmedShipment)", description: "'Confirmado' o vacío" }
             ]}
           />
         </div>
