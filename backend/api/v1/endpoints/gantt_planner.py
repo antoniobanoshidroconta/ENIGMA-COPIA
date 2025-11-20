@@ -104,24 +104,30 @@ async def calculate_material_checkpoint(order_data: Dict, db) -> Dict:
 
 def calculate_fabrication_checkpoint(order_data: Dict) -> Dict:
     """
-    Calcular checkpoint 'OK para Fabricar'
-    Basado en capacidad y tiempos de fabricación
+    Calcular checkpoint de fabricación programada
+    Siempre verde con check - indica fecha prevista de fabricación
     """
-    # Usar PlannedStartDate del modelo real
-    start_date_str = order_data.get("PlannedStartDate", order_data.get("RequiredStartDate"))
-    if not start_date_str:
-        fab_ok_date = datetime.now()
-    else:
-        fab_ok_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
+    start_date = order_data.get("PlannedStartDate") or order_data.get("startDate")
+    end_date = order_data.get("PlannedEndDate") or order_data.get("endDate")
     
-    # Estado: si estamos cerca de la fecha o ya pasó
-    is_ready = (fab_ok_date - datetime.now()).days <= 7
+    if start_date:
+        try:
+            if isinstance(start_date, str):
+                fab_date = datetime.fromisoformat(start_date.replace('Z', ''))
+            else:
+                fab_date = start_date
+        except:
+            fab_date = datetime.now()
+    else:
+        fab_date = datetime.now()
     
     return {
-        "checkpoint": "OK_FABRICAR",
-        "date": fab_ok_date.strftime("%Y-%m-%d"),
-        "is_ready": is_ready,
-        "description": "Listo para iniciar fabricación"
+        "checkpoint": "SCHEDULED_FABRICATION",
+        "date": fab_date.strftime("%Y-%m-%d"),
+        "icon": "check-circle",  # ✓ check
+        "color": "green",
+        "is_ready": True,
+        "description": f"Fabricación programada"
     }
 
 
