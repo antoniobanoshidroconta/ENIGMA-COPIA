@@ -88,24 +88,44 @@ const OrdersList = () => {
       const salesData = response.data.data || [];
       
       // Mapear datos de MongoDB a formato esperado por la UI
-      const mappedOrders = salesData.map(item => ({
-        order_id: item.idSOLine || item._id,
-        customer_name: item.customerName || "Cliente",
-        order_date: item.orderDate || item.deliveryDate || new Date().toISOString(),
-        delivery_date: item.deliveryDate || new Date().toISOString(),
-        status: item.status || "PENDING",
-        priority: item.priority || "NORMAL",
-        completion_percentage: item.completionPercentage || 0,
-        lines: [{
-          line_id: item.idSOLine || item._id,
-          article_id: item.IDArticle || item.idArticle,
-          article_code: item.IDArticle || item.idArticle,
-          description: item.description || `Artículo ${item.IDArticle || item.idArticle}`,
-          quantity: parseFloat(item.Quantity || item.quantity || 0),
-          delivered_qty: parseFloat(item.deliveredQuantity || 0),
-          pending_qty: parseFloat(item.Quantity || item.quantity || 0) - parseFloat(item.deliveredQuantity || 0)
-        }]
-      }));
+      const mappedOrders = salesData.map(item => {
+        const totalQty = parseFloat(item.Quantity || item.Cantidad || item.quantity || 0);
+        const deliveredQty = parseFloat(item.deliveredQuantity || item.CantidadEntregada || item.QuantityDelivered || 0);
+        const pendingQty = totalQty - deliveredQty;
+        
+        return {
+          order_id: item.idSOLine || item.CodOrder || item._id,
+          order_code: item.CodOrder || item.codOrder || "N/A",
+          order_number: item.CodOrder || item.NumLinea || "N/A",
+          customer_name: item.customerName || item.IDCustomer || "Cliente",
+          order_date: item.orderDate || item.OrderDate || new Date().toISOString().split('T')[0],
+          delivery_date: item.deliveryDate || item.DeliveryDate || new Date().toISOString().split('T')[0],
+          status: item.status || item.Status || "PENDING",
+          status_label: item.status || item.Status || "PENDIENTE",
+          priority: item.priority || item.Priority || 5,
+          completion_percentage: totalQty > 0 ? Math.round((deliveredQty / totalQty) * 100) : 0,
+          tipo_pedido: item.tipoPedido || item.TipoPedido || "dia/dia",
+          responsible_manager: item.responsibleManager || "Sin asignar",
+          requires_attention: pendingQty > 0 && new Date(item.deliveryDate || item.DeliveryDate) < new Date(),
+          has_comments: false,
+          total_lines: 1,
+          total_qty: totalQty,
+          delivered_qty: deliveredQty,
+          pending_qty: pendingQty,
+          days_until_delivery: Math.ceil((new Date(item.deliveryDate || item.DeliveryDate) - new Date()) / (1000 * 60 * 60 * 24)),
+          article_id: item.IDArticle || item.idArticle || "N/A",
+          lines: [{
+            line_id: item.idSOLine || item._id,
+            line_number: item.NumLinea || 1,
+            article_id: item.IDArticle || item.idArticle || "N/A",
+            article_code: item.IDArticle || item.idArticle || "N/A",
+            description: item.description || item.DescripcionArticulo || `Artículo ${item.IDArticle || item.idArticle}`,
+            quantity: totalQty,
+            delivered_qty: deliveredQty,
+            pending_qty: pendingQty
+          }]
+        };
+      });
       
       setOrders(mappedOrders);
     } catch (error) {
