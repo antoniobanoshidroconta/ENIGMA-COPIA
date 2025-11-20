@@ -434,7 +434,10 @@ const OrdersList = () => {
                   </td>
                   <td className="py-3 px-4 text-center">
                     <button
-                      onClick={() => navigate(`/order-tracking/${order.order_id}`)}
+                      onClick={() => {
+                        setSelectedOrderForDetail(order);
+                        setOrderDetailModalOpen(true);
+                      }}
                       className="bg-gradient-to-r from-[#003E51] to-[#64A70B] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 mx-auto"
                       data-testid={`view-order-${index}`}
                     >
