@@ -390,6 +390,70 @@ agent_communication:
   
   - agent: "main"
     message: |
+      🎉 SISTEMA DE CHAT + CHATBOT IA IMPLEMENTADO
+      
+      ✅ BACKEND COMPLETO:
+      
+      **Endpoints de Chat** (`/app/backend/api/v1/endpoints/chat.py`):
+      - POST /api/chat/general → Enviar mensaje general
+      - GET  /api/chat/general → Obtener mensajes generales
+      - POST /api/chat/order/{order_id} → Mensaje a pedido específico
+      - GET  /api/chat/order/{order_id} → Mensajes de pedido
+      - POST /api/chat/private/{user_id} → Mensaje privado
+      - GET  /api/chat/private/{user_id} → Mensajes privados
+      - GET  /api/chat/unread-counts → Contadores no leídos
+      - POST /api/chat/mark-read → Marcar como leído
+      - GET  /api/users → Lista usuarios para chat
+      
+      **Chatbot IA de Pedidos** (`/app/backend/api/v1/endpoints/sales_chatbot.py`):
+      - POST /api/sales-chatbot → Chatbot contextual
+      - Usa EMERGENT_LLM_KEY con Gemini 2.0 Flash
+      - Analiza estadísticas de pedidos
+      - Identifica pedidos específicos en preguntas
+      - Accede al chat del pedido para contexto completo
+      
+      **Colecciones MongoDB**:
+      - chat_messages: Almacena todos los mensajes (general, order, private)
+      - chat_read_status: Estado de lectura por usuario
+      
+      ✅ FRONTEND COMPLETO:
+      
+      **SalesChatbot.jsx** - Chatbot Flotante:
+      - Botón flotante esquina inferior derecha
+      - Draggable (mover por pantalla)
+      - Minimizar/Maximizar/Pantalla completa
+      - Preguntas rápidas predefinidas
+      - Integrado con /api/sales-chatbot
+      - Solo visible en página de Pedidos de Venta
+      
+      **SalesOrdersChatDrawer.jsx** - Chat General:
+      - Panel deslizante desde derecha (drawer)
+      - Animación smooth slide-in
+      - Lista de usuarios activos
+      - Badges con usuarios conectados
+      - Polling cada 5 segundos para actualización
+      - Marca mensajes como leídos automáticamente
+      - Distingue mensajes propios vs otros usuarios
+      - Soporte para mensajes de IA
+      
+      **OrdersList.jsx** - Integración:
+      - Botón "Chat Pedidos" en header (abre drawer)
+      - SalesChatbot siempre disponible (flotante)
+      - No interfiere con tabla actual
+      - Componentes independientes
+      
+      ✅ CARACTERÍSTICAS:
+      - Real-time updates con polling
+      - Autenticación JWT en todos los endpoints
+      - Mensajes con timestamps
+      - UI responsive y moderna
+      - Animaciones smooth
+      - Error handling robusto
+      
+      ✅ Backend RUNNING | Frontend compilado sin errores
+  
+  - agent: "main"
+    message: |
       🔧 CORRECCIONES UI - Filtros y Scroll de Tablas
       
       ✅ PROBLEMAS RESUELTOS:
