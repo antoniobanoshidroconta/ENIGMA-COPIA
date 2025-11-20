@@ -8,7 +8,7 @@ import requests
 import json
 
 # Configuration
-BASE_URL = "https://production-hub-39.preview.emergentagent.com"
+BASE_URL = "https://enigma-erp.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 # Test credentials

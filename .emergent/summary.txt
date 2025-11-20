@@ -1,115 +1,80 @@
 <analysis>
-The trajectory documents the extensive development and refinement of a bespoke ERP application, HIDROCONTA ENIGMA. The initial work involved scaffolding the FastAPI backend and React frontend. A crucial phase began after the user provided a detailed list of over a dozen required fixes and features. The AI engineer systematically addressed these, tracking progress in a markdown file. Key features like a Gantt chart, AI-driven purchase suggestions, and order line splitting were implemented.
+The trajectory details the iterative development of a custom ERP application, HIDROCONTA ENIGMA, moving from a mock-data MVP to a persistent application. The process began by resolving a critical backend  that blocked login access. The AI engineer then implemented several features based on user requests, including a CSV-based material availability calculator and attribute-based filtering for various modules.
 
-The development process was highly iterative, marked by frequent user feedback and subsequent bug-fixing cycles. Notably, significant effort was spent refining the UI/UX of the Gantt chart (correcting colors, date formats, and removing unwanted columns) and fixing the layout of notification pop-ups. The engineer successfully implemented the Gantt chart, split/unite order logic (using an in-memory cache for the mock data), AI endpoints using an , and a visual database schema viewer with React Flow.
+A significant portion of the work involved responding to detailed user feedback, which led to refactoring the Admin permissions page, adding tooltips to a schema visualizer, and restoring previously deleted Analytics pages. A major turning point was the user's detailed request to migrate the entire application from mock data to a persistent MongoDB backend. The engineer successfully implemented this by creating a new database configuration, generic data management endpoints (, , ), and refactoring all frontend pages (Stock, Orders, Purchases, etc.) to use these new persistent data sources.
 
-Most recently, the user provided a new list of 8 improvements. The engineer addressed several of them, including adding filters, updating order line views, removing obsolete pages, and creating an interactive structures view. The last action was to fix a frontend compilation error, but the subsequent verification resulted in a login/timeout issue, which is the immediate unresolved problem.
+Throughout the process, the engineer demonstrated robust debugging skills, solving multiple CSV upload issues related to file encoding, delimiters (comma vs. semicolon), and country-specific number formatting. The most recent task involves a user request to enhance the Gantt planner with visual indicators for material availability and production readiness, which required starting a rewrite of the  endpoint to use the new MongoDB data.
 
 **Language Note**: The user's primary language is Spanish. The next agent MUST continue the conversation exclusively in Spanish.
 </analysis>
 
 <product_requirements>
-The project is to build and refine a bespoke ERP system, HIDROCONTA ENIGMA, to replace an old SQL-based RPS. The application uses a FastAPI backend and a React frontend.
+The project is to build and enhance HIDROCONTA ENIGMA, a bespoke ERP system with a FastAPI backend and React frontend. The initial application relied on mock data.
 
-**Initial & Implemented Requirements:**
-*   Full-stack app with JWT authentication.
-*   Modules for Sales Orders, Manufacturing, Purchases, Structures (BOMs), and Stock Balance.
-*   UI rebranding from Hidroconta to ENIGMA.
-*   Removal of all financial data from views.
-*   **Sales Orders:** Added Responsible and Type columns, expandable rows to show lines, and a non-persistent split/merge function.
-*   **Manufacturing Orders:** Default view filtered for active statuses.
-*   **Purchases:** View switched to individual purchase lines.
-*   **Dashboard:** Updated with stock balance KPIs and fixed alert overflow bugs.
-*   **Planner:** A functional Gantt chart was implemented using .
-*   **Admin:** A visual database schema viewer was created using .
+**Core Requirement:** Migrate the entire application from a mock-data-driven prototype to a fully persistent system using MongoDB. All modules must read from and write to a central  database.
 
-**New & Pending User Requirements (from most recent feedback):**
-1.  **Filters:** Add a Type (dia/obra) filter to the Sales Orders list. (Implemented).
-2.  **Split Orders:** Verify and ensure the split order functionality works correctly and is reflected in the UI. (Temporarily implemented with in-memory cache).
-3.  **Order Lines:** Display Quantity, Delivered Quantity, and a calculated Pending Quantity. (Implemented).
-4.  **Analytics:** Remove the Analitycs and Analitycs+ pages. (Implemented).
-5.  **Attribute Filters:** Add filters for Attribute 1, 2, 3 on all pages that list articles. (Partially implemented - mock data updated, but UI not complete).
-6.  **Structures:** Make structures clickable to show a component breakdown. (Implemented).
-7.  **Calculator:** Implement a CSV upload feature to calculate material availability based on current stock, incoming purchases, and manufacturing needs.
-8.  **Admin Schema:** The implemented  view should allow adding/assigning new relationships.
+**Implemented Features:**
+*   **Data Persistence:** A complete migration to MongoDB. All modules (Sales Orders, Purchases, Stock, Manufacturing, Structures) now use generic endpoints (, , ) to interact with MongoDB collections.
+*   **Robust CSV Upload:** A system-wide CSV upload functionality that persists data to the corresponding MongoDB collection. This feature handles various encodings, delimiters ( and ), and number formats (e.g., ).
+*   **Advanced Filtering:** Attribute-based filtering implemented on the Purchases and Stock Balance pages.
+*   **Admin Enhancements:** The Admin page was refactored to allow editing of role-based permissions.
+*   **UI/UX:** The login page was updated, and informational components for CSV uploads were added across the application.
+*   **Analytics Restoration:** Previously deleted Analytics and Analytics+ pages were successfully restored.
 </product_requirements>
 
 <key_technical_concepts>
-- **Backend:** FastAPI, Pydantic.
-- **Frontend:** React, React Router, Axios, .
-- **UI Libraries:**  for the Planner,  for the Admin schema view.
-- **Authentication:** JWT via React Context ().
-- **Data:** Python-generated mock data. A temporary in-memory cache was added to simulate persistence for the split order feature.
-- **AI Integration:** Used  library with an  to create endpoints for AI-driven purchase proposals and summaries (Gemini).
+- **Backend:** FastAPI, Pydantic
+- **Frontend:** React, React Router, Axios
+- **Database:** MongoDB with the  async driver.
+- **Data Persistence:** A shift from Python-generated mock data to a live MongoDB database ().
+- **CSV Processing:** Advanced parsing logic in the backend to handle multiple encodings (, ), delimiters (, ), and number formats (dot and comma decimals).
+- **UI Libraries:** , 
+- **Authentication:** JWT via React Context.
 </key_technical_concepts>
 
 <code_architecture>
-The application is a monorepo with  and  directories.
+The application is a monorepo with  and  directories. The architecture has been refactored to move from mock data sources to a central MongoDB database managed by a dedicated set of endpoints.
 
 - ****
-  - **Importance:** Provides data specifically formatted for the frontend Gantt chart.
-  - **Changes:** Created to serve manufacturing orders. Later fixed to use correct date fields ( instead of ) from mock data.
-
+    - **Importance:** Manages the connection to the MongoDB database () using the  library. It provides a client instance for other parts of the backend. It also contains logic to create text indexes on all collections on startup for the search functionality.
 - ****
-  - **Importance:** Manages sales order data.
-  - **Changes:** Endpoints for splitting/merging deliveries were added. To simulate persistence with mock data, it was heavily modified to include an in-memory list () to store newly created lines during a session.
-
+    - **Importance:** This is the core of the new persistent architecture. It contains the three generic endpoints specified by the user for interacting with MongoDB.
+    - **Changes:** Created to provide:
+        - : A robust endpoint to upload CSV files, which deletes the target collection's existing data and inserts the new data. It handles different file encodings, delimiters, and number formats.
+        - : Fetches all documents from a specified collection.
+        - : Performs a text search across all fields in a specified collection.
+- ** (e.g., , , etc.)**
+    - **Importance:** These are the main view components for each module.
+    - **Changes:** All pages that display tabular data have been significantly refactored. They no longer use local mock data or module-specific mock endpoints. Instead, they now use a unified pattern:
+        -  calls .
+        -  to fetch initial data calls .
+        - The search input calls .
 - ****
-    - **Importance:** The source of all data for the application.
-    - **Changes:** Updated to add , , and  to mock articles to support a new user requirement for filtering.
-
+    - **Importance:** Provides data for the Gantt chart on the Planner page.
+    - **Changes:** This file is currently being rewritten to transition from using mock data to querying the live MongoDB collections (, , , ) to determine the real-time status of each manufacturing order for the enhanced Gantt view.
 - ****
-  - **Importance:** Displays the production schedule.
-  - **Changes:** Completely rewritten to integrate the . It fetches data from the  endpoint.
-
-- ****
-  - **Importance:** A custom component that wraps the  library.
-  - **Changes:** Created and heavily modified to solve UI issues. It now uses a custom  header to hide the problematic From and To columns and formats dates as . A  was added to manipulate the SVG grid and enforce a dark theme.
-
-- ****
-  - **Importance:** Styles for the Gantt chart.
-  - **Changes:** Created and repeatedly modified with increasingly specific and  selectors to force a dark theme and hide unwanted columns generated by the  library.
-
-- ****
-  - **Importance:** The main view for sales orders.
-  - **Changes:** A new dropdown filter for order Type (DIA/OBRA) was added. The expanded row view was updated to show Quantity, Delivered Quantity, and Pending Quantity for each line item.
-
-- ****
-    - **Importance:** Displays Bills of Materials (BOMs).
-    - **Changes:** Refactored to make each structure row clickable, which now opens a modal displaying the list of components for that structure, fetched from a new backend endpoint.
-
-- ****
-    - **Importance:** Displays stock levels.
-    - **Changes:** An incorrect API call to  was corrected to , resolving a fatal error.
-
-- ****
-  - **Importance:** Manages the notification pop-up from the header.
-  - **Changes:** The CSS was corrected ( instead of ) to ensure the pop-up panel opens to the right of the bell icon, preventing it from obscuring the sidebar.
-
-- ** & **
-    - **Importance:** Main application router and layout.
-    - **Changes:** Routes and sidebar links for the now-deleted  and  pages were removed.
+    - **Importance:** A new documentation file that outlines the schema for each of the 9 MongoDB collections, as requested by the user.
+    - **Changes:** Created to serve as a reference for the new database structure.
 </code_architecture>
 
 <pending_tasks>
-- **Calculator:** Implement the CSV upload feature to analyze material availability.
-- **Attribute Filters:** Fully implement UI for filtering by Attribute 1/2/3 on all relevant pages (e.g., Purchases, Stock).
-- **Admin Schema:** Enhance the React Flow view to allow dynamic assignment or creation of table relationships.
-- **Split/Unite Orders:** The current cache-based solution needs to be validated by the user to confirm it meets their expectations for testing.
+- **Complete Gantt Planner Enhancement:** Finalize the backend logic in  to calculate manufacturing order status based on material availability from MongoDB. Update the frontend  to display the new icons (🛒, 🔧, ✓) and colors (blue, green).
+- **Admin Schema Tooltips:** The feature to show relationship IDs on hover in the  was implemented, but a blank screen error prevented final verification. This needs to be re-tested and fixed.
+- **Validate Split/Unite Orders:** The user has not yet validated if the temporary in-memory cache solution for splitting orders meets their expectations for testing. This remains pending confirmation.
 </pending_tasks>
 
 <current_work>
-The engineer was actively implementing a new list of 8 specific improvements requested by the user. Significant progress was made:
-1.  **Order List Filter**: A filter for Tipo (DIA/OBRA) was added to the  page.
-2.  **Split Order Verification**: To address the user's concern about split orders not appearing, a temporary in-memory cache was implemented in  to simulate persistence during a single session.
-3.  **Order Line Columns**: The expanded view in  was updated to show cantidad, cantidad entregada, and a calculated pendiente.
-4.  **Analytics Pages**: The  and  pages were successfully deleted, and all corresponding routes and sidebar links were removed from  and .
-5.  **Structures View**: The  page was enhanced to allow clicking on a structure to open a modal showing its components, powered by a new backend endpoint.
-6.  **Admin Schema**: A new visual schema viewer was built in  using .
+The immediate task is to implement an enhancement for the **Gantt Chart Planner**. The user has requested specific visual indicators on the Gantt chart to signal the production readiness of manufacturing orders.
 
-The work was interrupted when a frontend compilation error occurred due to a leftover import for a deleted analytics page. After fixing the import in , the final verification step failed with a timeout/login error, which was not resolved. The application is currently in a state where a login issue prevents access.
+**User Requirements for the Gantt Chart:**
+1.  **Can be manufactured:** If all required materials for a manufacturing order are either in stock or will arrive via pending purchase orders before the manufacturing start date, the task bar on the Gantt chart should be **blue** and display a **shopping cart icon (🛒)**.
+2.  **Scheduled for manufacturing:** If an order is scheduled based on its planned date (and presumably has all materials), it should be **green** and display a **check mark (✓)** and a **wrench icon (🔧)**.
+
+**Work Undertaken:**
+- The AI engineer has reviewed the existing frontend code in .
+- The primary focus has been on the backend. The engineer has started a complete rewrite of the  file. The goal is to replace the old mock-data logic with new logic that queries multiple MongoDB collections (, , , ) to accurately calculate the material availability and determine the correct status (and corresponding color/icon) for each manufacturing order.
 </current_work>
 
 <optional_next_step>
-Diagnose and resolve the login/timeout error that occurred during the last verification step. This is critical to restore application access and continue with the remaining tasks.
+Complete the backend logic in  to determine the status of each manufacturing order. Then, update  and  to render the tasks with the correct colors and icons as requested.
 </optional_next_step>
