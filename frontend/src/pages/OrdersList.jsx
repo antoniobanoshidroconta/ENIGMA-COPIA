@@ -517,11 +517,38 @@ const OrdersList = () => {
                                   </div>
                                   <span className="text-xs text-gray-400 w-8">{progress}%</span>
                                 </div>
+                                  <span className="text-xs">{progress}%</span>
+                                </div>
+                              </div>
+                              <div className="text-center">
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      const token = localStorage.getItem("token");
+                                      const response = await axios.post(
+                                        `${BACKEND_URL}/api/orders/${order.order_id}/ai-summary`,
+                                        {},
+                                        { headers: { Authorization: `Bearer ${token}` } }
+                                      );
+                                      if (response.data.success) {
+                                        alert(`📊 Resumen IA:\n\n${response.data.summary}`);
+                                      }
+                                    } catch (error) {
+                                      console.error("Error generando resumen:", error);
+                                      alert("Error al generar resumen de IA");
+                                    }
+                                  }}
+                                  className="flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded text-xs transition-colors mx-auto"
+                                  title="Generar resumen con IA"
+                                >
+                                  <Bot size={12} />
+                                  IA
+                                </button>
                               </div>
                               <div className="text-center flex gap-1 justify-center">
                                 <button
-                                  onClick={() => openSplitModal(order.order_id, lineId, { article: `ART-${order.order_id}-${lineNum}`, quantity })}
-                                  className="flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded text-xs transition-colors"
+                                  onClick={() => openSplitModal(order.order_id, line.line_id, { article: line.article_code, quantity: line.quantity })}
+                                  className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs transition-colors"
                                   title="Partir entrega"
                                 >
                                   <Split size={12} />
