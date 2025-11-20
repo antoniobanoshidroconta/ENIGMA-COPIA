@@ -4,6 +4,8 @@ import axios from "axios";
 import { Search, Filter, Eye, AlertCircle, Package, TrendingUp, Upload, MessageSquare, User, ChevronDown, ChevronUp, Split, Merge } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import FileUploadInfo from "../components/FileUploadInfo";
+import SalesChatbot from "../components/SalesChatbot";
+import SalesOrdersChatDrawer from "../components/SalesOrdersChatDrawer";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
