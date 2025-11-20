@@ -42,7 +42,7 @@ const SortableTable = ({
     return sortableData;
   }, [data, sortConfig]);
 
-  // Filter logic con sanitización
+  // Filter logic con sanitización y operadores
   const filteredData = useMemo(() => {
     // Sanitizar términos de búsqueda
     const sanitizedSearch = sanitizeSearchQuery(searchTerm);
@@ -58,16 +58,58 @@ const SortableTable = ({
           return value?.toString().toLowerCase().includes(sanitizedSearch.toLowerCase());
         });
 
-      // Column-specific filters
+      // Column-specific filters con operadores
       const matchesColumnFilters = Object.entries(sanitizedFilters).every(([key, filterValue]) => {
         if (!filterValue) return true;
+        
         const cellValue = row[key];
-        return cellValue?.toString().toLowerCase().includes(filterValue.toLowerCase());
+        const operator = columnOperators[key] || "contains";
+        
+        // Detectar si es valor numérico
+        const isNumeric = !isNaN(parseFloat(filterValue)) && isFinite(filterValue);
+        const cellNumeric = !isNaN(parseFloat(cellValue)) && isFinite(cellValue);
+        
+        if (isNumeric && cellNumeric) {
+          const numFilterValue = parseFloat(filterValue);
+          const numCellValue = parseFloat(cellValue);
+          
+          switch(operator) {
+            case "equals":
+              return numCellValue === numFilterValue;
+            case "not_equals":
+              return numCellValue !== numFilterValue;
+            case "greater":
+              return numCellValue > numFilterValue;
+            case "greater_equals":
+              return numCellValue >= numFilterValue;
+            case "less":
+              return numCellValue < numFilterValue;
+            case "less_equals":
+              return numCellValue <= numFilterValue;
+            case "contains":
+            default:
+              return cellValue?.toString().toLowerCase().includes(filterValue.toLowerCase());
+          }
+        } else {
+          // Filtrado de texto
+          const cellStr = cellValue?.toString().toLowerCase() || "";
+          const filterStr = filterValue.toLowerCase();
+          
+          switch(operator) {
+            case "equals":
+              return cellStr === filterStr;
+            case "not_equals":
+              return cellStr !== filterStr;
+            case "contains":
+            default:
+              return cellStr.includes(filterStr);
+          }
+        }
       });
 
       return matchesGlobalSearch && matchesColumnFilters;
     });
-  }, [sortedData, searchTerm, columnFilters, columns]);
+  }, [sortedData, searchTerm, columnFilters, columnOperators, columns]);
 
   const requestSort = (key) => {
     let direction = "asc";
