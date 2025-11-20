@@ -183,14 +183,30 @@ const SortableTable = ({
               {columns.map((column) => (
                 <th key={`filter-${column.key}`} className="py-2 px-4">
                   {column.filterable !== false && (
-                    <input
-                      type="text"
-                      placeholder={`Filtrar ${column.label}...`}
-                      value={columnFilters[column.key] || ""}
-                      onChange={(e) => handleColumnFilterChange(column.key, e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
-                    />
+                    <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={columnOperators[column.key] || "contains"}
+                        onChange={(e) => handleOperatorChange(column.key, e.target.value)}
+                        className="bg-gray-900 border border-gray-700 rounded px-1 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
+                        style={{ minWidth: "50px", maxWidth: "60px" }}
+                        title="Operador de filtro"
+                      >
+                        <option value="contains">⊃</option>
+                        <option value="equals">=</option>
+                        <option value="not_equals">≠</option>
+                        <option value="greater">&gt;</option>
+                        <option value="greater_equals">≥</option>
+                        <option value="less">&lt;</option>
+                        <option value="less_equals">≤</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder={`Filtrar...`}
+                        value={columnFilters[column.key] || ""}
+                        onChange={(e) => handleColumnFilterChange(column.key, e.target.value)}
+                        className="flex-1 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
+                      />
+                    </div>
                   )}
                 </th>
               ))}
