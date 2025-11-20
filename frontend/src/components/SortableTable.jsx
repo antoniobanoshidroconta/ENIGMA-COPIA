@@ -158,16 +158,16 @@ const SortableTable = ({
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
+      {/* Table Container con scroll horizontal y vertical */}
+      <div className="overflow-auto max-h-[calc(100vh-350px)] border border-gray-700 rounded-lg">
+        <table className="w-full min-w-max">
+          <thead className="sticky top-0 bg-gray-900 z-10">
             {/* Column Headers */}
             <tr className="border-b border-gray-700">
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="text-left py-3 px-4 cursor-pointer hover:bg-gray-800/50 transition-colors group"
+                  className="text-left py-3 px-4 cursor-pointer hover:bg-gray-800/50 transition-colors group whitespace-nowrap"
                   onClick={() => column.sortable !== false && requestSort(column.key)}
                 >
                   <div className="flex items-center gap-2">
@@ -179,16 +179,23 @@ const SortableTable = ({
             </tr>
             
             {/* Column Filters */}
-            <tr className="border-b border-gray-700">
+            <tr className="border-b border-gray-700 bg-gray-900">
               {columns.map((column) => (
                 <th key={`filter-${column.key}`} className="py-2 px-4">
                   {column.filterable !== false && (
-                    <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                    <div 
+                      className="flex gap-1 min-w-[150px]" 
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <select
                         value={columnOperators[column.key] || "contains"}
-                        onChange={(e) => handleOperatorChange(column.key, e.target.value)}
-                        className="bg-gray-900 border border-gray-700 rounded px-1 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
-                        style={{ minWidth: "50px", maxWidth: "60px" }}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          handleOperatorChange(column.key, e.target.value);
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-gray-800 border border-gray-600 rounded px-1 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#64A70B] cursor-pointer"
+                        style={{ width: "45px", flexShrink: 0 }}
                         title="Operador de filtro"
                       >
                         <option value="contains">⊃</option>
@@ -204,7 +211,8 @@ const SortableTable = ({
                         placeholder={`Filtrar...`}
                         value={columnFilters[column.key] || ""}
                         onChange={(e) => handleColumnFilterChange(column.key, e.target.value)}
-                        className="flex-1 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex-1 bg-gray-800 border border-gray-600 rounded px-2 py-1 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-[#64A70B]"
                       />
                     </div>
                   )}
@@ -228,7 +236,7 @@ const SortableTable = ({
                   onClick={() => onRowClick && onRowClick(row)}
                 >
                   {columns.map((column) => (
-                    <td key={column.key} className="py-3 px-4">
+                    <td key={column.key} className="py-3 px-4 whitespace-nowrap">
                       {column.render ? column.render(row[column.key], row) : row[column.key]}
                     </td>
                   ))}
