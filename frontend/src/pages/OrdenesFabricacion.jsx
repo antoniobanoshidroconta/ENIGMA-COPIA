@@ -20,17 +20,36 @@ const OrdenesFabricacion = () => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      let url = `${BACKEND_URL}/api/manufacturing_orders`;
-      const params = new URLSearchParams();
-      if (statusFilter) params.append('status', statusFilter);
-      if (searchTerm) params.append('search', searchTerm);
-      if (params.toString()) url += `?${params.toString()}`;
+      const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=manufacturing_orders`);
+      const moData = response.data.data || [];
       
-      const response = await axios.get(url);
-      setOrders(response.data.data.orders);
-      setMetrics(response.data.data.metrics);
+      // Mapear datos de MongoDB a formato esperado
+      const mappedOrders = moData.map(item => ({
+        IDManufacturingOrder: item.idMO || item._id,
+        CodManufacturingOrder: item.CodManufacturingOrder || item.idMO || item._id,
+        IDArticle: item.IDArticle || item.idArticle,
+        ArticleDescription: item.description || `Artículo ${item.IDArticle || item.idArticle}`,
+        Quantity: parseFloat(item.Quantity || item.quantity || 0),
+        Status: item.Status || item.status || "PLANNED",
+        Priority: parseInt(item.Priority || item.priority || 5),
+        PlannedStartDate: item.PlannedStartDate || item.startDate,
+        PlannedEndDate: item.PlannedEndDate || item.endDate,
+        Progress: item.Progress || 0,
+        Lines: [{
+          ProducedQuantity: parseFloat(item.ProducedQuantity || 0)
+        }]
+      }));
+      
+      setOrders(mappedOrders);
+      
+      // Calcular métricas
+      const active = mappedOrders.filter(o => ['LAUNCHED', 'IN_PROGRESS'].includes(o.Status)).length;
+      const completed = mappedOrders.filter(o => o.Status === 'COMPLETED').length;
+      setMetrics({ total_orders: mappedOrders.length, active_orders: active, completed_orders: completed });
+      
     } catch (error) {
       console.error("Error fetching manufacturing orders:", error);
+      setOrders([]);
     } finally {
       setLoading(false);
     }
