@@ -147,6 +147,7 @@ async def health_check():
 
 # Registrar routers
 app.include_router(auth.router, prefix="/api", tags=["Authentication"])
+app.include_router(data_manager.router, prefix="/api", tags=["Data Manager - MongoDB"])
 app.include_router(dashboard.router, prefix="/api", tags=["Dashboard"])
 app.include_router(kpis.router, prefix="/api", tags=["KPIs"])
 app.include_router(production.router, prefix="/api", tags=["Production"])
