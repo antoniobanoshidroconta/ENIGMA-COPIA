@@ -572,6 +572,13 @@ const OrdersList = () => {
           </div>
         </div>
       )}
+
+      {/* Chat Components */}
+      <SalesChatbot />
+      <SalesOrdersChatDrawer 
+        isOpen={chatDrawerOpen} 
+        onClose={() => setChatDrawerOpen(false)} 
+      />
     </div>
   );
 };
