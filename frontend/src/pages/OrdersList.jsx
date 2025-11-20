@@ -585,6 +585,16 @@ const OrdersList = () => {
         isOpen={chatDrawerOpen} 
         onClose={() => setChatDrawerOpen(false)} 
       />
+      
+      {/* Order Detail Modal */}
+      <OrderDetailModal
+        order={selectedOrderForDetail}
+        isOpen={orderDetailModalOpen}
+        onClose={() => {
+          setOrderDetailModalOpen(false);
+          setSelectedOrderForDetail(null);
+        }}
+      />
     </div>
   );
 };
