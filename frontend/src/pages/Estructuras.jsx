@@ -22,14 +22,34 @@ const Estructuras = () => {
   const fetchStructures = async () => {
     setLoading(true);
     try {
-      let url = `${BACKEND_URL}/api/structures`;
-      if (activeOnlyFilter) url += `?active_only=true`;
+      const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=bom_structure`);
+      const bomData = response.data.data || [];
       
-      const response = await axios.get(url);
-      setStructures(response.data.data.structures);
-      setMetrics(response.data.data.metrics);
+      // Agrupar por estructura padre
+      const structuresMap = {};
+      bomData.forEach(item => {
+        const parentId = item.idParentArticle || item.IDParentArticle;
+        if (!structuresMap[parentId]) {
+          structuresMap[parentId] = {
+            IDStructure: parentId,
+            CodStructure: `BOM-${parentId}`,
+            Description: `Estructura ${parentId}`,
+            IDArticle: parentId,
+            ArticleDescription: `Artículo ${parentId}`,
+            ComponentCount: 0,
+            IsActive: true
+          };
+        }
+        structuresMap[parentId].ComponentCount++;
+      });
+      
+      const structuresList = Object.values(structuresMap);
+      setStructures(structuresList);
+      setMetrics({ total: structuresList.length, active: structuresList.length });
+      
     } catch (error) {
       console.error("Error fetching structures:", error);
+      setStructures([]);
     } finally {
       setLoading(false);
     }
