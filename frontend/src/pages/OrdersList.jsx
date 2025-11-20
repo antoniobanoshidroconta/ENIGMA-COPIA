@@ -517,8 +517,6 @@ const OrdersList = () => {
                                   </div>
                                   <span className="text-xs text-gray-400 w-8">{progress}%</span>
                                 </div>
-                                  <span className="text-xs">{progress}%</span>
-                                </div>
                               </div>
                               <div className="text-center">
                                 <button
