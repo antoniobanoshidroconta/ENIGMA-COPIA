@@ -130,8 +130,22 @@ const Compras = () => {
       key: "LineNumber",
       label: "Línea",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="font-semibold text-white">{value}</span>
+    },
+    {
+      key: "OrderDate",
+      label: "Fecha Pedido",
+      sortable: true,
+      filterable: true,
+      render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
+    },
+    {
+      key: "ReceptionDate",
+      label: "Fecha Recepción",
+      sortable: true,
+      filterable: true,
+      render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
     },
     {
       key: "SupplierName",
@@ -141,52 +155,59 @@ const Compras = () => {
       render: (value) => <span className="text-gray-300">{value}</span>
     },
     {
-      key: "ArticleDescription",
-      label: "Artículo",
+      key: "IDArticle",
+      label: "Código Art.",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="text-gray-300">{value.substring(0, 40)}{value.length > 40 ? '...' : ''}</span>
+      render: (value) => <span className="font-mono text-sm text-cyan-400">{value}</span>
+    },
+    {
+      key: "ArticleDescription",
+      label: "Descripción",
+      sortable: true,
+      filterable: true,
+      render: (value) => <span className="text-gray-300">{value.substring(0, 30)}{value.length > 30 ? '...' : ''}</span>
     },
     {
       key: "Quantity",
       label: "Cantidad",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="font-semibold text-white">{value}</span>
     },
     {
       key: "QuantityReceived",
       label: "Recibido",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="text-green-400">{value}</span>
     },
     {
       key: "QuantityPending",
       label: "Pendiente",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="text-orange-400">{value}</span>
     },
     {
       key: "DeliveryDate",
       label: "F. Entrega",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
     },
     {
       key: "ConfirmedShipment",
-      label: "Envío",
+      label: "Envío Confirmado",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => getShipmentBadge(value)
     },
     {
       key: "Status",
       label: "Estado",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => getStatusBadge(value)
     }
   ];
