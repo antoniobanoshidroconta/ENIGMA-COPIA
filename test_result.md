@@ -387,3 +387,32 @@ agent_communication:
       
       ✅ Compilado exitosamente - Frontend RUNNING
       ✅ Todos los módulos ahora tienen filtros avanzados con operadores
+  
+  - agent: "main"
+    message: |
+      🔧 CORRECCIONES UI - Filtros y Scroll de Tablas
+      
+      ✅ PROBLEMAS RESUELTOS:
+      
+      **1. Dropdown de Operadores:**
+      - Añadido stopPropagation en onChange, onClick del select
+      - Mejorado estilo: bg-gray-800, border-gray-600, cursor-pointer
+      - Width fijo: 45px para consistencia visual
+      - Ahora funciona correctamente al hacer clic
+      
+      **2. Scroll y Límites de Tabla:**
+      - Contenedor con overflow-auto para scroll horizontal y vertical
+      - Altura máxima: max-h-[calc(100vh-350px)] adaptativa a pantalla
+      - Border y rounded-lg para mejor visualización
+      - thead con sticky top-0 bg-gray-900 z-10 (headers fijos al scroll)
+      - table con min-w-max para evitar colapso
+      - Celdas con whitespace-nowrap para evitar wrapping
+      - min-w-[150px] en contenedor de filtros
+      
+      **3. Mejoras Visuales:**
+      - Filtros con bg-gray-900 sticky para contraste
+      - Border gray-700 en contenedor
+      - Scroll interno suave sin desbordar márgenes
+      - Headers permanecen visibles al hacer scroll vertical
+      
+      ✅ Compilado exitosamente - Cambios aplicados
