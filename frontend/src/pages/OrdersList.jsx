@@ -237,11 +237,14 @@ const OrdersList = () => {
           <FileUploadInfo 
             expectedColumns={[
               { name: "CodOrder", description: "Código del pedido" },
+              { name: "NumLinea (Num Linea)", description: "Número de línea" },
+              { name: "OrderDate", description: "Fecha pedido" },
               { name: "IDCustomer", description: "ID del cliente" },
-              { name: "IDArticle", description: "ID del artículo" },
-              { name: "Quantity", description: "Cantidad solicitada" },
-              { name: "OrderDate", description: "Fecha del pedido (YYYY-MM-DD)" },
-              { name: "DeliveryDate", description: "Fecha de entrega (YYYY-MM-DD)" }
+              { name: "IDArticle", description: "Código artículo" },
+              { name: "Descripción artículo", description: "Descripción" },
+              { name: "Cantidad (Quantity)", description: "Cantidad pedida" },
+              { name: "Cantidad Entregada (deliveredQuantity)", description: "Ya entregado" },
+              { name: "Delivery date (DeliveryDate)", description: "Fecha entrega" }
             ]}
           />
         </div>
