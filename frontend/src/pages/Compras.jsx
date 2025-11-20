@@ -169,19 +169,13 @@ const Compras = () => {
     formData.append('file', file);
     
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/purchases/upload_csv`, formData, {
+      const response = await axios.post(`${BACKEND_URL}/api/upload_csv?target_collection=purchase_orders`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      const { purchases_created, errors, total_rows } = response.data.data;
-      let message = `✅ ${purchases_created} de ${total_rows} pedidos de compra cargados correctamente`;
+      const { inserted, collection } = response.data;
+      alert(`✅ CSV cargado correctamente.\n${inserted} registros insertados en ${collection}.`);
       
-      if (errors.length > 0) {
-        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
-        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
-      }
-      
-      alert(message);
       fetchPurchaseLines(); // Recargar datos
     } catch (error) {
       console.error("Error cargando CSV:", error);
