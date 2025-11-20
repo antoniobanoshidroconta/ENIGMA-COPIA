@@ -27,10 +27,23 @@ const Compras = () => {
 
   const fetchAttributes = async () => {
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/purchase_lines/attributes`);
-      setAttributes(response.data.data);
+      // Obtener todos los artículos de MongoDB para extraer atributos únicos
+      const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=articles`);
+      const articles = response.data.data || [];
+      
+      // Extraer valores únicos de cada atributo
+      const attr1 = [...new Set(articles.map(a => a.Attribute1 || a.attribute1).filter(Boolean))].sort();
+      const attr2 = [...new Set(articles.map(a => a.Attribute2 || a.attribute2).filter(Boolean))].sort();
+      const attr3 = [...new Set(articles.map(a => a.Attribute3 || a.attribute3).filter(Boolean))].sort();
+      
+      setAttributes({
+        attribute1: attr1,
+        attribute2: attr2,
+        attribute3: attr3
+      });
     } catch (error) {
       console.error("Error fetching attributes:", error);
+      setAttributes({ attribute1: [], attribute2: [], attribute3: [] });
     }
   };
 
