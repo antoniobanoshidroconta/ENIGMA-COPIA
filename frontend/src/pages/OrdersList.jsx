@@ -187,7 +187,18 @@ const OrdersList = () => {
           <p className="text-gray-400">Seguimiento detallado de todos los pedidos</p>
         </div>
         
-        <div>
+        <div className="flex gap-3">
+          {/* Botón Chat General */}
+          <button
+            onClick={() => setChatDrawerOpen(true)}
+            className="flex items-center gap-2 bg-gradient-to-r from-[#003E51] to-[#64A70B] hover:opacity-90 text-white px-4 py-2 rounded-lg transition-all"
+            title="Abrir chat general de pedidos"
+          >
+            <MessageSquare size={18} />
+            <span className="font-medium">Chat Pedidos</span>
+          </button>
+          
+          {/* Botón Cargar CSV */}
           <label className="cursor-pointer">
             <input
               type="file"
