@@ -440,6 +440,72 @@ agent_communication:
       - Botón "Chat Pedidos" en header (abre drawer)
       - SalesChatbot siempre disponible (flotante)
       - No interfiere con tabla actual
+
+  - agent: "main"
+    message: |
+      🎉 FUNCIONALIDAD #4 COMPLETA - Detalle de Pedido con Chat + Docs + Actividad
+      
+      ✅ BACKEND - Documentos y Actividad:
+      
+      **Endpoints Documentos** (`/app/backend/api/v1/endpoints/order_documents.py`):
+      - POST /api/orders/{order_id}/documents → Subir documento (multipart/form-data)
+      - GET  /api/orders/{order_id}/documents → Listar documentos
+      - DELETE /api/orders/{order_id}/documents/{doc_id} → Eliminar documento
+      - Almacena archivos en: /app/uploads/orders/{order_id}/
+      - Registra metadata en: order_documents collection
+      
+      **Endpoints Actividad**:
+      - GET  /api/orders/{order_id}/activity → Historial completo
+      - POST /api/orders/{order_id}/activity → Log manual
+      - Registra automáticamente: subidas, eliminaciones de docs, mensajes chat
+      - Almacena en: activity_logs collection
+      
+      **Colecciones MongoDB**:
+      - order_documents: metadata de archivos + rutas
+      - activity_logs: historial de acciones por pedido
+      
+      ✅ FRONTEND - Modal Detalle de Pedido:
+      
+      **OrderDetailModal.jsx** - Modal Completo con Tabs:
+      - Tab "Información": Detalles del pedido, cantidades, fechas, prioridad
+      - Tab "Chat": Chat específico del pedido con polling 5s
+      - Tab "Documentos": Subir/listar/eliminar documentos
+      - Tab "Actividad": Timeline de acciones (con iconos por tipo)
+      
+      **Características Chat de Pedido**:
+      - Mensajes propios vs otros usuarios (colores diferentes)
+      - Timestamps en cada mensaje
+      - Scroll automático a último mensaje
+      - Integrado con /api/chat/order/{order_id}
+      
+      **Características Documentos**:
+      - Upload con input file hidden + botón
+      - Muestra: nombre, tamaño, fecha, uploader
+      - Eliminación con confirmación
+      - Actualiza actividad automáticamente
+      
+      **Características Actividad**:
+      - Timeline con iconos según acción:
+        * Upload → 📤 azul
+        * Delete → 🗑️ rojo  
+        * Chat → 💬 verde
+        * Status → 📈 púrpura
+      - Usuario + timestamp en cada entrada
+      - Ordenado por más reciente primero
+      
+      **Integración en OrdersList**:
+      - Botón "Ver Detalle" modificado para abrir modal
+      - NO navega a otra página (modal in-place)
+      - Preserva tabla y funcionalidad existente
+      
+      ✅ RESULTADO FINAL:
+      - Backend RUNNING sin errores
+      - Frontend compilado correctamente
+      - 4 funcionalidades implementadas completamente
+      - Sistema de chat multinivel funcional
+      - Gestión de documentos operativa
+      - Timeline de actividad automático
+
       - Componentes independientes
       
       ✅ CARACTERÍSTICAS:
