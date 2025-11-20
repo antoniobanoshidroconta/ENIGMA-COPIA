@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Calendar as CalendarIcon, Filter, RefreshCw, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Filter, RefreshCw, CheckCircle2, Clock, AlertCircle, ShoppingCart, Wrench } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import GanttChartComponent from "../components/GanttChartComponent";
 import { ViewMode } from "gantt-task-react";
@@ -25,8 +25,35 @@ const Planner = () => {
     setLoading(true);
     try {
       const response = await axios.get(`${BACKEND_URL}/api/gantt_planner`);
-      setGanttData(response.data.data);
-      setStatistics(response.data.data.statistics);
+      if (response.data.success) {
+        // Transformar datos del backend al formato de gantt-task-react
+        const tasks = response.data.data.tasks.map(task => ({
+          id: task.id,
+          name: `${task.name} - ${task.article_code}`,
+          start: new Date(task.start),
+          end: new Date(task.end),
+          progress: task.progress,
+          type: 'task',
+          styles: {
+            backgroundColor: task.color === 'blue' ? '#3B82F6' : task.color === 'green' ? '#10B981' : '#EF4444',
+            backgroundSelectedColor: task.color === 'blue' ? '#2563EB' : task.color === 'green' ? '#059669' : '#DC2626',
+            progressColor: task.color === 'blue' ? '#1D4ED8' : task.color === 'green' ? '#047857' : '#B91C1C',
+            progressSelectedColor: task.color === 'blue' ? '#1E40AF' : task.color === 'green' ? '#065F46' : '#991B1B'
+          },
+          material_status: task.material_status,
+          color: task.color,
+          icon: task.icon,
+          is_ready: task.is_ready,
+          material_message: task.material_message,
+          material_details: task.material_details,
+          article_code: task.article_code,
+          quantity: task.quantity,
+          pending: task.pending
+        }));
+        
+        setGanttData({ tasks });
+        setStatistics(response.data.data.statistics);
+      }
     } catch (error) {
       console.error("Error fetching Gantt data:", error);
     } finally {
@@ -50,13 +77,30 @@ const Planner = () => {
     }
   };
 
+  const handleTaskClick = (task) => {
+    setSelectedTask(task);
+  };
+
+  const getIconForStatus = (icon) => {
+    switch(icon) {
+      case 'shopping-cart':
+        return <ShoppingCart size={20} />;
+      case 'wrench':
+        return <Wrench size={20} />;
+      case 'alert-triangle':
+        return <AlertCircle size={20} />;
+      default:
+        return <CheckCircle2 size={20} />;
+    }
+  };
+
   return (
     <div className="space-y-6 fade-in" data-testid="planner-page">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold mb-2" data-testid="planner-title">Planificador - Cronograma Gantt</h1>
-          <p className="text-gray-400">Visualización temporal de órdenes de fabricación con checkpoints</p>
+          <p className="text-gray-400">Órdenes de fabricación con disponibilidad de materiales</p>
         </div>
         <button
           onClick={fetchGanttData}
@@ -66,6 +110,40 @@ const Planner = () => {
           <RefreshCw size={20} />
           Actualizar
         </button>
+      </div>
+
+      {/* Legend */}
+      <div className="glass-effect p-4 rounded-xl">
+        <h3 className="text-sm font-semibold text-gray-300 mb-3">Leyenda de Estados:</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded bg-green-500 flex items-center justify-center">
+              <Wrench size={16} className="text-white" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-green-400">Listo para fabricar</p>
+              <p className="text-xs text-gray-500">Material disponible en stock</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded bg-blue-500 flex items-center justify-center">
+              <ShoppingCart size={16} className="text-white" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-blue-400">Material en camino</p>
+              <p className="text-xs text-gray-500">Compras pendientes completan stock</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded bg-red-500 flex items-center justify-center">
+              <AlertCircle size={16} className="text-white" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-red-400">Falta material</p>
+              <p className="text-xs text-gray-500">Sin stock suficiente</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Statistics Cards */}
@@ -91,145 +169,159 @@ const Planner = () => {
           </div>
           <div className="glass-effect p-4 rounded-xl">
             <div className="flex items-center gap-3">
-              <Clock className="text-blue-500" size={24} />
+              <ShoppingCart className="text-blue-500" size={24} />
               <div>
-                <p className="text-2xl font-bold">{statistics.fabrication_ready}</p>
-                <p className="text-sm text-gray-400">Listas para Fabricar</p>
+                <p className="text-2xl font-bold">{statistics.material_incoming}</p>
+                <p className="text-sm text-gray-400">Material en Compra</p>
               </div>
             </div>
           </div>
           <div className="glass-effect p-4 rounded-xl">
             <div className="flex items-center gap-3">
-              <AlertCircle className="text-purple-500" size={24} />
+              <AlertCircle className="text-red-500" size={24} />
               <div>
-                <p className="text-2xl font-bold">{statistics.in_progress}</p>
-                <p className="text-sm text-gray-400">En Progreso</p>
+                <p className="text-2xl font-bold">{statistics.material_missing}</p>
+                <p className="text-sm text-gray-400">Falta Material</p>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Controls Panel */}
-      <div className="glass-effect p-6 rounded-2xl" data-testid="controls-panel">
-        <div className="flex items-center gap-4 mb-4">
+      {/* View Mode Selector */}
+      <div className="glass-effect p-4 rounded-xl">
+        <div className="flex items-center gap-4">
           <Filter size={20} className="text-gray-400" />
-          <h3 className="text-lg font-semibold">Configuración de Vista</h3>
+          <span className="text-gray-300 font-semibold">Vista:</span>
+          <Select value={viewMode} onValueChange={handleViewModeChange}>
+            <SelectTrigger className="w-40 bg-gray-800 border-gray-700">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectItem value="day">Día</SelectItem>
+              <SelectItem value="week">Semana</SelectItem>
+              <SelectItem value="month">Mes</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Escala Temporal</label>
-            <Select defaultValue="month" onValueChange={handleViewModeChange}>
-              <SelectTrigger className="w-full bg-gray-800 border-gray-700" data-testid="view-mode-select">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-gray-800 border-gray-700">
-                <SelectItem value="day">Vista Diaria</SelectItem>
-                <SelectItem value="week">Vista Semanal</SelectItem>
-                <SelectItem value="month">Vista Mensual</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="col-span-2">
-            <label className="block text-sm text-gray-400 mb-2">Leyenda de Checkpoints</label>
-            <div className="flex gap-4 items-center">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-green-500"></div>
-                <span className="text-xs text-gray-300">Material Disponible</span>
+      </div>
+
+      {/* Gantt Chart */}
+      {loading ? (
+        <div className="glass-effect p-12 rounded-xl text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#64A70B] mx-auto mb-4"></div>
+          <p className="text-gray-400">Cargando cronograma...</p>
+        </div>
+      ) : ganttData && ganttData.tasks && ganttData.tasks.length > 0 ? (
+        <div className="glass-effect p-6 rounded-xl overflow-x-auto">
+          <GanttChartComponent 
+            tasks={ganttData.tasks} 
+            viewMode={viewMode}
+            onTaskClick={handleTaskClick}
+          />
+        </div>
+      ) : (
+        <div className="glass-effect p-12 rounded-xl text-center">
+          <CalendarIcon size={48} className="mx-auto text-gray-600 mb-4" />
+          <p className="text-gray-400 text-lg">No hay órdenes de fabricación activas</p>
+        </div>
+      )}
+
+      {/* Task Detail Modal */}
+      {selectedTask && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setSelectedTask(null)}>
+          <div className="glass-effect p-6 rounded-2xl max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                  selectedTask.color === 'green' ? 'bg-green-500' : 
+                  selectedTask.color === 'blue' ? 'bg-blue-500' : 'bg-red-500'
+                }`}>
+                  {getIconForStatus(selectedTask.icon)}
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">{selectedTask.name}</h3>
+                  <p className="text-sm text-gray-400">{selectedTask.material_message}</p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-blue-500"></div>
-                <span className="text-xs text-gray-300">Listo para Fabricar</span>
+              <button
+                onClick={() => setSelectedTask(null)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-gray-800/50 rounded-lg p-4">
+                <h4 className="text-sm font-semibold text-gray-300 mb-3">Detalles de la Orden</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <span className="text-gray-400">Artículo:</span>
+                    <p className="font-mono text-cyan-400">{selectedTask.article_code}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Cantidad Total:</span>
+                    <p className="font-semibold text-white">{selectedTask.quantity}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Pendiente:</span>
+                    <p className="font-semibold text-orange-400">{selectedTask.pending}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Progreso:</span>
+                    <p className="font-semibold text-blue-400">{selectedTask.progress}%</p>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-orange-500"></div>
-                <span className="text-xs text-gray-300">Pausado</span>
+
+              {selectedTask.material_details && (
+                <div className="bg-gray-800/50 rounded-lg p-4">
+                  <h4 className="text-sm font-semibold text-gray-300 mb-3">Análisis de Materiales</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Necesario:</span>
+                      <span className="font-semibold text-white">{selectedTask.material_details.needed}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Stock Actual:</span>
+                      <span className="font-semibold text-blue-400">{selectedTask.material_details.stock}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Compras Pendientes:</span>
+                      <span className="font-semibold text-blue-400">{selectedTask.material_details.purchases}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Ventas Comprometidas:</span>
+                      <span className="font-semibold text-orange-400">{selectedTask.material_details.sales}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Otras Fabricaciones:</span>
+                      <span className="font-semibold text-purple-400">{selectedTask.material_details.other_mo}</span>
+                    </div>
+                    <div className="border-t border-gray-700 pt-2 mt-2 flex justify-between">
+                      <span className="text-gray-300 font-semibold">Disponible:</span>
+                      <span className={`font-bold ${
+                        selectedTask.material_details.available >= selectedTask.material_details.needed 
+                          ? 'text-green-400' 
+                          : 'text-red-400'
+                      }`}>
+                        {selectedTask.material_details.available}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setSelectedTask(null)}
+                  className="bg-gradient-to-r from-[#003E51] to-[#64A70B] hover:opacity-90 text-white px-6 py-2 rounded-lg transition-opacity"
+                >
+                  Cerrar
+                </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Gantt Chart View */}
-      <div className="glass-effect p-6 rounded-2xl" data-testid="gantt-view">
-        <div className="flex items-center gap-3 mb-6">
-          <CalendarIcon size={24} className="text-[#64A70B]" />
-          <h2 className="text-xl font-semibold">Cronograma de Producción</h2>
-        </div>
-
-        {loading ? (
-          <div className="text-center py-12 text-gray-400 animate-pulse">Cargando cronograma...</div>
-        ) : ganttData && ganttData.tasks && ganttData.tasks.length > 0 ? (
-          <div className="gantt-wrapper-dark bg-gray-800 rounded-lg p-4 border border-gray-700" data-testid="gantt-chart">
-            <GanttChartComponent tasks={ganttData.tasks} viewMode={viewMode} />
-          </div>
-        ) : (
-          <div className="text-center py-12 text-gray-400">No hay órdenes de fabricación activas</div>
-        )}
-      </div>
-
-      {/* Checkpoints Details */}
-      {ganttData && ganttData.tasks && ganttData.tasks.length > 0 && (
-        <div className="glass-effect p-6 rounded-2xl">
-          <h3 className="text-xl font-semibold mb-4">Checkpoints de Órdenes</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-700">
-                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Orden</th>
-                  <th className="text-left py-3 px-4 text-gray-400 font-medium">Período</th>
-                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Material Listo</th>
-                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Listo Fabricar</th>
-                  <th className="text-center py-3 px-4 text-gray-400 font-medium">Progreso</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ganttData.tasks.slice(0, 10).map((task, index) => {
-                  // Formatear fechas a DD/MM/YYYY
-                  const formatDate = (dateStr) => {
-                    const date = new Date(dateStr);
-                    const day = String(date.getDate()).padStart(2, '0');
-                    const month = String(date.getMonth() + 1).padStart(2, '0');
-                    const year = date.getFullYear();
-                    return `${day}/${month}/${year}`;
-                  };
-                  
-                  return (
-                    <tr key={task.id} className="border-b border-gray-800 hover:bg-gray-800/50">
-                      <td className="py-3 px-4 font-mono text-sm">{task.name}</td>
-                      <td className="py-3 px-4 text-sm text-gray-300">
-                        {formatDate(task.start)} → {formatDate(task.end)}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        {task.checkpoints[0].is_ready ? (
-                          <CheckCircle2 className="inline text-green-500" size={20} />
-                        ) : (
-                          <Clock className="inline text-yellow-500" size={20} />
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        {task.checkpoints[1].is_ready ? (
-                          <CheckCircle2 className="inline text-blue-500" size={20} />
-                        ) : (
-                          <Clock className="inline text-gray-500" size={20} />
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <div className="w-20 bg-gray-700 rounded-full h-2">
-                            <div
-                              className="bg-gradient-to-r from-[#003E51] to-[#64A70B] h-2 rounded-full"
-                              style={{ width: `${task.progress}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-sm">{task.progress}%</span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
           </div>
         </div>
       )}
