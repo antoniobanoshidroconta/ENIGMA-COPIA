@@ -412,8 +412,12 @@ async def upload_stock_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
         
         for idx, row in enumerate(csv_reader, start=2):
             try:
-                quantity = float(row['Quantity'])
-                min_stock = float(row['MinimumStock'])
+                # Convertir formato español (coma decimal) a formato inglés (punto decimal)
+                quantity_str = row['Quantity'].replace('.', '').replace(',', '.')  # 20.000,00 -> 20000.00
+                min_stock_str = row['MinimumStock'].replace('.', '').replace(',', '.')
+                
+                quantity = float(quantity_str)
+                min_stock = float(min_stock_str)
                 
                 stock_id = f"STK{uuid.uuid4().hex[:8].upper()}"
                 
