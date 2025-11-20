@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import FileUploadInfo from "../components/FileUploadInfo";
 import SalesChatbot from "../components/SalesChatbot";
 import SalesOrdersChatDrawer from "../components/SalesOrdersChatDrawer";
+import OrderDetailModal from "../components/OrderDetailModal";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
