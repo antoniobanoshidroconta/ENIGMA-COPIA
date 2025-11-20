@@ -23,7 +23,7 @@ from api.v1.endpoints import (
     kpis, production, gantt, analysis, search, chatbot, 
     order_tracking, notifications, exports, predictions, auth, ai_summaries,
     manufacturing_orders, purchases, structures, calculator, stock, dashboard, gantt_planner, data_manager,
-    chat, sales_chatbot, order_documents
+    chat, sales_chatbot, order_documents, ai_order_summary
 )
 
 # Importar funciones de base de datos
