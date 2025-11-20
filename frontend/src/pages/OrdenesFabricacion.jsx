@@ -96,24 +96,24 @@ const OrdenesFabricacion = () => {
       render: (value) => <span className="font-mono text-sm">{value}</span>
     },
     {
-      key: "Description",
+      key: "ArticleDescription",
       label: "Descripción",
       sortable: true,
       filterable: true,
-      render: (value) => <span className="text-gray-300">{value.substring(0, 50)}{value.length > 50 ? '...' : ''}</span>
+      render: (value) => <span className="text-gray-300">{value ? value.substring(0, 50) : ''}{value && value.length > 50 ? '...' : ''}</span>
     },
     {
       key: "Quantity",
       label: "Cantidad",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="font-semibold text-white">{value}</span>
     },
     {
       key: "ProducedQuantity",
       label: "Fabricada",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value, row) => {
         const produced = row.Lines?.[0]?.ProducedQuantity || 0;
         return <span className="text-green-400 font-semibold">{produced}</span>;
@@ -123,7 +123,7 @@ const OrdenesFabricacion = () => {
       key: "PendingQuantity",
       label: "Pendiente",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value, row) => {
         const quantity = row.Quantity || 0;
         const produced = row.Lines?.[0]?.ProducedQuantity || 0;
@@ -135,7 +135,7 @@ const OrdenesFabricacion = () => {
       key: "Progress",
       label: "Progreso",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => (
         <div className="flex items-center gap-2">
           <div className="w-20 h-2 bg-gray-700 rounded-full overflow-hidden">
@@ -152,28 +152,28 @@ const OrdenesFabricacion = () => {
       key: "PlannedStartDate",
       label: "F. Inicio",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
     },
     {
       key: "PlannedEndDate",
       label: "F. Fin",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => value ? new Date(value).toLocaleDateString('es-ES') : '-'
     },
     {
       key: "Priority",
       label: "Prioridad",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => getPriorityBadge(value)
     },
     {
-      key: "IDMOSituation",
+      key: "Status",
       label: "Estado",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => getStatusBadge(value)
     }
   ];
