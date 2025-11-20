@@ -24,6 +24,7 @@ const OrdersList = () => {
     type: "all",
     searchTerm: ""
   });
+  const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
 
   const toggleOrderExpansion = (orderId) => {
     const newExpanded = new Set(expandedOrders);
