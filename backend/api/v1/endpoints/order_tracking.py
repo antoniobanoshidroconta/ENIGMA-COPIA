@@ -784,8 +784,9 @@ async def upload_orders_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
                 # Validar y crear pedido (mock - en producción iría a BD)
                 order_id = f"ORD{uuid.uuid4().hex[:8].upper()}"
                 
-                # Validar datos
-                quantity = float(row['Quantity'])
+                # Validar datos - manejar formato español
+                quantity_str = row['Quantity'].replace('.', '').replace(',', '.')
+                quantity = float(quantity_str)
                 order_date = datetime.strptime(row['OrderDate'], '%Y-%m-%d').date()
                 delivery_date = datetime.strptime(row['DeliveryDate'], '%Y-%m-%d').date()
                 
