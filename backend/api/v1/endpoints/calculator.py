@@ -265,7 +265,9 @@ async def analyze_material_availability(file: UploadFile = File(...)) -> Dict[st
             total_items += 1
             cod_article = row['CodArticle'].strip()
             try:
-                requested_qty = float(row['Quantity'])
+                # Manejar formato español (coma decimal)
+                qty_str = row['Quantity'].replace('.', '').replace(',', '.')
+                requested_qty = float(qty_str)
             except ValueError:
                 analysis_results.append({
                     "CodArticle": cod_article,
