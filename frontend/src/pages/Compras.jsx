@@ -37,20 +37,38 @@ const Compras = () => {
   const fetchPurchaseLines = async () => {
     setLoading(true);
     try {
-      let url = `${BACKEND_URL}/api/purchase_lines`;
-      const params = new URLSearchParams();
-      if (statusFilter) params.append('status', statusFilter);
-      if (shipmentFilter) params.append('shipment_confirmed', shipmentFilter);
-      if (attribute1Filter) params.append('attribute1', attribute1Filter);
-      if (attribute2Filter) params.append('attribute2', attribute2Filter);
-      if (attribute3Filter) params.append('attribute3', attribute3Filter);
-      if (params.toString()) url += `?${params.toString()}`;
+      const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=purchase_orders`);
+      const purchaseData = response.data.data || [];
       
-      const response = await axios.get(url);
-      setLines(response.data.data.lines);
-      setMetrics(response.data.data.metrics);
+      // Mapear datos de MongoDB a formato esperado
+      const mappedLines = purchaseData.map(item => ({
+        IDOrderLine: item.idPOLine || item._id,
+        IDArticle: item.IDArticle || item.idArticle,
+        ArticleDescription: item.description || `Artículo ${item.IDArticle || item.idArticle}`,
+        Quantity: parseFloat(item.Quantity || item.quantity || 0),
+        QuantityReceived: parseFloat(item.QuantityReceived || item.quantityReceived || 0),
+        QuantityPending: parseFloat(item.Quantity || item.quantity || 0) - parseFloat(item.QuantityReceived || item.quantityReceived || 0),
+        UnitPrice: parseFloat(item.UnitPrice || item.unitPrice || 0),
+        TotalAmount: parseFloat(item.Quantity || item.quantity || 0) * parseFloat(item.UnitPrice || item.unitPrice || 0),
+        DeliveryDate: item.DeliveryDate || item.deliveryDate,
+        Status: item.Status || item.status || "PENDING",
+        SupplierName: item.SupplierName || item.supplierName || "Proveedor",
+        ConfirmedShipment: item.ConfirmedShipment || false,
+        Attribute1: item.Attribute1 || "",
+        Attribute2: item.Attribute2 || "",
+        Attribute3: item.Attribute3 || ""
+      }));
+      
+      setLines(mappedLines);
+      
+      // Calcular métricas
+      const total = mappedLines.reduce((sum, l) => sum + l.TotalAmount, 0);
+      const pending = mappedLines.filter(l => l.Status !== 'COMPLETED').length;
+      setMetrics({ total_amount: total, pending_lines: pending, total_lines: mappedLines.length });
+      
     } catch (error) {
       console.error("Error fetching purchase lines:", error);
+      setLines([]);
     } finally {
       setLoading(false);
     }
