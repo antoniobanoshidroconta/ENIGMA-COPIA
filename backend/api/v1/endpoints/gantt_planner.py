@@ -11,32 +11,95 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-def calculate_material_checkpoint(order_data: Dict) -> Dict:
+async def calculate_material_checkpoint(order_data: Dict, db) -> Dict:
     """
     Calcular checkpoint 'OK Material para Fabricar'
-    Basado en llegadas de compras estimadas
+    Verifica:
+    1. Si hay stock suficiente → Verde (listo para fabricar)
+    2. Si hay compras pendientes que completan stock → Azul (llegará material)
     """
-    # Usar PlannedStartDate del modelo real
-    start_date_str = order_data.get("PlannedStartDate", order_data.get("RequiredStartDate"))
-    if not start_date_str:
-        start_date = datetime.now()
+    article_id = order_data.get("IDArticle") or order_data.get("idArticle")
+    quantity_needed = float(order_data.get("Quantity") or order_data.get("quantity") or 0)
+    
+    # Obtener stock actual
+    stock_items = await db.stock.find({"IDArticle": article_id}).to_list(length=None)
+    current_stock = sum(float(item.get("Quantity", 0)) for item in stock_items)
+    
+    # Obtener compras pendientes
+    purchase_items = await db.purchase_orders.find({
+        "IDArticle": article_id
+    }).to_list(length=None)
+    
+    pending_purchases = 0
+    earliest_delivery = None
+    
+    for purchase in purchase_items:
+        qty = float(purchase.get("Quantity", 0))
+        received = float(purchase.get("quantityReceived", 0))
+        pending = qty - received
+        
+        if pending > 0:
+            pending_purchases += pending
+            delivery_date = purchase.get("deliveryDate") or purchase.get("DeliveryDate")
+            if delivery_date:
+                try:
+                    if isinstance(delivery_date, str):
+                        delivery = datetime.fromisoformat(delivery_date.replace('Z', ''))
+                    else:
+                        delivery = delivery_date
+                    
+                    if earliest_delivery is None or delivery < earliest_delivery:
+                        earliest_delivery = delivery
+                except:
+                    pass
+    
+    # Determinar estado
+    if current_stock >= quantity_needed:
+        # HAY STOCK → Verde, listo para fabricar
+        start_date = order_data.get("PlannedStartDate") or order_data.get("startDate")
+        if start_date:
+            try:
+                if isinstance(start_date, str):
+                    checkpoint_date = datetime.fromisoformat(start_date.replace('Z', ''))
+                else:
+                    checkpoint_date = start_date
+            except:
+                checkpoint_date = datetime.now()
+        else:
+            checkpoint_date = datetime.now()
+        
+        return {
+            "checkpoint": "READY_TO_MANUFACTURE",
+            "date": checkpoint_date.strftime("%Y-%m-%d"),
+            "icon": "wrench",  # 🔧 llave
+            "color": "green",
+            "is_ready": True,
+            "description": f"Listo para fabricar - Stock: {current_stock:.0f}/{quantity_needed:.0f}"
+        }
+    
+    elif pending_purchases > 0 and (current_stock + pending_purchases) >= quantity_needed:
+        # HAY COMPRAS PENDIENTES que completan → Azul, llegará material
+        checkpoint_date = earliest_delivery or datetime.now() + timedelta(days=7)
+        
+        return {
+            "checkpoint": "MATERIAL_INCOMING",
+            "date": checkpoint_date.strftime("%Y-%m-%d"),
+            "icon": "shopping-cart",  # 🛒 carrito
+            "color": "blue",
+            "is_ready": False,
+            "description": f"Material en compra - Falta: {(quantity_needed - current_stock):.0f}, Llega: {pending_purchases:.0f}"
+        }
+    
     else:
-        # Si es ISO format con tiempo, extraer solo la fecha
-        start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
-    
-    # Simular que el material llega 5-15 días antes de la fecha de inicio requerida
-    days_before = random.randint(5, 15)
-    material_ok_date = start_date - timedelta(days=days_before)
-    
-    # Estado: si ya pasó la fecha, material OK
-    is_ready = material_ok_date <= datetime.now()
-    
-    return {
-        "checkpoint": "OK_MATERIAL",
-        "date": material_ok_date.strftime("%Y-%m-%d"),
-        "is_ready": is_ready,
-        "description": "Material disponible para fabricar"
-    }
+        # NO HAY SUFICIENTE → Rojo, falta material
+        return {
+            "checkpoint": "MATERIAL_MISSING",
+            "date": datetime.now().strftime("%Y-%m-%d"),
+            "icon": "alert-circle",
+            "color": "red",
+            "is_ready": False,
+            "description": f"Falta material - Stock: {current_stock:.0f}/{quantity_needed:.0f}"
+        }
 
 
 def calculate_fabrication_checkpoint(order_data: Dict) -> Dict:
