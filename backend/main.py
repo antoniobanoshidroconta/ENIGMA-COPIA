@@ -22,8 +22,11 @@ load_dotenv(ROOT_DIR / '.env')
 from api.v1.endpoints import (
     kpis, production, gantt, analysis, search, chatbot, 
     order_tracking, notifications, exports, predictions, auth, ai_summaries,
-    manufacturing_orders, purchases, structures, calculator, stock, dashboard, gantt_planner
+    manufacturing_orders, purchases, structures, calculator, stock, dashboard, gantt_planner, data_manager
 )
+
+# Importar funciones de base de datos
+from api.v1.database import connect_to_mongo, close_mongo_connection
 
 # Configurar logging
 logging.basicConfig(
