@@ -47,79 +47,36 @@ const StockBalance = () => {
       const stockRes = await axios.get(`${BACKEND_URL}/api/get_data?collection=stock`);
       const stockData = stockRes.data.data || [];
 
-      // Agrupar compras pendientes por artículo
-      const purchasesByArticle = {};
-      purchaseLines.forEach(line => {
-        if (line.Status !== 'COMPLETED') {
-          const articleId = line.IDArticle;
-          const pending = line.QuantityPending || 0;
-          purchasesByArticle[articleId] = (purchasesByArticle[articleId] || 0) + pending;
-        }
-      });
-
-      // Calcular balance para cada artículo con fórmula completa
-      const balances = stockData.map((stockItem) => {
-        const articleId = stockItem.IDArticle;
-        const currentStock = stockItem.AvailableQuantity || 0;
-        const minStock = stockItem.MinimumStock || 0;
+      // Mapear datos de MongoDB a formato de la tabla
+      const balances = stockData.map((item) => {
+        const currentStock = parseFloat(item.Quantity || item.quantity || 0);
+        const minStock = parseFloat(item.MinimumStock || item.minimumStock || 0);
+        const balance = currentStock - minStock;
         
-        // Pedidos de compra pendientes
-        const purchaseOrders = purchasesByArticle[articleId] || 0;
-        
-        // Pedidos de venta pendientes
-        const salesPending = salesOrders
-          .filter(order => 
-            order.status !== "DELIVERED" && 
-            order.status !== "CANCELLED" &&
-            order.completion_percentage < 100
-          )
-          .reduce((sum, order) => {
-            const orderLines = order.lines || [];
-            const articleLines = orderLines.filter(line => line.article_id === articleId);
-            return sum + articleLines.reduce((lineSum, line) => {
-              const shipped = line.shipped_qty || line.delivered_qty || 0;
-              return lineSum + (line.quantity - shipped);
-            }, 0);
-          }, 0);
-        
-        // Consumo de fabricación pendiente
-        const productionConsumption = manufacturingOrders
-          .filter(order => order.Status !== "COMPLETED" && order.Status !== "CLOSED" && order.Status !== "CANCELLED")
-          .reduce((sum, order) => {
-            if (order.IDArticle === articleId) {
-              const produced = order.Lines?.[0]?.ProducedQuantity || 0;
-              return sum + (order.Quantity - produced);
-            }
-            return sum;
-          }, 0);
-        
-        // Cálculo del balance con fórmula completa
-        const balance = currentStock + purchaseOrders - salesPending - productionConsumption - minStock;
-        
-        // Determinar estado
+        // Determinar estado basado en stock vs mínimo
         let status = "sufficient";
-        if (balance < 0) {
+        if (currentStock < minStock) {
           status = "critical";
-        } else if (balance < minStock * 0.2) {
+        } else if (currentStock < minStock * 1.5) {
           status = "warning";
         }
 
         return {
-          article_id: articleId,
-          article_code: stockItem.ArticleCode,
-          description: stockItem.ArticleDescription,
+          article_id: item.IDArticle || item.idArticle || 'N/A',
+          article_code: item.IDArticle || item.idArticle || 'N/A',
+          description: `Stock Item ${item.IDArticle || ''}`,
           current_stock: currentStock,
-          purchaseOrders: purchaseOrders,
-          salesPending: salesPending,
-          productionConsumption: productionConsumption,
+          purchaseOrders: 0,
+          salesPending: 0,
+          productionConsumption: 0,
           minStock: minStock,
           balance: balance,
           status: status,
-          warehouse: stockItem.WarehouseName || 'N/A',
-          attribute1: stockItem.Attribute1 || '',
-          attribute2: stockItem.Attribute2 || '',
-          attribute3: stockItem.Attribute3 || '',
-          id: articleId
+          warehouse: item.IDWarehouse || item.idWarehouse || item.Location || 'N/A',
+          attribute1: item.Attribute1 || '',
+          attribute2: item.Attribute2 || '',
+          attribute3: item.Attribute3 || '',
+          id: item.IDArticle || item.idArticle || 'N/A'
         };
       });
 
