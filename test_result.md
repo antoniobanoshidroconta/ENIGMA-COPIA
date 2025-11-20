@@ -350,3 +350,40 @@ agent_communication:
       - Frontend renderiza correctamente ✅
       - TODAS las tablas del sistema tienen filtros en TODAS las columnas ✅
       - SortableTable proporciona búsqueda global + filtros por columna ✅
+
+  - agent: "main"
+    message: |
+      🎯 FILTROS AVANZADOS CON OPERADORES IMPLEMENTADOS
+      
+      ✅ NUEVA FUNCIONALIDAD EN SortableTable:
+      
+      **Operadores de Comparación Disponibles:**
+      - ⊃ (Contiene) - Búsqueda de texto incluido
+      - = (Igual) - Valor exactamente igual
+      - ≠ (Distinto) - Valor diferente
+      - > (Mayor que) - Comparación numérica mayor
+      - ≥ (Mayor o igual) - Mayor o igual
+      - < (Menor que) - Comparación numérica menor
+      - ≤ (Menor o igual) - Menor o igual
+      
+      **Funcionalidad Implementada:**
+      - Cada columna filtrable tiene dropdown de operador + input de valor
+      - Detección automática de tipo (numérico vs texto)
+      - Para números: aplica comparaciones matemáticas (<, >, =, etc.)
+      - Para texto: aplica comparaciones de string (contiene, igual, distinto)
+      - Los filtros se combinan con lógica AND entre columnas
+      - Interfaz visual: selector de operador (50-60px) + input flexible
+      
+      **Casos de Uso:**
+      - Stock < 100 → artículos con stock bajo
+      - Cantidad >= 50 → pedidos grandes
+      - Estado = ACTIVO → filtro exacto
+      - Proveedor ≠ X → excluir proveedor
+      - Descripción ⊃ "Válvula" → búsqueda contenida
+      
+      **Archivos Modificados:**
+      - `/app/frontend/src/components/SortableTable.jsx` → Lógica de operadores
+      - Documentación creada: `/app/FILTROS_AVANZADOS_GUIA.md`
+      
+      ✅ Compilado exitosamente - Frontend RUNNING
+      ✅ Todos los módulos ahora tienen filtros avanzados con operadores
