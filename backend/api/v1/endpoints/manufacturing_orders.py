@@ -207,7 +207,9 @@ async def upload_manufacturing_orders_csv(file: UploadFile = File(...)) -> Dict[
         
         for idx, row in enumerate(csv_reader, start=2):
             try:
-                quantity = float(row['Quantity'])
+                # Manejar formato español (coma decimal)
+                quantity_str = row['Quantity'].replace('.', '').replace(',', '.')
+                quantity = float(quantity_str)
                 priority = int(row['Priority'])
                 start_date = datetime.strptime(row['PlannedStartDate'], '%Y-%m-%d').date()
                 end_date = datetime.strptime(row['PlannedEndDate'], '%Y-%m-%d').date()
