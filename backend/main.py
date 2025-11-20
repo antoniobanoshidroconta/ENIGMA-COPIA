@@ -86,6 +86,19 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         return response
 
 
+# Event handlers para MongoDB
+@app.on_event("startup")
+async def startup_db_client():
+    """Conectar a MongoDB al iniciar"""
+    await connect_to_mongo()
+    logger.info("🚀 Aplicación iniciada - MongoDB conectado")
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    """Cerrar conexión MongoDB al apagar"""
+    await close_mongo_connection()
+    logger.info("🛑 Aplicación detenida - MongoDB desconectado")
+
 # Aplicar middlewares
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(LoggingMiddleware)
