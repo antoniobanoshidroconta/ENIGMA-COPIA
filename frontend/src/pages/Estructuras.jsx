@@ -102,21 +102,21 @@ const Estructuras = () => {
       key: "Version",
       label: "Versión",
       sortable: true,
-      filterable: false,
-      render: (value) => <span className="font-semibold text-cyan-400">{value}</span>
+      filterable: true,
+      render: (value) => <span className="font-semibold text-cyan-400">{value || '-'}</span>
     },
     {
       key: "ComponentCount",
       label: "Componentes",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => <span className="text-gray-400">{value || '-'}</span>
     },
     {
-      key: "Active",
+      key: "IsActive",
       label: "Estado",
       sortable: true,
-      filterable: false,
+      filterable: true,
       render: (value) => (
         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
           value ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
