@@ -172,19 +172,13 @@ const OrdenesFabricacion = () => {
     formData.append('file', file);
     
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/manufacturing_orders/upload_csv`, formData, {
+      const response = await axios.post(`${BACKEND_URL}/api/upload_csv?target_collection=manufacturing_orders`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      const { orders_created, errors, total_rows } = response.data.data;
-      let message = `✅ ${orders_created} de ${total_rows} órdenes de fabricación cargadas correctamente`;
+      const { inserted, collection } = response.data;
+      alert(`✅ CSV cargado correctamente.\n${inserted} registros insertados en ${collection}.`);
       
-      if (errors.length > 0) {
-        message += `\n\n⚠️ Errores encontrados:\n${errors.slice(0, 5).join('\n')}`;
-        if (errors.length > 5) message += `\n... y ${errors.length - 5} errores más`;
-      }
-      
-      alert(message);
       fetchOrders(); // Recargar datos
     } catch (error) {
       console.error("Error cargando CSV:", error);
