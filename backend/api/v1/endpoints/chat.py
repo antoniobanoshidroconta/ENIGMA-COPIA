@@ -1,3 +1,5 @@
+from fastapi import Depends
+from ..auth import get_current_user
 """
 Endpoints para sistema de chat (general, por pedido, privado)
 Basado en OrderManage-6 adaptado para ENIGMA

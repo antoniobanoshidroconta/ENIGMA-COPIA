@@ -1,3 +1,5 @@
+from fastapi import Depends
+from ..auth import get_current_user
 """
 Endpoints para gestión de documentos por pedido
 """

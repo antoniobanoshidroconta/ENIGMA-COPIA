@@ -1,3 +1,5 @@
+from fastapi import Depends
+from ..auth import get_current_user
 """
 Chatbot específico para pedidos de venta
 Responde preguntas contextuales sobre pedidos

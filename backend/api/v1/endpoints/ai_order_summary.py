@@ -1,3 +1,5 @@
+from fastapi import Depends
+from ..auth import get_current_user
 """
 Endpoint para generar resúmenes de IA por línea de pedido
 """
