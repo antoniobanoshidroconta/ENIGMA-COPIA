@@ -17,6 +17,37 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+# ==================== HELPERS ====================
+
+async def get_user_from_request(request: Request) -> Dict[str, Any]:
+    """
+    Obtener usuario desde el header o usar usuario por defecto
+    """
+    try:
+        # Intentar obtener desde Authorization header
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header:
+            # Aquí podrías decodificar el JWT si quisieras
+            pass
+        
+        # Por ahora, usar usuario por defecto
+        return {
+            "id": "USR001",
+            "username": "admin",
+            "email": "admin@hidroconta.com",
+            "name": "Administrador",
+            "role": "admin"
+        }
+    except:
+        return {
+            "id": "USR001",
+            "username": "admin",
+            "email": "admin@hidroconta.com",
+            "name": "Administrador",
+            "role": "admin"
+        }
+
+
 # ==================== MODELS ====================
 
 class ChatMessage(BaseModel):
