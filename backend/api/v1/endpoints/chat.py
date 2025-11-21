@@ -87,18 +87,19 @@ class MarkReadRequest(BaseModel):
 
 @router.post("/chat/general")
 async def send_general_message(
-    request: SendMessageRequest
+    msg_request: SendMessageRequest,
+    request: Request
 ):
     """Enviar mensaje al chat general de pedidos de venta"""
     try:
         db = get_database()
+        current_user = await get_user_from_request(request)
         
-        # Obtener usuario desde localStorage (simulado)
         chat_message = ChatMessage(
             chat_type="general",
-            sender_id="USR001",
-            sender_name="Usuario",
-            message=request.message
+            sender_id=current_user["id"],
+            sender_name=current_user.get("name", current_user.get("email", "Usuario")),
+            message=msg_request.message
         )
         
         await db.chat_messages.insert_one(chat_message.dict())
