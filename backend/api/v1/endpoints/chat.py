@@ -3,15 +3,15 @@ Endpoints para sistema de chat (general, por pedido, privado)
 Basado en OrderManage-6 adaptado para ENIGMA
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
 import logging
 import uuid
+import json
 
 from ..database import get_database
-from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
