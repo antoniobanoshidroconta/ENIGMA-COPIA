@@ -145,12 +145,13 @@ async def get_general_messages(
 @router.post("/chat/order/{order_id}")
 async def send_order_message(
     order_id: str,
-    request: SendMessageRequest,
-    request: Request
+    msg_request: SendMessageRequest,
+    http_request: Request
 ):
     """Enviar mensaje al chat de un pedido específico"""
     try:
         db = get_database()
+        current_user = await get_user_from_request(http_request)
         
         # Verificar que el pedido existe
         order = await db.sales_orders.find_one({"idSOLine": order_id})
@@ -162,7 +163,7 @@ async def send_order_message(
             order_id=order_id,
             sender_id=current_user["id"],
             sender_name=current_user.get("name", current_user.get("email", "Usuario")),
-            message=request.message
+            message=msg_request.message
         )
         
         await db.chat_messages.insert_one(chat_message.dict())
