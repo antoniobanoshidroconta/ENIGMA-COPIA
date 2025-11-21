@@ -22,7 +22,7 @@ class OrderLineSummaryRequest(BaseModel):
 @router.post("/orders/{order_id}/ai-summary")
 async def generate_order_line_summary(
     order_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """
     Generar resumen de IA para una línea de pedido

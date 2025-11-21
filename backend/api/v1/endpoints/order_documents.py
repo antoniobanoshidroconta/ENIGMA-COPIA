@@ -53,7 +53,7 @@ async def upload_order_document(
     order_id: str,
     file: UploadFile = File(...),
     description: str = "",
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Subir documento a un pedido"""
     try:
@@ -121,7 +121,7 @@ async def upload_order_document(
 @router.get("/orders/{order_id}/documents")
 async def get_order_documents(
     order_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener documentos de un pedido"""
     try:
@@ -150,7 +150,7 @@ async def get_order_documents(
 async def delete_order_document(
     order_id: str,
     document_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Eliminar documento de un pedido"""
     try:
@@ -195,7 +195,7 @@ async def delete_order_document(
 @router.get("/orders/{order_id}/activity")
 async def get_order_activity(
     order_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener historial de actividad de un pedido"""
     try:
@@ -225,7 +225,7 @@ async def log_order_activity(
     order_id: str,
     action: str,
     description: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Registrar actividad manual en un pedido"""
     try:

@@ -23,7 +23,7 @@ class SalesChatbotRequest(BaseModel):
 @router.post("/sales-chatbot")
 async def sales_chatbot_query(
     request: SalesChatbotRequest,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """
     Chatbot inteligente específico para pedidos de venta

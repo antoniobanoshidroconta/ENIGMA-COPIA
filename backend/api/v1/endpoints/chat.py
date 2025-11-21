@@ -117,7 +117,7 @@ async def send_general_message(
 
 @router.get("/chat/general")
 async def get_general_messages(
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener mensajes del chat general"""
     try:
@@ -146,7 +146,7 @@ async def get_general_messages(
 async def send_order_message(
     order_id: str,
     request: SendMessageRequest,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Enviar mensaje al chat de un pedido específico"""
     try:
@@ -183,7 +183,7 @@ async def send_order_message(
 @router.get("/chat/order/{order_id}")
 async def get_order_messages(
     order_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener mensajes del chat de un pedido"""
     try:
@@ -212,7 +212,7 @@ async def get_order_messages(
 async def send_private_message(
     recipient_id: str,
     request: SendMessageRequest,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Enviar mensaje privado a otro usuario"""
     try:
@@ -249,7 +249,7 @@ async def send_private_message(
 @router.get("/chat/private/{other_user_id}")
 async def get_private_messages(
     other_user_id: str,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener mensajes privados con otro usuario"""
     try:
@@ -282,7 +282,7 @@ async def get_private_messages(
 
 @router.get("/chat/unread-counts")
 async def get_unread_counts(
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener contadores de mensajes no leídos"""
     try:
@@ -345,7 +345,7 @@ async def get_unread_counts(
 @router.post("/chat/mark-read")
 async def mark_as_read(
     request: MarkReadRequest,
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Marcar chat como leído"""
     try:
@@ -396,7 +396,7 @@ async def mark_as_read(
 
 @router.get("/users")
 async def get_users(
-    current_user: dict = Depends(get_current_user)
+    request: Request
 ):
     """Obtener lista de usuarios para chat"""
     try:
