@@ -160,21 +160,19 @@ async def get_current_user(
                 detail="Usuario no encontrado"
             )
         
-        user_response = {
+        # Retornar directamente el dict del usuario (no wrapped)
+        return {
+            "id": user_data["user_id"],
             "user_id": user_data["user_id"],
             "username": user_data["username"],
             "email": user_data["email"],
+            "name": user_data["full_name"],
             "full_name": user_data["full_name"],
             "department": user_data["department"],
             "role": user_data["role"],
             "active": user_data["active"],
             "created_at": user_data["created_at"],
             "last_login": user_data.get("last_login")
-        }
-        
-        return {
-            "success": True,
-            "data": user_response
         }
         
     except HTTPException:
