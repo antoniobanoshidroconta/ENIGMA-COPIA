@@ -30,13 +30,14 @@ const OrdersList = () => {
   const [orderDetailModalOpen, setOrderDetailModalOpen] = useState(false);
 
   const toggleOrderExpansion = (orderId) => {
-    const newExpanded = new Set(expandedOrders);
-    if (newExpanded.has(orderId)) {
-      newExpanded.delete(orderId);
+    // Solo permitir un pedido expandido a la vez
+    if (expandedOrders.has(orderId)) {
+      // Si ya está expandido, colapsarlo
+      setExpandedOrders(new Set());
     } else {
-      newExpanded.add(orderId);
+      // Si no está expandido, expandir solo este y colapsar los demás
+      setExpandedOrders(new Set([orderId]));
     }
-    setExpandedOrders(newExpanded);
   };
 
   const handleSplitLine = async () => {
