@@ -62,10 +62,11 @@ async def send_general_message(
     try:
         db = get_database()
         
+        # Obtener usuario desde localStorage (simulado)
         chat_message = ChatMessage(
             chat_type="general",
-            sender_id=current_user["id"],
-            sender_name=current_user.get("name", current_user.get("email", "Usuario")),
+            sender_id="USR001",
+            sender_name="Usuario",
             message=request.message
         )
         
