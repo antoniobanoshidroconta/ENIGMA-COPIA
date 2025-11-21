@@ -56,8 +56,7 @@ class MarkReadRequest(BaseModel):
 
 @router.post("/chat/general")
 async def send_general_message(
-    request: SendMessageRequest,
-    current_user: dict = Depends(get_current_user)
+    request: SendMessageRequest
 ):
     """Enviar mensaje al chat general de pedidos de venta"""
     try:
