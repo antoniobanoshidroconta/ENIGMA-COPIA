@@ -142,12 +142,12 @@ async def login(credentials: UserLogin) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/auth/me")
+# Función de dependencia para obtener el usuario actual
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ) -> Dict[str, Any]:
     """
-    Obtener usuario actual desde token
+    Función de dependencia para validar token y obtener usuario
     """
     try:
         token = credentials.credentials
@@ -160,7 +160,7 @@ async def get_current_user(
                 detail="Usuario no encontrado"
             )
         
-        # Retornar directamente el dict del usuario (no wrapped)
+        # Retornar directamente el dict del usuario (para usar con Depends)
         return {
             "id": user_data["user_id"],
             "user_id": user_data["user_id"],
@@ -178,8 +178,21 @@ async def get_current_user(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error obteniendo usuario: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Error validando token: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token inválido"
+        )
+
+
+@router.get("/auth/me")
+async def get_me(
+    user: dict = Depends(get_current_user)
+) -> Dict[str, Any]:
+    """
+    Obtener información del usuario actual (endpoint)
+    """
+    return user
 
 
 @router.get("/auth/users")
