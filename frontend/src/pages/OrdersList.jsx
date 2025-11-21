@@ -88,45 +88,68 @@ const OrdersList = () => {
       const response = await axios.get(`${BACKEND_URL}/api/get_data?collection=sales_orders`);
       const salesData = response.data.data || [];
       
-      // Mapear datos de MongoDB a formato esperado por la UI
-      const mappedOrders = salesData.map(item => {
+      // AGRUPAR líneas por CodOrder (cada línea es un documento)
+      const ordersMap = new Map();
+      
+      salesData.forEach(item => {
+        const orderCode = item.CodOrder || item.codOrder || item._id;
         const totalQty = parseFloat(item.Quantity || item.Cantidad || item.quantity || 0);
         const deliveredQty = parseFloat(item.deliveredQuantity || item.CantidadEntregada || item.QuantityDelivered || 0);
         const pendingQty = totalQty - deliveredQty;
         
-        return {
-          order_id: item.idSOLine || item.CodOrder || item._id,
-          order_code: item.CodOrder || item.codOrder || "N/A",
-          order_number: item.CodOrder || item.NumLinea || "N/A",
-          customer_name: item.customerName || item.IDCustomer || "Cliente",
-          order_date: item.orderDate || item.OrderDate || new Date().toISOString().split('T')[0],
-          delivery_date: item.deliveryDate || item.DeliveryDate || new Date().toISOString().split('T')[0],
-          status: item.status || item.Status || "PENDING",
-          status_label: item.status || item.Status || "PENDIENTE",
-          priority: item.priority || item.Priority || 5,
-          completion_percentage: totalQty > 0 ? Math.round((deliveredQty / totalQty) * 100) : 0,
-          tipo_pedido: item.tipoPedido || item.TipoPedido || "dia/dia",
-          responsible_manager: item.responsibleManager || "Sin asignar",
-          requires_attention: pendingQty > 0 && new Date(item.deliveryDate || item.DeliveryDate) < new Date(),
-          has_comments: false,
-          total_lines: 1,
-          total_qty: totalQty,
-          delivered_qty: deliveredQty,
-          pending_qty: pendingQty,
-          days_until_delivery: Math.ceil((new Date(item.deliveryDate || item.DeliveryDate) - new Date()) / (1000 * 60 * 60 * 24)),
+        // Crear línea
+        const line = {
+          line_id: item.idSOLine || item._id,
+          line_number: item.NumLinea || 1,
           article_id: item.IDArticle || item.idArticle || "N/A",
-          lines: [{
-            line_id: item.idSOLine || item._id,
-            line_number: item.NumLinea || 1,
-            article_id: item.IDArticle || item.idArticle || "N/A",
-            article_code: item.IDArticle || item.idArticle || "N/A",
-            description: item.description || item.DescripcionArticulo || `Artículo ${item.IDArticle || item.idArticle}`,
-            quantity: totalQty,
-            delivered_qty: deliveredQty,
-            pending_qty: pendingQty
-          }]
+          article_code: item.IDArticle || item.idArticle || "N/A",
+          description: item.description || item.DescripcionArticulo || `Artículo ${item.IDArticle || item.idArticle}`,
+          quantity: totalQty,
+          delivered_qty: deliveredQty,
+          pending_qty: pendingQty
         };
+        
+        // Si el pedido ya existe, agregar línea
+        if (ordersMap.has(orderCode)) {
+          const existingOrder = ordersMap.get(orderCode);
+          existingOrder.lines.push(line);
+          existingOrder.total_lines = existingOrder.lines.length;
+          existingOrder.total_qty += totalQty;
+          existingOrder.delivered_qty += deliveredQty;
+          existingOrder.pending_qty += pendingQty;
+          existingOrder.completion_percentage = existingOrder.total_qty > 0 
+            ? Math.round((existingOrder.delivered_qty / existingOrder.total_qty) * 100) 
+            : 0;
+        } else {
+          // Crear nuevo pedido
+          ordersMap.set(orderCode, {
+            order_id: orderCode,
+            order_code: orderCode,
+            order_number: orderCode,
+            customer_name: item.customerName || item.IDCustomer || "Cliente",
+            order_date: item.orderDate || item.OrderDate || new Date().toISOString().split('T')[0],
+            delivery_date: item.deliveryDate || item.DeliveryDate || new Date().toISOString().split('T')[0],
+            status: item.status || item.Status || "PENDING",
+            status_label: item.status || item.Status || "PENDIENTE",
+            priority: item.priority || item.Priority || 5,
+            completion_percentage: totalQty > 0 ? Math.round((deliveredQty / totalQty) * 100) : 0,
+            tipo_pedido: item.tipoPedido || item.TipoPedido || "dia/dia",
+            responsible_manager: item.responsibleManager || "Sin asignar",
+            requires_attention: pendingQty > 0 && new Date(item.deliveryDate || item.DeliveryDate) < new Date(),
+            has_comments: false,
+            total_lines: 1,
+            total_qty: totalQty,
+            delivered_qty: deliveredQty,
+            pending_qty: pendingQty,
+            days_until_delivery: Math.ceil((new Date(item.deliveryDate || item.DeliveryDate) - new Date()) / (1000 * 60 * 60 * 24)),
+            article_id: item.IDArticle || item.idArticle || "N/A",
+            lines: [line]
+          });
+        }
       });
+      
+      // Convertir Map a Array
+      const mappedOrders = Array.from(ordersMap.values());
       
       setOrders(mappedOrders);
     } catch (error) {
