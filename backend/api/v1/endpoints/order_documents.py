@@ -12,7 +12,7 @@ import os
 import shutil
 
 from ..database import get_database
-from .auth import get_current_user
+
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
